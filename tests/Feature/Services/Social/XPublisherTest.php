@@ -1371,7 +1371,10 @@ test('x status connection failures reschedule and resume the uploaded media', fu
             'original_filename' => 'clip.mp4',
         ]],
     ]);
+    // PublishToSocialPlatform only publishes a post that is Scheduled or Publishing, as the
+    // scheduler hands it over; the factory default is a Draft.
     $this->post->forceFill([
+        'status' => PostStatus::Scheduled,
         'scheduled_before_media_checks' => true,
         'error_context' => $checkpointed ? [PublishCheckpoint::X_MEDIA => ['test-media-video' => 'media_ready']] : null,
     ])->save();
