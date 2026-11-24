@@ -44,6 +44,20 @@ case "${1:-}" in
             printf '%s (pid %s) -> %s\n' "$command" "$!" "$log"
         done
 
+        # The Intelligence service (Brand Brain, AI Gateway) runs when it is configured.
+        intelligence=services/intelligence
+        if [ -f "$intelligence/.env" ] && [ -d "$intelligence/node_modules" ]; then
+            (cd "$intelligence" && node --env-file=.env src/db/migrate.ts) >>"$log_dir/dev-intelligence.log" 2>&1 || {
+                echo "Intelligence migrations failed. Check $log_dir/dev-intelligence.log." >&2
+                exit 1
+            }
+            (cd "$intelligence" && exec node --env-file=.env src/server.ts) >>"$log_dir/dev-intelligence.log" 2>&1 &
+            children+=("$!")
+            printf 'intelligence (pid %s) -> %s\n' "$!" "$log_dir/dev-intelligence.log"
+        else
+            echo 'Intelligence service not configured (services/intelligence/.env or node_modules missing); skipping.'
+        fi
+
         while true; do
             for pid in "${children[@]}"; do
                 if ! kill -0 "$pid" 2>/dev/null; then
@@ -58,6 +72,12 @@ case "${1:-}" in
     status)
         herd php artisan horizon:status --no-interaction
         herd php artisan schedule:list --no-interaction
+        intelligence_url=$(herd php artisan config:show intelligence.url --no-ansi --no-interaction 2>/dev/null | awk '{print $NF}')
+        if curl -fsS "${intelligence_url:-http://127.0.0.1:4100}/ready" >/dev/null 2>&1; then
+            echo 'Intelligence service: ready'
+        else
+            echo 'Intelligence service: not reachable'
+        fi
         ;;
     *)
         echo 'Usage: ./dev start | ./dev status. Stop with Ctrl-C in the start terminal.' >&2

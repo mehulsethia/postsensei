@@ -5,6 +5,9 @@ declare(strict_types=1);
 use App\Enums\Analytics\ExportFormat;
 use App\Http\Controllers\App\ApiKeyController;
 use App\Http\Controllers\App\BillingController;
+use App\Http\Controllers\App\BrandBrainController;
+use App\Http\Controllers\App\BrandDraftController;
+use App\Http\Controllers\App\BrandEntryController;
 use App\Http\Controllers\App\CanvaController;
 use App\Http\Controllers\App\ChangelogEntryReactionController;
 use App\Http\Controllers\App\ChangelogEntryViewController;
@@ -83,6 +86,7 @@ use App\Http\Controllers\Auth\YouTubeController;
 use App\Http\Controllers\FaviconController;
 use App\Http\Middleware\App\EnsureAccountReady;
 use App\Http\Middleware\App\EnsureHasWorkspace;
+use App\Http\Middleware\App\EnsureIntelligenceEnabled;
 use App\Support\TemplateLibrary;
 use Illuminate\Support\Facades\Route;
 
@@ -364,6 +368,20 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::delete('create/ideas/{idea}', [IdeaController::class, 'destroy'])->whereUuid('idea')->name('app.create.ideas.destroy');
     Route::post('create/ideas/{idea}/duplicate', [IdeaController::class, 'duplicate'])->whereUuid('idea')->name('app.create.ideas.duplicate');
     Route::put('create/ideas/{idea}/move', [IdeaController::class, 'move'])->whereUuid('idea')->name('app.create.ideas.move');
+
+    // Brand Brain (Personal Brand OS Phase 2). Ids are the Intelligence service's; it scopes
+    // every read and write to the current workspace through a signed assertion.
+    Route::middleware(EnsureIntelligenceEnabled::class)->group(function (): void {
+        Route::get('create/brand', [BrandBrainController::class, 'index'])->name('app.create.brand.index');
+        Route::post('create/brand', [BrandBrainController::class, 'store'])->name('app.create.brand.store');
+        Route::put('create/brand/budget', [BrandBrainController::class, 'budget'])->name('app.create.brand.budget.update');
+        Route::patch('create/brand/{brand}', [BrandBrainController::class, 'update'])->whereUuid('brand')->name('app.create.brand.update');
+        Route::post('create/brand/{brand}/entries', [BrandEntryController::class, 'store'])->whereUuid('brand')->name('app.create.brand.entries.store');
+        Route::post('create/brand/{brand}/entries/{entry}/versions', [BrandEntryController::class, 'update'])->whereUuid(['brand', 'entry'])->name('app.create.brand.entries.update');
+        Route::post('create/brand/{brand}/entries/{entry}/status', [BrandEntryController::class, 'status'])->whereUuid(['brand', 'entry'])->name('app.create.brand.entries.status');
+        Route::get('create/brand/{brand}/entries/{entry}/history', [BrandEntryController::class, 'history'])->whereUuid(['brand', 'entry'])->name('app.create.brand.entries.history');
+        Route::post('create/brand/{brand}/drafts', BrandDraftController::class)->whereUuid('brand')->middleware('throttle:20,1')->name('app.create.brand.drafts.store');
+    });
 
     Route::get('create/feeds', [RssFeedController::class, 'index'])->name('app.create.feeds.index');
     Route::get('create/feeds/collections/{rssFeedCollection}', [RssFeedController::class, 'collection'])->whereUuid('rssFeedCollection')->name('app.create.feeds.collections.show');

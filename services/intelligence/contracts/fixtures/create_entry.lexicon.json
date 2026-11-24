@@ -1,0 +1,11 @@
+{
+    "kind": "lexicon_avoid",
+    "title": "Hype words",
+    "body": "",
+    "attributes": {
+        "terms": ["synergy", "game-changer"]
+    },
+    "verification": "confirmed",
+    "sensitivity": "normal",
+    "source_reference": null
+}

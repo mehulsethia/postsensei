@@ -1,0 +1,5 @@
+{
+    "monthly_cost_limit_micros": 5000000,
+    "monthly_request_limit": 500,
+    "per_minute_request_limit": 10
+}

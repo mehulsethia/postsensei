@@ -1,0 +1,11 @@
+{
+    "kind": "fact",
+    "title": "Founded Kaizen Ventures",
+    "body": "I founded Kaizen Ventures in 2021.",
+    "attributes": {
+        "source_url": "https://example.com/about"
+    },
+    "verification": "confirmed",
+    "sensitivity": "normal",
+    "source_reference": "LinkedIn about section"
+}

@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-Proceed by explicit milestone approval. The founder accepted Phase 0 and authorized Phase 1. Phase 2 requires separate review. Each row includes a delivery objective, prerequisites/manual setup, implementation, verification and security-oriented exit.
+Proceed by explicit milestone approval. The founder accepted Phase 0 and Phase 1 and authorized Phase 2 on November 24, 2026. Phase 2 is implemented and awaits founder review ([validation](PHASE_2_VALIDATION.md)). Phase 3 requires separate approval. Each row includes a delivery objective, prerequisites/manual setup, implementation, verification and security-oriented exit.
 
 | Phase | Objective and technical milestones | Dependencies and manual setup | Acceptance, tests and exit |
 | --- | --- | --- | --- |

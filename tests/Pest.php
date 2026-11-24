@@ -235,6 +235,62 @@ function createApiTestToken(array $overrides = []): array
  *
  * @return array{is_admin: bool, requires_approval: bool}
  */
+/**
+ * Turns the Brand Brain on against a fake Intelligence service host, so tests fake its HTTP
+ * with Http::fake([intelligenceUrl('/v1/...') => ...]) and never reach a real service.
+ */
+function enableIntelligence(): void
+{
+    config([
+        'intelligence.enabled' => true,
+        'intelligence.url' => 'http://intelligence.test',
+        'intelligence.assertion.secret' => str_repeat('s', 64),
+        'intelligence.assertion.ttl' => 60,
+    ]);
+}
+
+function intelligenceUrl(string $path = ''): string
+{
+    return config('intelligence.url').$path;
+}
+
+/**
+ * The claims of the assertion a faked Intelligence request carried, after checking its
+ * HS256 signature against the configured secret.
+ *
+ * @return array<string, mixed>
+ */
+function intelligenceAssertion(HttpClientRequest $request): array
+{
+    [$header, $payload, $signature] = explode('.', Str::after($request->header('Authorization')[0] ?? '', 'Bearer '));
+    $expected = rtrim(strtr(base64_encode(hash_hmac('sha256', "{$header}.{$payload}", (string) config('intelligence.assertion.secret'), true)), '+/', '-_'), '=');
+
+    expect(hash_equals($expected, $signature))->toBeTrue();
+
+    return json_decode(base64_decode(strtr($payload, '-_', '+/')), true, flags: JSON_THROW_ON_ERROR);
+}
+
+/**
+ * The JSON a faked Intelligence request put on the wire, decoded. Unlike `data()`, which returns
+ * the PHP array as sent, this shows `{}` and `[]` as the service receives them.
+ *
+ * @return array<string, mixed>
+ */
+function intelligenceWireBody(HttpClientRequest $request): array
+{
+    return json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+}
+
+/**
+ * A golden request body from the Intelligence service contract, which its own tests parse.
+ *
+ * @return array<string, mixed>
+ */
+function intelligenceFixture(string $name): array
+{
+    return json_decode((string) file_get_contents(base_path("services/intelligence/contracts/fixtures/{$name}.json")), true, flags: JSON_THROW_ON_ERROR);
+}
+
 function membershipPivot(string $access): array
 {
     return match ($access) {

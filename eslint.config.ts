@@ -19,6 +19,8 @@ export default defineConfigWithVueTs(
             // a perpetual fight between the generator and import/order.
             'resources/js/actions/**',
             'resources/js/routes/**',
+            // The Intelligence service is its own TypeScript project with its own checks.
+            'services/**',
         ],
     },
     {

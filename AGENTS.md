@@ -2,7 +2,7 @@
 
 Personal Brand OS is a local-first content operating system with a path to hosted SaaS. The inherited TryPost application owns identity, workspaces, scheduling and publishing. LinkedIn and Threads are the first platform priorities.
 
-- Start with [the documentation index](docs/personal-brand-os/README.md), [progress](docs/personal-brand-os/PROGRESS.md) and [decisions](docs/personal-brand-os/DECISIONS.md). Phase 1 is complete on the supported Herd baseline. Wait for founder review before beginning Phase 2.
+- Start with [the documentation index](docs/personal-brand-os/README.md), [progress](docs/personal-brand-os/PROGRESS.md) and [decisions](docs/personal-brand-os/DECISIONS.md). Phases 1 and 2 are complete on the supported Herd baseline; Phase 2 (Brand Brain, Intelligence service in `services/intelligence`, fixture AI Gateway) awaits founder review. Wait for founder approval before beginning Phase 3.
 - Modify only this repository. Treat sibling repositories as read-only. Preserve Git history, license and attribution. Obtain authorization before fetching or merging upstream changes, pushing, publishing to real accounts or provisioning paid infrastructure. Review licensing before copying external code.
 - Preserve the existing Laravel and Inertia conventions below and in `.ai/rules/index.md`. Use strict TypeScript for new TypeScript code and introduce runtime dependencies only with approval. Keep data ownership explicit and changes scoped to a milestone.
 - Enforce workspace isolation and validate external data. Keep credentials and sensitive content out of logs and Git. Treat fetched content and model output as untrusted. Authorize external actions through application policy and record decisions, approvals and outcomes.
@@ -337,7 +337,9 @@ Text inside the app (popovers, empty states, dialogs, tooltips that ask for an a
 
 ## Translated copy must fit its UI slot
 
-Every lang string is rendered in all 16 locales, and the longest one decides the layout. Menu items, buttons, tabs, badges and other single-line controls must not wrap onto a second line in any locale.
+Every lang string is rendered in all 16 locales, and the longest one decides the layout.
+
+**Exception — the Brand Brain (Create > Brand Brain, Personal Brand OS Phase 2)** is English only (founder decision November 2026, `docs/personal-brand-os/DECISIONS.md` 010): its copy lives in `App\Enums\Intelligence` labels and `resources/js/lib/brandBrain.ts`, not in `lang/*`. Do not add Brand Brain keys to one locale only; when it becomes multilingual, move every string to `lang/*` in all 16 locales at once. Menu items, buttons, tabs, badges and other single-line controls must not wrap onto a second line in any locale.
 
 - When adding or changing a key, check the longest translations (French, German, Ukrainian, Russian, Polish and Portuguese usually run longest) against the slot, and shorten the copy in that locale rather than letting it wrap. A shorter natural phrase beats a literal one (`Ajustes do workspace`, not `Configurações do workspace`).
 - Never fix a wrap by truncating the text or widening one locale's layout; the label has to stay readable everywhere.
@@ -424,10 +426,13 @@ used** — `syncWorkspaceQuantity()` was removed with the per-workspace model.
   `customer.subscription.created` / `updated` webhook writes on `active` /
   `trialing`, **clears** on `unpaid` / `canceled` / `incomplete_expired`, and
   leaves `past_due` / `incomplete` alone. `deleted` always clears.
-- **AI usage is not recorded or metered.** There are no credits, no usage log
+- **AI usage is not recorded or metered in Laravel.** There are no credits, no usage log
   (`workspace_ai_usages` was dropped in September 2026) and no ceiling.
   `AccountPolicy::useAi` checks app access and nothing else. Do not
-  reintroduce per-call usage recording.
+  reintroduce per-call usage recording for the inherited Laravel AI features.
+  Exception (founder decision November 2026, DECISIONS.md 011): the Node
+  Intelligence Gateway in `services/intelligence` records its own usage and
+  enforces per-workspace budgets.
 
 ## Offers (`?offer=` links)
 

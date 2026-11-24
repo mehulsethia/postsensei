@@ -83,6 +83,27 @@ class WorkspacePolicy
         return $this->publishDirectly($user, $workspace);
     }
 
+    /** Every member may read the workspace's Brand Brain. */
+    public function viewBrandBrain(User $user, Workspace $workspace): bool
+    {
+        return $this->canAccess($user, $workspace);
+    }
+
+    /** Admins add, revise, archive and correct Brand Brain entries and set the AI budget. */
+    public function manageBrandBrain(User $user, Workspace $workspace): bool
+    {
+        return $this->canAccess($user, $workspace) && $this->isAdmin($user, $workspace);
+    }
+
+    /**
+     * Every member may generate a draft. A draft only opens in the composer, where the
+     * member's approval rules apply when it is saved.
+     */
+    public function generateBrandDrafts(User $user, Workspace $workspace): bool
+    {
+        return $this->createPost($user, $workspace);
+    }
+
     public function inviteMember(User $user, Workspace $workspace): bool
     {
         return $this->isAdmin($user, $workspace);

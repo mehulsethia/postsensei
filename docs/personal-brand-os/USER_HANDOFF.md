@@ -2,6 +2,9 @@
 
 ## Local app
 
+Your personal local account was created directly (November 24, 2026) because the password you chose is shorter than the app's 12-character rule. Change it to a 12+ character password in Settings > Profile.
+
+
 The project is linked to Herd as `personal-brand-os.test`, with PHP 8.4.25 selected for the site. Start Horizon, scheduling and Reverb with `./dev start` from the project directory. Press Ctrl-C in that terminal to stop those processes. Use the sign-up page to choose your own local account credentials and use the same credentials on the login page. Use the logged verification message if the app prompts you to verify your email. [Local setup](LOCAL_SETUP.md)
 
 The fixture command takes a workspace ID instead of asking for a social account. Add one from your own terminal using the local setup guide. Existing native connectors remain available for a separately authorized integration milestone.
@@ -10,6 +13,17 @@ The fixture command takes a workspace ID instead of asking for a social account.
 | --- | --- |
 | Phase 1 review | Review the verification report, including real worker results and any remaining limitations. Approve the next scope explicitly. |
 | PHP upgrade | If desired, approve installing a Herd PHP 8.5 build. Confirm Imagick/HEIC under CLI and FPM and repeat the focused checks before switching the reference runtime. |
-| Phase 2 | Supply approved brand facts, stories, writing samples, audiences, pillars and privacy exclusions. Choose whether to trial a real inference provider, with an approved budget and data policy. |
+| Phase 2 review | Review [Phase 2 validation](PHASE_2_VALIDATION.md) and try the workflow (below). Enter your real brand facts, stories, samples, pillars and exclusions in Create > Brand Brain; mark anything you never want sent to an AI model as Private. |
+| Real AI provider | Choose a provider, its data policy (what may leave the machine) and a monthly budget. Nothing paid runs until you approve a provider adapter. |
 | Platform pilot | Authorize reads and connections for specific test identities. Threads requires a Meta app. LinkedIn scopes and personal analytics depend on the account. Authorize external publishing separately. |
 | Before customer use | Approve branding and asset rights, source delivery, deployment region, data retention, backup/restore ownership, support and spending. Keep the development repository private until explicitly approved. |
+
+## Try the Brand Brain (Phase 2)
+
+1. Run `./dev start`. It now also starts the Intelligence service; `./dev status` shows `Intelligence service: ready`.
+2. Open **Create > Brand Brain**, create a brand, and add entries in each section. Entries you mark *Private* never reach a model; unconfirmed facts and stories stay out of drafts until you confirm them.
+3. Open **Generate**, pick a goal, a pillar and a topic, and generate. The draft shows the exact entry versions it used, its prompt version and its (synthetic) cost.
+4. Edit the text, press **Open in composer**, pick a channel and **Save draft**. Approvals and scheduling work as before.
+5. **History** shows every change and recent drafts; **Usage** shows this month's usage and, for admins, the budget.
+
+A synthetic demo account exists for comparison: `phase2-demo@example.test` with the brand "Mehul Sethia (demo)" and the simulated LinkedIn channel. Its password is not recorded in the repository; set a new one with `herd php artisan tinker --execute 'App\Models\User::where("email", "phase2-demo@example.test")->first()->update(["password" => "NEW-PASSWORD-HERE"]);'` if you want to sign in as it.

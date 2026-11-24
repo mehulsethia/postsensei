@@ -1,0 +1,10 @@
+{
+    "brand_id": "0193a4b2-0000-7000-8000-000000000001",
+    "idempotency_key": "0193a4b2-0000-7000-8000-0000000000aa",
+    "objective": "share_story",
+    "pillar_entry_id": "0193a4b2-0000-7000-8000-000000000002",
+    "topic": "What 90 days of daily writing taught me",
+    "instructions": "Keep it under 200 words.",
+    "platform": "linkedin",
+    "length": "medium"
+}

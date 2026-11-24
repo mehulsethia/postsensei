@@ -19,6 +19,15 @@ flowchart LR
 
 PostgreSQL is the Compose and sample environment engine. Laravel config has other drivers and CI covers MySQL. Redis carries locks, cache and queues in the repository-supported topology. HTTP is the Inertia web application, the workspace-scoped REST interface in `routes/api.php`, and the MCP server and OAuth routes in `routes/ai.php`. Middleware is wired in `bootstrap/app.php`, UI routes in `routes/{web,auth,app}.php` and membership checks in `app/Policies`. See [database details](DATABASE_ARCHITECTURE.md).
 
+## Phase 2 addition: Intelligence service
+
+Since Phase 2 the repository also contains `services/intelligence`, a private Node service (Fastify, strict TypeScript) for the Brand Brain and the AI Gateway. The browser reaches it only through Laravel routes under `create/brand`. Laravel signs a 60-second, single-use assertion for each call, naming the user, the current workspace and one ability. The service stores its data in the PostgreSQL schema `intelligence` under its own role and cannot read Laravel's tables. A generated draft becomes a TryPost post only when the user saves it in the existing composer. [Implementation](PHASE_2_IMPLEMENTATION.md)
+
+| Workflow | Trace |
+| --- | --- |
+| Brand Brain edit | `pages/create/BrandBrain.vue` → `BrandEntryController` (FormRequest, `manageBrandBrain`) → `IntelligenceClient` (assertion with `brand.write`) → `POST /v1/brands/:id/entries[/:entryId/versions\|status]` → a new row in `intelligence.brand_entries`; the previous version is marked superseded |
+| Grounded draft | `BrandGeneratePanel.vue` (useHttp with a request key) → `BrandDraftController` (`generateBrandDrafts`, `useAi`, throttle) → `POST /v1/generations` → idempotency check → context assembly → budget reservation under an advisory lock → fixture provider with schema and rule validation and retries → `generation_runs` and `generation_attempts` → JSON → `openPostComposer({ draft })` → existing `PostController@store` |
+
 ## Workflow traces
 
 Field values, provider entitlements and live network behavior require runtime validation. File names below are relative to the repository root unless a namespace is given.

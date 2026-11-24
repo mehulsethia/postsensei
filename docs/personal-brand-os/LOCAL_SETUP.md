@@ -28,6 +28,65 @@ tail -f storage/logs/dev-horizon.log storage/logs/dev-schedule-work.log storage/
 
 Use the local Horizon dashboard at `/horizon`. Local mail and application errors go to `storage/logs/laravel.log`. Logs may contain signed links and local content. Keep them private.
 
+## Intelligence service (Phase 2)
+
+The Brand Brain and AI Gateway run as a private Node service in `services/intelligence`. Node 24 or later runs its TypeScript directly; the verified host has Node 26.12.1. [Phase 2 implementation](PHASE_2_IMPLEMENTATION.md)
+
+**Start and stop.** `./dev start` applies the service's pending migrations and starts it with Horizon, the scheduler and Reverb, logging to `storage/logs/dev-intelligence.log`. **Ctrl-C** stops all of them. `./dev status` reports `Intelligence service: ready` or `not reachable`. To run the service alone, in its own terminal:
+
+```sh
+cd services/intelligence
+npm run migrate      # apply pending migrations (idempotent)
+npm start            # or: npm run dev  (restarts on file changes)
+curl -fsS http://127.0.0.1:4100/ready
+```
+
+Laravel only shows Create > Brand Brain when `INTELLIGENCE_ENABLED=true`. When the service is down, the page renders and says so; nothing else in the app depends on it.
+
+**First-time setup** (already done on this machine, November 24, 2026):
+
+1. Back up the databases first, outside the repository:
+
+   ```sh
+   B="$HOME/Backups/personal-brand-os/$(date +%F)-pre-intelligence"; mkdir -p "$B" && chmod 700 "$B"
+   for db in personal_brand_os_dev personal_brand_os_test; do pg_dump -h 127.0.0.1 -Fc -f "$B/$db.dump" "$db"; done
+   pg_dumpall -h 127.0.0.1 --roles-only -f "$B/roles.sql"
+   ```
+
+2. Install the service's locked dependencies: `cd services/intelligence && npm ci`.
+3. Create `services/intelligence/.env` from `.env.example`. Generate the database password and the assertion secret with `openssl rand -hex 24` and `openssl rand -hex 32`. Copy `.env` to `.env.test` and set `INTELLIGENCE_DB_NAME=personal_brand_os_test`.
+4. As a PostgreSQL superuser (here, the macOS user `mehul`), provision the restricted role and the schema in both databases. The script is idempotent and never drops data:
+
+   ```sh
+   for db in personal_brand_os_dev personal_brand_os_test; do
+     psql -h 127.0.0.1 -d "$db" -v ON_ERROR_STOP=1 -v role=personal_brand_os_intel \
+       -v password="$INTELLIGENCE_DB_PASSWORD" -f services/intelligence/db/provision.sql
+   done
+   ```
+
+5. Run `npm run migrate` in the service. Then, for the test database, run `node --env-file=.env.test src/db/migrate.ts`.
+6. In Laravel's `.env`, set `INTELLIGENCE_ENABLED=true`, `INTELLIGENCE_URL=http://127.0.0.1:4100` and the same `INTELLIGENCE_ASSERTION_SECRET`.
+
+**Separation check.** The role `personal_brand_os_intel` gets `permission denied for schema public`, and Laravel's `personal_brand_os_dev` gets `permission denied for schema intelligence`. [Validation](PHASE_2_VALIDATION.md#database-separation)
+
+**The sibling `trypost` database** (the read-only upstream checkout's) no longer accepts connections from every role. It was run on November 24, 2026, as `mehul`, after checking that nothing else needs it: no connections were open, the sibling checkout connects as `mehul` (owner and superuser), and the only other non-superuser login, `postiz-user`, owns its own `postiz-db-local` and has no grants in `trypost`.
+
+```sh
+psql -h 127.0.0.1 -d postgres -c 'REVOKE CONNECT ON DATABASE trypost FROM PUBLIC;'
+# ACL is now {=T/mehul,mehul=CTc/mehul}; personal_brand_os_intel gets "permission denied for database trypost".
+# Undo: psql -h 127.0.0.1 -d postgres -c 'GRANT CONNECT ON DATABASE trypost TO PUBLIC;'
+```
+
+**Rollback.** Dump the `intelligence` schema first (`pg_dump -n intelligence`). Then run `services/intelligence/db/rollback.sql` in each database. It drops the schema, restores `public`'s default USAGE grant and revokes CONNECT. Finally, `DROP ROLE personal_brand_os_intel;` and set `INTELLIGENCE_ENABLED=false`. Laravel's tables are untouched throughout. To return to the pre-Phase 2 state entirely, restore the dumps from step 1 with `pg_restore --clean -d <database> <file>`, which overwrites that database.
+
+**Tests.**
+
+```sh
+cd services/intelligence && npm test && npm run typecheck   # refuses any database not ending in _test
+```
+
+The Laravel side uses the guarded test command below with `tests/Feature/Intelligence`.
+
 ## Create a local account and fixture channel
 
 1. Open `/register` on the Herd site and use your own local email address and password. Sign in at `/login` in a new session. The self-hosted path creates the first workspace without requiring a subscription. If a verification prompt appears, open the verification URL from the local mail log while signed in.

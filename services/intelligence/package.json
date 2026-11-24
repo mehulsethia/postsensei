@@ -1,0 +1,30 @@
+{
+    "name": "@personal-brand-os/intelligence",
+    "private": true,
+    "version": "0.1.0",
+    "description": "Brand Brain, context assembly and AI Gateway for Personal Brand OS.",
+    "license": "AGPL-3.0-only",
+    "type": "module",
+    "engines": {
+        "node": ">=24"
+    },
+    "scripts": {
+        "start": "node --env-file-if-exists=.env src/server.ts",
+        "dev": "node --env-file-if-exists=.env --watch src/server.ts",
+        "migrate": "node --env-file-if-exists=.env src/db/migrate.ts",
+        "contract:export": "node src/contracts/export.ts",
+        "typecheck": "tsc --noEmit",
+        "test": "node --env-file-if-exists=.env.test ./node_modules/vitest/vitest.mjs run"
+    },
+    "dependencies": {
+        "fastify": "5.12.8",
+        "pg": "8.23.1",
+        "zod": "4.6.7"
+    },
+    "devDependencies": {
+        "@types/node": "26.6.6",
+        "@types/pg": "8.23.1",
+        "typescript": "7.0.2",
+        "vitest": "5.1.1"
+    }
+}

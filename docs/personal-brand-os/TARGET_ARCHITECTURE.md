@@ -17,6 +17,8 @@ flowchart LR
     Workers -->|"Receipts and eligible metrics"| Laravel
 ```
 
+**Phase 2 status (November 24, 2026).** The intelligence service, its schema and role, the versioned contract v1, the fixture AI Gateway and the grounded draft workflow are built and validated locally. Built as designed: one Fastify service, one PostgreSQL server with separate schemas and roles, short-lived assertions, no Node access to publishing. Deviations: generation runs in the request rather than in a worker, migrations are plain SQL rather than an ORM, and row-level security is deferred. [Phase 2 implementation](PHASE_2_IMPLEMENTATION.md#deviations-from-the-phase-0-design)
+
 ## Contracts and deployment units
 
 Laravel derives tenant and membership from its session and issues a short-lived audience-bound assertion for internal calls. Include actor, workspace, brand, purpose/scopes, request ID and expiry. Authenticate workloads independently and authorize user-initiated writes in the system that owns the resource. A draft handoff includes source IDs, validated text/media references and an idempotency key. Laravel stores its own post ID and emits a durable receipt/outbox record. Consume it idempotently and reconcile discrepancies. Keep stable user/workspace identifiers across services.
