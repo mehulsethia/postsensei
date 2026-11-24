@@ -12,6 +12,7 @@ use App\Models\SocialAccount;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Support\PostingSchedule;
+use Illuminate\Support\Facades\Artisan;
 
 /**
  * @return array{0: Workspace, 1: SocialAccount, 2: User}
@@ -161,4 +162,54 @@ test('editing a pending custom time request starts on custom with its date', fun
         ->and($page->script('document.querySelector("[data-testid=composer-schedule-trigger]").textContent.trim()'))->toBe("{$day}, {$at->format('g:i A')}")
         ->and(composerApprovalSubmitText($page))->toBe('Save and request approval');
     $page->assertNoJavaScriptErrors();
+});
+
+test('a fixture post saved and approved in the composer appears in sent history', function () {
+    config(['trypost.local_publish_fixture' => true]);
+    [$workspace, , $requester] = composerApprovalSetup();
+    $this->artisan('local:social-fixture', ['workspace' => $workspace->id])->assertSuccessful();
+    $channel = $workspace->socialAccounts()->where('platform_user_id', 'pbos-local-fixture:success')->sole();
+    $this->actingAs($requester);
+
+    $composer = visit(route('app.posts.create'));
+    waitForOpen($composer, '@post-composer-dialog');
+    $composer->click('@composer-add-account')
+        ->click("@composer-account-option-{$channel->id}")
+        ->fill("@composer-caption-{$channel->id}", 'Small releases shorten the feedback loop.')
+        ->click('@composer-save-draft');
+    waitForGone($composer, '@post-composer-dialog');
+    $composer->assertNoJavaScriptErrors();
+
+    $post = $workspace->posts()->sole();
+    expect($post->status)->toBe(PostStatus::Draft);
+
+    $edit = visit(route('app.posts.edit', $post));
+    waitForOpen($edit, '@post-composer-dialog');
+    $edit->fill("@composer-caption-{$channel->id}", 'Small releases turn customer feedback into useful decisions.')
+        ->click('@composer-schedule-trigger')
+        ->click('@composer-schedule-next')
+        ->click('@composer-submit');
+    waitForGone($edit, '@post-composer-dialog');
+    $edit->assertNoJavaScriptErrors();
+
+    expect($post->refresh()->status)->toBe(PostStatus::PendingApproval);
+    $this->actingAs($workspace->owner);
+    $review = visit(route('app.posts.index', ['tab' => 'approvals']));
+    waitFor($review, "@post-approve-{$post->id}");
+    $review->click("@post-approve-{$post->id}");
+    waitForGone($review, "@post-card-{$post->id}");
+    $review->assertNoJavaScriptErrors();
+
+    expect($post->refresh()->status)->toBe(PostStatus::Scheduled);
+    $this->travelTo($post->scheduled_at->addSecond());
+    expect(Artisan::call('posts:process-scheduled'))->toBe(0);
+    expect($post->refresh()->status)->toBe(PostStatus::Published)
+        ->and($post->platform_post_id)->toBe("pbos-local-receipt:{$post->id}");
+
+    $review->navigate(route('app.posts.index', ['tab' => 'sent']));
+    waitFor($review, "@post-open-{$post->id}");
+    $review->click("@post-open-{$post->id}");
+    waitFor($review, "@post-details-status-{$post->id}");
+    $review->assertSeeIn("@post-details-status-{$post->id}", 'Published')
+        ->assertNoJavaScriptErrors();
 });

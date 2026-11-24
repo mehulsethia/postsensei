@@ -1,0 +1,13 @@
+# Architecture decision log
+
+| ID and status | Context and decision | Alternatives, trade-offs and revisit trigger |
+| --- | --- | --- |
+| 001 · Accepted | Develop under AGPL-3.0-only with paid managed hosting and a potential self-hosted edition. Keep the private development repository private until authorized. Preserve release mapping and notices. | Offer corresponding source for the covered release as required. Verify third-party assets, branding rights and release notices before launch. |
+| 002 · Accepted | Retain Laravel/Vue and the publication engine through foundation and early product milestones. | Full rewrite risks queue, permission, media and UI regressions. Revisit per capability when parity and ownership benefit are demonstrated. |
+| 003 · Accepted | Add one strict TypeScript intelligence service with its own PostgreSQL schema and role. | Laravel-only simplifies operations and remains a viable choice if the first workflow is small. Independent database adds sync and restore overhead. Revisit when usage or deployment requires it. |
+| 004 · Accepted | Reuse durable native jobs and add a small persisted intelligence worker. | BullMQ, Temporal and agent frameworks add scheduling/replay primitives at an operational cost. Revisit when throughput, recovery or workflow branching calls for it. |
+| 005 · Accepted | Composio-first capability evaluation with native fallback and one publishing owner. | Direct APIs preserve control and make some grants easier to reason about. Managed auth reduces setup only where available and eligible. Revisit at scoped auth and cost proof. |
+| 006 · Proposed | Fixtures by default, then one authorized inference adapter with user-level secret references and costs. | Local model limits fidelity and host memory. Hosted APIs introduce per-call spend and data terms. Revisit with evaluation results and approved usage. |
+| 007 · Proposed | Human approval first, bound to the exact content and destination. | Automated publishing can save more time after proving policy and recovery. Revisit at Phase 7 with explicit opt-in and audit evidence. |
+| 008 · Accepted | Herd-first with PHP 8.4.25, existing PostgreSQL and Redis for the 8 GB Mac. Measure before changing runtime or topology. | Compose helps reproducibility and isolates PHP/HEIC extensions. Measure host resource headroom and support overhead before choosing. |
+| 009 · Implemented | Local signup is explicit and local-only. A marked simulated LinkedIn member channel exercises inherited validation, approval and worker paths. | Console setup keeps fixture creation outside social OAuth and the production UI. Use actual provider capability evidence to design a general adapter later. |

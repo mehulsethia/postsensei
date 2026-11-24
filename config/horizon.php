@@ -364,11 +364,13 @@ return [
 
         'local' => [
             'supervisor-1' => [
-                'maxProcesses' => 3,
+                'balance' => false,
+                'maxProcesses' => 1,
             ],
 
             'social-publishing' => [
-                'maxProcesses' => 3,
+                'balance' => false,
+                'maxProcesses' => 1,
             ],
 
             'webhooks' => [
@@ -384,7 +386,7 @@ return [
             ],
 
             'media-adoption' => [
-                'maxProcesses' => 2,
+                'maxProcesses' => 1,
             ],
 
             'rss-feeds' => [

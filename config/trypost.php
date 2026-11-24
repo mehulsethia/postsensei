@@ -21,6 +21,10 @@ return [
 
     'self_hosted' => env('SELF_HOSTED', true),
 
+    'local_registration' => (bool) env('LOCAL_REGISTRATION_ENABLED', false),
+
+    'local_publish_fixture' => (bool) env('LOCAL_PUBLISH_FIXTURE_ENABLED', false),
+
     /*
     |--------------------------------------------------------------------------
     | Changelog ("What's New")

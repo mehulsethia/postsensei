@@ -1,0 +1,15 @@
+# Deployment plan
+
+Keep Phase 1 local. Run Herd, PostgreSQL, one Redis instance, bounded Horizon workers, the scheduler and Reverb when needed. Use private local media, log mail, fixtures and no standing model service. Then capture the same configuration as a pinned OCI build. Use a separate staging workspace and workers before taking customer traffic. No provider or hosting products were purchased.
+
+| Option | Pricing observed on November 24, 2026 and fit |
+| --- | --- |
+| Container VPS, e.g. Hetzner | Region-specific shared cloud pricing. Start by sizing a 2 vCPU/4 GB box for a low-traffic pilot, then measure image jobs and storage. Use encrypted offsite backups and a restore drill. Lowest operational dependency count, highest patching and recovery ownership. Quote actual region and tax before choosing. [Hetzner Cloud](https://www.hetzner.com/cloud/) |
+| Railway | Hobby $5 monthly minimum, Pro $20 monthly minimum, usage-based metering and storage/egress in addition when incurred. Always-on web, worker and data services can exceed the plan floor. Disable sleeping for scheduler/worker workloads. [Railway pricing](https://railway.com/pricing) |
+| Render | Separate priced web, background worker and data services. The listed Starter compute example is $7/month for 512 MB. Treat it as a pricing floor. Size the web and worker independently and quote private database, Redis-compatible storage and backups in the chosen region. [Pricing](https://render.com/pricing) · [Persistent worker docs](https://render.com/docs/background-workers) |
+| Fly.io | Example Ashburn 1 GB shared machine $6.70/month running continuously and 2 GB shared machine $13.39/month. Official Managed Postgres example uses a $38/month Basic plan plus storage. Budget for web, worker, database, Redis and egress. Keep worker Machines running and locate data/compute together. [Fly.io pricing](https://docs.fly.io/about/pricing) |
+| Laravel Cloud | Consider Laravel-native deployment and worker operations if the PHP layer remains central. Starter is listed at $5/month plus usage. Quote separately with Node service, database, storage and traffic before selection. [Laravel Cloud pricing](https://laravel.com/cloud/pricing) |
+
+Hosting topology for customers uses HTTPS and a pinned build, web instances, durable queue/cache, one scheduler leader, monitored workers, private PostgreSQL and S3-compatible media. Preserve stable Passport/encryption keys, shared locks, trusted-proxy configuration and environment isolation. Use readiness, oldest-job age, scheduling drift, provider-limit alerts, dead jobs, unknown receipts and restore time as operational signals. Shared storage avoids relying on a single worker's disk. Long-lived workers must survive request idle time.
+
+Take immutable deploy/version metadata and retain corresponding-source artifacts for the covered running release, including build/install materials. Rehearse whether deploy and rollback both preserve queue payload and schema compatibility. Approve a region, budget and backup retention before buying hosting.

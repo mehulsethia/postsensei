@@ -8,6 +8,7 @@ use App\Actions\Post\FinalizePostPublication;
 use App\Enums\GoogleBusiness\LocalPostState;
 use App\Enums\Media\Type as MediaType;
 use App\Enums\Post\PublishStatus;
+use App\Enums\Post\Status as PostStatus;
 use App\Enums\SocialAccount\GatedFeature;
 use App\Enums\SocialAccount\Platform as SocialPlatform;
 use App\Enums\SocialAccount\Status;
@@ -26,6 +27,7 @@ use App\Services\Social\GoogleBusinessPublisher;
 use App\Services\Social\InstagramPublisher;
 use App\Services\Social\LinkedInPagePublisher;
 use App\Services\Social\LinkedInPublisher;
+use App\Services\Social\LocalPublishFixture;
 use App\Services\Social\MastodonPublisher;
 use App\Services\Social\PinterestPublisher;
 use App\Services\Social\Telegram\TelegramPublisher;
@@ -98,13 +100,38 @@ class PublishToSocialPlatform implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        if ($this->post->socialAccount->status === Status::Disconnected) {
+        if (! in_array($this->post->status, [PostStatus::Scheduled, PostStatus::Publishing], true)) {
+            return;
+        }
+
+        $account = $this->post->socialAccount;
+
+        if ($account === null || $account->workspace_id !== $this->post->workspace_id || $account->platform !== $this->post->platform) {
+            $this->failAndFinalize(__('posts.errors.choose_channel'));
+
+            return;
+        }
+
+        $localFixture = LocalPublishFixture::matches($account);
+
+        if ($localFixture && ! LocalPublishFixture::enabled()) {
+            $this->failAndFinalize(LocalPublishFixture::UNAVAILABLE);
+
+            return;
+        }
+
+        if ($localFixture && $this->post->publish_status === PublishStatus::Retrying
+            && $this->uniqueAttempt < (int) data_get($this->post->error_context, 'processing_retry_count', 0)) {
+            return;
+        }
+
+        if ($account->status === Status::Disconnected) {
             $this->failAndFinalize(__('posts.errors.account_disconnected'));
 
             return;
         }
 
-        if ($this->post->socialAccount->status === Status::TokenExpired) {
+        if ($account->status === Status::TokenExpired) {
             $this->failAndFinalize(__('posts.errors.account_token_expired'), [
                 'category' => ErrorCategory::TokenExpired->value,
                 'failed_at' => now()->toIso8601String(),
@@ -128,8 +155,7 @@ class PublishToSocialPlatform implements ShouldBeUnique, ShouldQueue
 
         for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
             try {
-                $publisher = $this->getPublisher();
-                $result = $publisher->publish($this->post);
+                $result = $this->getPublisher()->publish($this->post);
 
                 $this->recordPublishResult($result);
                 break;
@@ -193,6 +219,12 @@ class PublishToSocialPlatform implements ShouldBeUnique, ShouldQueue
     {
         $platformPostId = (string) data_get($result, 'id');
         $platformUrl = data_get($result, 'url');
+
+        if (LocalPublishFixture::matches($this->post->socialAccount) && data_get($result, 'local_delivery_unknown') === true) {
+            $this->post->markPublicationPendingReview($platformPostId);
+
+            return;
+        }
 
         // tryFrom, not fromApi: every other publisher omits `state`. fromApi(null)
         // is Processing, which would hold LinkedIn/X/… in pending review forever.
@@ -568,8 +600,12 @@ class PublishToSocialPlatform implements ShouldBeUnique, ShouldQueue
             : 'An unexpected error occurred while publishing. Please try again.';
     }
 
-    private function getPublisher(): LinkedInPublisher|LinkedInPagePublisher|XPublisher|TikTokPublisher|YouTubePublisher|FacebookPublisher|InstagramPublisher|ThreadsPublisher|PinterestPublisher|BlueskyPublisher|MastodonPublisher|TelegramPublisher|DiscordPublisher|GoogleBusinessPublisher
+    private function getPublisher(): LinkedInPublisher|LinkedInPagePublisher|XPublisher|TikTokPublisher|YouTubePublisher|FacebookPublisher|InstagramPublisher|ThreadsPublisher|PinterestPublisher|BlueskyPublisher|MastodonPublisher|TelegramPublisher|DiscordPublisher|GoogleBusinessPublisher|LocalPublishFixture
     {
+        if (LocalPublishFixture::matches($this->post->socialAccount)) {
+            return app(LocalPublishFixture::class);
+        }
+
         return match ($this->post->platform) {
             SocialPlatform::LinkedIn => app(LinkedInPublisher::class),
             SocialPlatform::LinkedInPage => app(LinkedInPagePublisher::class),

@@ -70,6 +70,10 @@ class ConnectionVerifier
      */
     public function verify(SocialAccount $account): bool
     {
+        if (LocalPublishFixture::matches($account)) {
+            return LocalPublishFixture::verify($account);
+        }
+
         $this->assertConnectionConfigured($account);
 
         // Hard-expired tokens cannot make API calls — refresh is mandatory.
@@ -196,6 +200,10 @@ class ConnectionVerifier
      */
     public function verifyAccessToken(SocialAccount $account): bool
     {
+        if (LocalPublishFixture::matches($account)) {
+            return LocalPublishFixture::verify($account);
+        }
+
         return $this->callVerifyEndpoint($account);
     }
 
@@ -237,6 +245,10 @@ class ConnectionVerifier
      */
     public function refreshToken(SocialAccount $account): bool
     {
+        if (LocalPublishFixture::matches($account)) {
+            return false;
+        }
+
         $lock = Cache::lock("token_refresh:{$account->id}", self::REFRESH_LOCK_SECONDS);
 
         if (! $lock->get()) {

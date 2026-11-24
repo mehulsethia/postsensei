@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd -- "$(dirname -- "$0")"
+
+case "${1:-}" in
+    start)
+        herd_php=$(herd which-php)
+        "$herd_php" -r 'exit(extension_loaded("imagick") && extension_loaded("pdo_pgsql") ? 0 : 1);' || {
+            echo 'Select a Herd PHP runtime with Imagick and PostgreSQL support.' >&2
+            exit 1
+        }
+
+        if ! "$herd_php" artisan env --no-ansi --no-interaction | grep -Fq '[local]'; then
+            echo 'The development processes require APP_ENV=local.' >&2
+            exit 1
+        fi
+
+        if "$herd_php" artisan horizon:status --no-interaction >/dev/null 2>&1; then
+            echo 'Horizon is already running for this project. Use the existing dev terminal.' >&2
+            exit 1
+        fi
+
+        log_dir=storage/logs
+        mkdir -p "$log_dir"
+        children=()
+
+        stop_children() {
+            if [ "${#children[@]}" -eq 0 ]; then
+                return
+            fi
+
+            kill -TERM "${children[@]}" 2>/dev/null || true
+            wait "${children[@]}" 2>/dev/null || true
+        }
+
+        trap stop_children EXIT
+        trap 'exit 0' INT TERM
+
+        for command in horizon schedule:work reverb:start; do
+            log="$log_dir/dev-${command//:/-}.log"
+            "$herd_php" artisan "$command" --no-interaction >>"$log" 2>&1 &
+            children+=("$!")
+            printf '%s (pid %s) -> %s\n' "$command" "$!" "$log"
+        done
+
+        while true; do
+            for pid in "${children[@]}"; do
+                if ! kill -0 "$pid" 2>/dev/null; then
+                    echo "A development process exited. Check $log_dir/dev-*.log." >&2
+                    exit 1
+                fi
+            done
+
+            sleep 1
+        done
+        ;;
+    status)
+        herd php artisan horizon:status --no-interaction
+        herd php artisan schedule:list --no-interaction
+        ;;
+    *)
+        echo 'Usage: ./dev start | ./dev status. Stop with Ctrl-C in the start terminal.' >&2
+        exit 2
+        ;;
+esac

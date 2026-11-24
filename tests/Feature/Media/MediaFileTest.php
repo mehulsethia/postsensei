@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Enums\Post\Status as PostStatus;
 use App\Models\Media;
 use App\Models\Post;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 beforeEach(function () {
     Storage::fake();
@@ -57,4 +59,44 @@ test('a media row whose file is gone is not found', function () {
     $media = Media::factory()->temporaryUpload($this->workspace)->create(['path' => 'medias/missing.png', 'mime_type' => 'image/png']);
 
     $this->actingAs($this->user)->get(route('app.media.file', $media))->assertNotFound();
+});
+
+test('a stored private disk preview URL only serves media from the current workspace', function () {
+    $other = Workspace::factory()->create();
+    $media = Media::factory()->temporaryUpload($this->workspace)->create(['path' => 'medias/local-image.png', 'mime_type' => 'image/png']);
+    $foreign = Media::factory()->temporaryUpload($other)->create(['path' => 'medias/foreign-image.png', 'mime_type' => 'image/png']);
+    Storage::put($media->path, 'local-png');
+    Storage::put($foreign->path, 'foreign-png');
+
+    $this->get($media->url)->assertNotFound();
+    $this->actingAs($this->user)->get($foreign->url)->assertNotFound();
+    $response = $this->get($media->url)->assertOk()->assertHeader('Content-Type', 'image/png');
+    expect($response->streamedContent())->toBe('local-png');
+});
+
+test('the local preview respects the post policy for pending approval media', function () {
+    $author = workspaceMember($this->workspace, 'approval');
+    $otherMember = workspaceMember($this->workspace, 'approval');
+    $post = Post::factory()->create([
+        'workspace_id' => $this->workspace->id,
+        'user_id' => $author->id,
+        'status' => PostStatus::PendingApproval,
+        'approval_requested_by' => $author->id,
+    ]);
+    $media = Media::factory()->ownedByPost($post)->create(['path' => 'medias/pending.png', 'mime_type' => 'image/png']);
+    Storage::put($media->path, 'pending-png');
+
+    $this->actingAs($otherMember)->get($media->url)->assertNotFound();
+    $this->actingAs($author)->get($media->url)->assertOk();
+    $this->actingAs($this->user)->get($media->url)->assertOk();
+});
+
+test('a valid temporary storage URL still serves its file without a session', function () {
+    $path = 'medias/signed-image.png';
+    Storage::put($path, 'signed-png');
+    $url = URL::temporarySignedRoute('storage.local', now()->addMinute(), ['path' => $path], absolute: false);
+
+    $response = $this->get($url)->assertOk();
+    expect($response->streamedContent())->toBe('signed-png');
+    $this->get($url.'&extra=1')->assertNotFound();
 });

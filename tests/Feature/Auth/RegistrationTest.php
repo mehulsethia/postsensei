@@ -195,3 +195,15 @@ test('register works normally when not self_hosted even with pending invite in s
     // Cleared regardless of mode, since signup consumes the marker.
     expect(session('pending_invite_id'))->toBeNull();
 });
+
+test('self-hosted open registration requires an explicit local opt-in', function () {
+    config(['trypost.self_hosted' => true, 'trypost.local_registration' => true]);
+
+    $this->get(route('register'))->assertNotFound();
+
+    $this->app->instance('env', 'local');
+    $this->get(route('register'))->assertOk();
+
+    config(['trypost.local_registration' => false]);
+    $this->get(route('register'))->assertNotFound();
+});

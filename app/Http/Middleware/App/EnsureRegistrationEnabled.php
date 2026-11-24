@@ -27,6 +27,10 @@ class EnsureRegistrationEnabled
             return $next($request);
         }
 
+        if (app()->isLocal() && config('trypost.local_registration')) {
+            return $next($request);
+        }
+
         throw new NotFoundHttpException;
     }
 }
