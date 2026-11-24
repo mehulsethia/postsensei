@@ -31,6 +31,7 @@ export const buildContractDocument = (): Record<string, unknown> => ({
         change_entry_status: z.toJSONSchema(v1.changeEntryStatusRequest, { io: 'input' }),
         generate_draft: z.toJSONSchema(v1.generateDraftRequest, { io: 'input' }),
         update_budget: z.toJSONSchema(v1.updateBudgetRequest, { io: 'input' }),
+        brand_context: z.toJSONSchema(v1.brandContextRequest, { io: 'input' }),
     },
     responses: {
         brand: z.toJSONSchema(v1.brandSchema),

@@ -124,6 +124,16 @@ function mcpExpectedToolAnnotations(): array
         'list-api-keys-tool' => [true, false, false],
         'create-api-key-tool' => [false, false, false],
         'delete-api-key-tool' => [false, true, false],
+
+        // Brand Brain (Personal Brand OS)
+        'list-brands-tool' => [true, false, false],
+        'get-brand-context-tool' => [true, false, false],
+        'add-brand-entry-tool' => [false, false, false],
+        'get-platform-playbook-tool' => [true, false, false],
+
+        // Carousels (Personal Brand OS)
+        'list-carousel-templates-tool' => [true, false, false],
+        'create-carousel-tool' => [false, true, false],
     ];
 }
 

@@ -107,6 +107,11 @@ class Workspace extends Model
         return $this->hasMany(PostTemplate::class);
     }
 
+    public function carouselTemplates(): HasMany
+    {
+        return $this->hasMany(CarouselTemplate::class);
+    }
+
     public function ideaStages(): HasMany
     {
         return $this->hasMany(IdeaStage::class)->orderBy('position')->orderBy('id');

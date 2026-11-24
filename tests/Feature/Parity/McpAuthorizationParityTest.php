@@ -15,6 +15,12 @@ use App\Mcp\Tools\Analytics\ListChannelPublicationsTool;
 use App\Mcp\Tools\ApiKey\CreateApiKeyTool;
 use App\Mcp\Tools\ApiKey\DeleteApiKeyTool;
 use App\Mcp\Tools\ApiKey\ListApiKeysTool;
+use App\Mcp\Tools\BrandBrain\AddBrandEntryTool;
+use App\Mcp\Tools\BrandBrain\GetBrandContextTool;
+use App\Mcp\Tools\BrandBrain\GetPlatformPlaybookTool;
+use App\Mcp\Tools\BrandBrain\ListBrandsTool;
+use App\Mcp\Tools\Carousel\CreateCarouselTool;
+use App\Mcp\Tools\Carousel\ListCarouselTemplatesTool;
 use App\Mcp\Tools\Idea\CreateIdeaStageTool;
 use App\Mcp\Tools\Idea\CreateIdeaTool;
 use App\Mcp\Tools\Idea\DeleteIdeaStageTool;
@@ -115,6 +121,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -326,13 +333,28 @@ function mcpAuthParityTools(): array
         'rotate-webhook-secret-tool' => [RotateWebhookSecretTool::class, $admins, fn (TestCase $t, array $f) => $t->post(route('app.webhooks.rotate-secret', $f['webhook'])), fn (array $f) => ['webhook_id' => $f['webhook']->id]],
         'send-webhook-test-tool' => [SendWebhookTestTool::class, $admins, fn (TestCase $t, array $f) => $t->post(route('app.webhooks.send-test', $f['webhook'])), fn (array $f) => ['webhook_id' => $f['webhook']->id]],
         'update-webhook-tool' => [UpdateWebhookTool::class, $admins, fn (TestCase $t, array $f) => $t->put(route('app.webhooks.update', $f['webhook']), $webhook), fn (array $f) => ['webhook_id' => $f['webhook']->id, ...$webhook]],
+        // Brand Brain and carousels (Personal Brand OS). The brand is the faked service's only one.
+        'list-brands-tool' => [ListBrandsTool::class, $everyMember, fn (TestCase $t, array $f) => $t->get(route('app.create.brand.index')), fn (array $f) => []],
+        'get-brand-context-tool' => [GetBrandContextTool::class, $everyMember, fn (TestCase $t, array $f) => $t->postJson(route('app.create.brand.drafts.store', MCP_PARITY_BRAND_ID)), fn (array $f) => ['topic' => 'Hiring']],
+        'add-brand-entry-tool' => [AddBrandEntryTool::class, $admins, fn (TestCase $t, array $f) => $t->post(route('app.create.brand.entries.store', MCP_PARITY_BRAND_ID), ['kind' => 'voice', 'title' => 'Plain words', 'verification' => 'confirmed', 'sensitivity' => 'normal']), fn (array $f) => ['kind' => 'voice', 'title' => 'Plain words']],
+        'get-platform-playbook-tool' => [GetPlatformPlaybookTool::class, $everyMember, fn (TestCase $t, array $f) => $t->getJson(route('app.posts.composer.live')), fn (array $f) => ['platform' => 'linkedin']],
+        'list-carousel-templates-tool' => [ListCarouselTemplatesTool::class, $everyMember, fn (TestCase $t, array $f) => $t->get(route('app.create.carousels.index')), fn (array $f) => []],
+        'create-carousel-tool' => [CreateCarouselTool::class, $everyMember, fn (TestCase $t, array $f) => $t->postJson(route('app.create.carousels.render'), ['format' => 'images', 'slides' => carouselSlides(2)]), fn (array $f) => ['format' => 'images', 'slides' => carouselSlides(2)]],
         'get-workspace-tool' => [GetWorkspaceTool::class, $everyMember, fn (TestCase $t, array $f) => $t->get(route('app.calendar')), fn (array $f) => []],
     ];
 }
 
+const MCP_PARITY_BRAND_ID = '0193a4b2-0000-7000-8000-0000000000b1';
+
 beforeEach(function () {
     Queue::fake();
-    Http::fake();
+    enableIntelligence();
+    fakeCarouselRenderer();
+    Storage::fake();
+    Http::fake([
+        intelligenceUrl('/v1/brands') => Http::response(['data' => [['id' => MCP_PARITY_BRAND_ID, 'name' => 'Brand', 'description' => '', 'status' => 'active', 'entry_count' => 0]]]),
+        '*' => Http::response(),
+    ]);
     $webhookService = Mockery::mock(WebhookService::class, [app(SafeHttpFetcher::class)])->makePartial();
     $webhookService->shouldReceive('assertEndpointAllowed')->andReturnNull();
     $webhookService->shouldReceive('ping')->andReturnNull();

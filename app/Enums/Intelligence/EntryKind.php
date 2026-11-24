@@ -71,6 +71,15 @@ enum EntryKind: string
         };
     }
 
+    /**
+     * Kinds that state facts about the person. An unverified one never reaches a draft as fact
+     * (FACTUAL_KINDS in services/intelligence/src/context/assemble.ts).
+     */
+    public function isFactual(): bool
+    {
+        return in_array($this, [self::Biography, self::Story, self::Fact, self::Achievement], true);
+    }
+
     /** Kinds whose meaning is a list of words (attributes.terms), required for the lexicon kinds. */
     public function takesTerms(): bool
     {

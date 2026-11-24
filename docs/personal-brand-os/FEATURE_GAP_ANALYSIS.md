@@ -20,17 +20,6 @@ Priority is relative to the founder validation loop. Complexity reflects ownersh
 | Creative and media | Uploads, conversions, stock, Canva and library. | Branded artwork, carousels, transcripts and renderers. Video and generative workloads deferred for memory and cost. | Medium · high | 6, 9 → 6, 9 |
 | SaaS readiness | English-only Brand Brain (decision 010), single founder workspace. | Translation of all 16 locales, entitlements, export and deletion, billing tiers. | Later · high | 9 → 9 |
 
-## Proposed resequencing
+## Resequencing
 
-Proposed November 24, 2026 to match the widened [vision](PRODUCT_VISION.md). Not approved; the implementation plan is unchanged until the founder approves it.
-
-| Proposed phase | Scope | Why |
-| --- | --- | --- |
-| 2.5 · Real model and evaluation | One approved provider adapter, generation worker, voice evaluation set from 20 to 30 real past posts. | Voice quality, the core differentiator, cannot be judged on the fixture provider. |
-| 3 · Library, capture and studio | Eden-style library and swipe files, past-post import into the Brand Brain, cited briefs, studio editing. | "It knows what you've written" needs the corpus before strategy can use it. |
-| 4 · LinkedIn and Threads | Playbooks, validators, previews and first repurposing (one source, two native drafts). | Unchanged first platforms. |
-| 5 · Head of Content | Pillars, audience and offer models, weekly plan and calendar, approval-gated runs. | Unchanged. |
-| 6 · Learning loop and outcomes | Analytics feedback into the Brand Brain, content grading, tracked links and lead attribution. | Moved earlier from 7: the learning loop is the differentiator, and tracked links work without network grants. |
-| 7 · Monetization MVP | Email platform integration, lead magnets and landing pages, offer and revenue attribution. | Moved earlier from 9, integration first, native products later. |
-| 8 · Composio, engagement and controlled autonomy | Adapters, reply suggestions, L3 and L4 pilots with opt-in scopes. | Combines the old Phases 6 and 7 publishing and autonomy work. |
-| 9 · Platform expansion and SaaS | Further networks, creative rendering, translation, entitlements and billing. | Unchanged. Selective migration (old Phase 8) runs alongside whenever measured benefit justifies it. |
+Superseded on November 24, 2026: the founder chose a narrower, personal-first plan (Claude through MCP, past-post import, tracked links, carousels, then video) and left Eden's commerce features out for now. See the [implementation plan](IMPLEMENTATION_PLAN.md). The module table above still describes the long-term product.

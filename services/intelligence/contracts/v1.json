@@ -4,7 +4,8 @@
         "brand.read",
         "brand.write",
         "draft.generate",
-        "budget.manage"
+        "budget.manage",
+        "context.export"
     ],
     "entry_kinds": [
         "identity",
@@ -456,6 +457,63 @@
                 "monthly_request_limit",
                 "per_minute_request_limit"
             ],
+            "additionalProperties": false
+        },
+        "brand_context": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+                "topic": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "instructions": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "objective": {
+                    "default": null,
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "enum": [
+                                "educate",
+                                "share_story",
+                                "opinion",
+                                "announce",
+                                "engage"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "pillar_entry_id": {
+                    "default": null,
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "platform": {
+                    "default": "generic",
+                    "type": "string",
+                    "enum": [
+                        "generic",
+                        "linkedin",
+                        "threads"
+                    ]
+                }
+            },
             "additionalProperties": false
         }
     },

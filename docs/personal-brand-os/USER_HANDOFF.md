@@ -14,7 +14,8 @@ The fixture command takes a workspace ID instead of asking for a social account.
 | Phase 1 review | Review the verification report, including real worker results and any remaining limitations. Approve the next scope explicitly. |
 | PHP upgrade | If desired, approve installing a Herd PHP 8.5 build. Confirm Imagick/HEIC under CLI and FPM and repeat the focused checks before switching the reference runtime. |
 | Phase 2 review | Review [Phase 2 validation](PHASE_2_VALIDATION.md) and try the workflow (below). Enter your real brand facts, stories, samples, pillars and exclusions in Create > Brand Brain; mark anything you never want sent to an AI model as Private. |
-| Real AI provider | Choose a provider, its data policy (what may leave the machine) and a monthly budget. Nothing paid runs until you approve a provider adapter. |
+| Connect Claude | Follow [Connecting Claude](PHASE_3_6_IMPLEMENTATION.md#connecting-claude-local), then try the `write-post` prompt. Writing runs in your Claude subscription; the app makes no paid model call. |
+| Phases 3 and 6 review | Try Claude with your Brand Brain and Create > Carousels. Approve Phase 4 (past posts) and send the video brief for Phase 7. |
 | Platform pilot | Authorize reads and connections for specific test identities. Threads requires a Meta app. LinkedIn scopes and personal analytics depend on the account. Authorize external publishing separately. |
 | Before customer use | Approve branding and asset rights, source delivery, deployment region, data retention, backup/restore ownership, support and spending. Keep the development repository private until explicitly approved. |
 
@@ -27,3 +28,12 @@ The fixture command takes a workspace ID instead of asking for a social account.
 5. **History** shows every change and recent drafts; **Usage** shows this month's usage and, for admins, the budget.
 
 A synthetic demo account exists for comparison: `phase2-demo@example.test` with the brand "Mehul Sethia (demo)" and the simulated LinkedIn channel. Its password is not recorded in the repository; set a new one with `herd php artisan tinker --execute 'App\Models\User::where("email", "phase2-demo@example.test")->first()->update(["password" => "NEW-PASSWORD-HERE"]);'` if you want to sign in as it.
+
+## Try Claude and carousels (Phases 3 and 6)
+
+1. Run `./dev start` (the Intelligence service must be up for the Brand Brain tools).
+2. Connect Claude Code or Claude Desktop as described in [Connecting Claude](PHASE_3_6_IMPLEMENTATION.md#connecting-claude-local) and approve the sign-in in your browser.
+3. In Claude, use the `write-post` prompt (or ask "write a LinkedIn post about … in my voice"). Claude reads your Brand Brain, drafts, revises with you and saves a draft. Anything new you tell it about yourself can be saved with your OK; stories and facts wait for your confirmation in Create > Brand Brain.
+4. Ask Claude to repurpose a post for Threads and X, or to "turn this into a carousel for LinkedIn".
+5. In the app, open **Create > Carousels**: make a template with your colors and name, paste a post, split it into slides, edit, and press **Create & open in composer**.
+

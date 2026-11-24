@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 import { index as brandIndex } from '@/routes/app/create/brand';
+import { index as carouselsIndex } from '@/routes/app/create/carousels';
 import { index as feedsIndex } from '@/routes/app/create/feeds';
 import { index as ideasIndex } from '@/routes/app/create/ideas';
 import { index as templatesIndex } from '@/routes/app/create/templates';
@@ -16,7 +17,7 @@ defineProps<{
 interface Tab {
     key: CreateTab;
     href: () => string;
-    /** A fixed English label (Brand Brain, Phase 2); others are translated. */
+    /** A fixed English label (Personal Brand OS tabs, DECISIONS.md 017); others are translated. */
     label?: string;
 }
 
@@ -28,6 +29,12 @@ const BASE_TABS: Tab[] = [
     { key: 'feeds', href: () => feedsIndex.url() },
 ];
 
+const CAROUSELS_TAB: Tab = {
+    key: 'carousels',
+    href: () => carouselsIndex.url(),
+    label: 'Carousels',
+};
+
 const BRAND_TAB: Tab = {
     key: 'brand',
     href: () => brandIndex.url(),
@@ -36,10 +43,10 @@ const BRAND_TAB: Tab = {
 
 const tabs = computed((): Tab[] => {
     if (!page.props.brandBrainEnabled) {
-        return BASE_TABS;
+        return [...BASE_TABS, CAROUSELS_TAB];
     }
 
-    return [...BASE_TABS, BRAND_TAB];
+    return [...BASE_TABS, CAROUSELS_TAB, BRAND_TAB];
 });
 
 const tabLabel = ($t: (key: string) => string, tab: Tab): string => {

@@ -127,6 +127,18 @@ describe('request bodies match the contract fixtures', function () {
 
         Http::assertSent(fn (HttpClientRequest $request) => $request->method() === 'PUT' && intelligenceWireBody($request) === intelligenceFixture('update_budget'));
     });
+
+    test('brand context carries the context.export ability only', function () {
+        $this->client->brandContext($this->admin, $this->workspace, $this->brandId, [
+            'topic' => 'Hiring the first engineer',
+            'platform' => 'linkedin',
+        ]);
+
+        Http::assertSent(fn (HttpClientRequest $request) => $request->method() === 'POST'
+            && $request->url() === intelligenceUrl("/v1/brands/{$this->brandId}/context")
+            && intelligenceWireBody($request) === intelligenceFixture('brand_context')
+            && data_get(intelligenceAssertion($request), 'abl') === ['context.export']);
+    });
 });
 
 describe('assertions', function () {

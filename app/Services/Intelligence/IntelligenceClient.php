@@ -146,6 +146,24 @@ class IntelligenceClient
         ]);
     }
 
+    /**
+     * The brand's context as a model outside the service may see it (Claude through MCP): the
+     * service applies the same selection as generation, so private entries never leave.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public function brandContext(User $user, Workspace $workspace, string $brandId, array $data): array
+    {
+        return $this->send('POST', "/v1/brands/{$brandId}/context", Ability::ContextExport, $user, $workspace, [
+            'topic' => (string) data_get($data, 'topic', ''),
+            'instructions' => (string) data_get($data, 'instructions', ''),
+            'objective' => data_get($data, 'objective'),
+            'pillar_entry_id' => data_get($data, 'pillar_entry_id'),
+            'platform' => data_get($data, 'platform', 'generic'),
+        ]);
+    }
+
     /** @return array<string, mixed> */
     public function usage(User $user, Workspace $workspace): array
     {

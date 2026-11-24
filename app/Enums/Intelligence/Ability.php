@@ -15,6 +15,7 @@ enum Ability: string
     case BrandWrite = 'brand.write';
     case DraftGenerate = 'draft.generate';
     case BudgetManage = 'budget.manage';
+    case ContextExport = 'context.export';
 
     /** The workspace policy ability a user needs before Laravel mints this one. */
     public function policyAbility(): string
@@ -24,6 +25,7 @@ enum Ability: string
             self::BrandWrite => 'manageBrandBrain',
             self::DraftGenerate => 'generateBrandDrafts',
             self::BudgetManage => 'manageBrandBrain',
+            self::ContextExport => 'generateBrandDrafts',
         };
     }
 }

@@ -2,7 +2,7 @@ import type { InjectionKey } from 'vue';
 
 import type { MediaItem } from '@/types/media';
 
-export type CreateTab = 'ideas' | 'templates' | 'feeds' | 'brand';
+export type CreateTab = 'ideas' | 'templates' | 'feeds' | 'brand' | 'carousels';
 
 export interface IdeaStage {
     id: string;

@@ -15,6 +15,7 @@ const SCHEMAS: Record<string, { safeParse: (value: unknown) => { success: boolea
     change_entry_status: v1.changeEntryStatusRequest,
     generate_draft: v1.generateDraftRequest,
     update_budget: v1.updateBudgetRequest,
+    brand_context: v1.brandContextRequest,
 };
 
 describe('contract v1', () => {

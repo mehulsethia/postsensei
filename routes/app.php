@@ -9,6 +9,10 @@ use App\Http\Controllers\App\BrandBrainController;
 use App\Http\Controllers\App\BrandDraftController;
 use App\Http\Controllers\App\BrandEntryController;
 use App\Http\Controllers\App\CanvaController;
+use App\Http\Controllers\App\CarouselController;
+use App\Http\Controllers\App\CarouselPreviewController;
+use App\Http\Controllers\App\CarouselRenderController;
+use App\Http\Controllers\App\CarouselTemplateController;
 use App\Http\Controllers\App\ChangelogEntryReactionController;
 use App\Http\Controllers\App\ChangelogEntryViewController;
 use App\Http\Controllers\App\ChannelController;
@@ -395,6 +399,13 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::delete('create/feed-collections/{rssFeedCollection}', [RssFeedCollectionController::class, 'destroy'])->whereUuid('rssFeedCollection')->name('app.create.feed-collections.destroy');
     Route::post('create/feed-items/{rssFeedItem}/import-image', [RssFeedItemController::class, 'importImage'])->whereUuid('rssFeedItem')->middleware('throttle:30,1')->name('app.create.feed-items.import-image');
     Route::post('create/feed-items/{rssFeedItem}/idea', [RssFeedItemController::class, 'saveAsIdea'])->whereUuid('rssFeedItem')->middleware('throttle:30,1')->name('app.create.feed-items.idea');
+
+    Route::get('create/carousels', [CarouselController::class, 'index'])->name('app.create.carousels.index');
+    Route::post('create/carousels/preview', CarouselPreviewController::class)->middleware('throttle:120,1')->name('app.create.carousels.preview');
+    Route::post('create/carousels/render', CarouselRenderController::class)->middleware('throttle:20,1')->name('app.create.carousels.render');
+    Route::post('create/carousels/templates', [CarouselTemplateController::class, 'store'])->name('app.create.carousels.templates.store');
+    Route::put('create/carousels/templates/{carouselTemplate}', [CarouselTemplateController::class, 'update'])->whereUuid('carouselTemplate')->name('app.create.carousels.templates.update');
+    Route::delete('create/carousels/templates/{carouselTemplate}', [CarouselTemplateController::class, 'destroy'])->whereUuid('carouselTemplate')->name('app.create.carousels.templates.destroy');
 
     Route::get('create/templates', [PostTemplateController::class, 'index'])->name('app.create.templates.index');
     Route::get('create/templates/picker', PostTemplatePickerController::class)->name('app.create.templates.picker');

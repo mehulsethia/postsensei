@@ -6,6 +6,8 @@ namespace App\Mcp\Servers;
 
 use App\Enums\Mcp\Method;
 use App\Mcp\Methods\ListToolsWithSecuritySchemes;
+use App\Mcp\Prompts\RepurposePostPrompt;
+use App\Mcp\Prompts\WritePostPrompt;
 use App\Mcp\Tools\Analytics\GetAnalyticsPublicationTool;
 use App\Mcp\Tools\Analytics\GetAnalyticsReportTool;
 use App\Mcp\Tools\Analytics\GetChannelInsightsTool;
@@ -13,6 +15,12 @@ use App\Mcp\Tools\Analytics\ListChannelPublicationsTool;
 use App\Mcp\Tools\ApiKey\CreateApiKeyTool;
 use App\Mcp\Tools\ApiKey\DeleteApiKeyTool;
 use App\Mcp\Tools\ApiKey\ListApiKeysTool;
+use App\Mcp\Tools\BrandBrain\AddBrandEntryTool;
+use App\Mcp\Tools\BrandBrain\GetBrandContextTool;
+use App\Mcp\Tools\BrandBrain\GetPlatformPlaybookTool;
+use App\Mcp\Tools\BrandBrain\ListBrandsTool;
+use App\Mcp\Tools\Carousel\CreateCarouselTool;
+use App\Mcp\Tools\Carousel\ListCarouselTemplatesTool;
 use App\Mcp\Tools\Idea\CreateIdeaStageTool;
 use App\Mcp\Tools\Idea\CreateIdeaTool;
 use App\Mcp\Tools\Idea\DeleteIdeaStageTool;
@@ -101,7 +109,7 @@ use Laravel\Mcp\Server\Attributes\Version;
 #[Name('TryPost')]
 #[Version('1.0.0')]
 #[Icon('images/trypost/icon.png', mimeType: 'image/png')]
-#[Instructions('TryPost is a social media scheduling platform. Use this server to manage posts (drafts, custom times, the channel queue and its free slots, recurrence, a thread (X, Bluesky, Mastodon, Threads) or one comment (LinkedIn) through meta.thread_replies, previews, notes and approvals), ideas, analytics, signatures, labels, social accounts and their posting times, workspaces, outgoing webhooks, repurposes (auto-replicating videos posted outside TryPost), and API keys. Call list-content-types-tool before choosing a content_type or attaching media: it lists the media rules, text and hashtag limits, thread support and the meta each network requires. Media is attached to a post by upload or URL; an upload is temporary, kept for 24 hours and single-use, and every post keeps its own copy of its files. Times are UTC. Members who need approval in a workspace can create and edit posts, but scheduling, queueing or publishing stores their post with status pending_approval until a member who publishes directly calls approve-post-tool or reject-post-tool; get-workspace-tool tells the caller which applies.')]
+#[Instructions('TryPost is a social media scheduling platform. Use this server to manage posts (drafts, custom times, the channel queue and its free slots, recurrence, a thread (X, Bluesky, Mastodon, Threads) or one comment (LinkedIn) through meta.thread_replies, previews, notes and approvals), ideas, analytics, signatures, labels, social accounts and their posting times, workspaces, outgoing webhooks, repurposes (auto-replicating videos posted outside TryPost), and API keys. Call list-content-types-tool before choosing a content_type or attaching media: it lists the media rules, text and hashtag limits, thread support and the meta each network requires. Media is attached to a post by upload or URL; an upload is temporary, kept for 24 hours and single-use, and every post keeps its own copy of its files. Times are UTC. Members who need approval in a workspace can create and edit posts, but scheduling, queueing or publishing stores their post with status pending_approval until a member who publishes directly calls approve-post-tool or reject-post-tool; get-workspace-tool tells the caller which applies. To write or repurpose in the user\'s own voice, call get-brand-context-tool first (their Brand Brain: identity, voice, stories, facts, rules and samples) and get-platform-playbook-tool for the network; never invent experiences or results, and save new facts the user shares with add-brand-entry-tool.')]
 class TryPostServer extends Server
 {
     public int $defaultPaginationLength = 200;
@@ -205,11 +213,22 @@ class TryPostServer extends Server
         ListApiKeysTool::class,
         CreateApiKeyTool::class,
         DeleteApiKeyTool::class,
+
+        ListBrandsTool::class,
+        GetBrandContextTool::class,
+        AddBrandEntryTool::class,
+        GetPlatformPlaybookTool::class,
+
+        ListCarouselTemplatesTool::class,
+        CreateCarouselTool::class,
     ];
 
     protected array $resources = [];
 
-    protected array $prompts = [];
+    protected array $prompts = [
+        WritePostPrompt::class,
+        RepurposePostPrompt::class,
+    ];
 
     protected function boot(): void
     {

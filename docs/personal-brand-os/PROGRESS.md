@@ -1,6 +1,6 @@
 # Progress
 
-Last updated November 24, 2026. The founder accepted Phases 0 and 1 and authorized Phase 2. Phase 1 is committed locally as `3d689bf0`, Phase 2 as `ab6af653`, and the design pass on `feat/personal-brand-os-design`. Nothing is pushed. The product vision was widened to the full Personal Brand OS (Eden + Founder OS + TryPost); see [Vision](PRODUCT_VISION.md).
+Last updated November 24, 2026. The founder accepted Phases 0 and 1 and authorized Phase 2. Phase 1 is committed locally as `3d689bf0`, Phase 2 as `ab6af653`, and the design pass as `0f8a5f1` on `feat/personal-brand-os-design`. Nothing is pushed. The product vision was widened to the full Personal Brand OS (Eden + Founder OS + TryPost); see [Vision](PRODUCT_VISION.md).
 
 | Milestone | Status |
 | --- | --- |
@@ -38,6 +38,18 @@ The app is branded Personal Brand OS: cream, ink and lime tokens in `resources/c
 
 Validation (November 24, 2026, guarded test environment from [Local setup](LOCAL_SETUP.md)): 23 changed browser tests passed (AuthBrandPanel, AuthTitles, AuthLanguageSwitcher, SidebarMenu, ComposerPreview). 402 feature tests passed (LocalizationParity, SingleLineCopy, Auth, Mail, MastodonController, Intelligence, LocalPublishingFixture). Pint, Prettier, ESLint and `vue-tsc` are clean. The full suites were not rerun.
 
+## Phases 3 and 6 implemented, awaiting review
+
+The founder replaced the roadmap on November 24, 2026 ([plan](IMPLEMENTATION_PLAN.md)): AI runs in their own Claude subscription through MCP (decision 018), carousels render with headless Chrome (decision 016), and Personal Brand OS features stay English only (decision 017). Uncommitted on `feat/personal-brand-os-design`. [Write-up](PHASE_3_6_IMPLEMENTATION.md)
+
+| Milestone | Status |
+| --- | --- |
+| 3 · Claude through MCP | Done. Brand context export (`context.export`), four Brand Brain tools, two prompts, LinkedIn, Threads and X playbooks. Fixed a leak of private "words to use" into generation. Context export checked live against the demo brand; the MCP endpoint answers 401 with OAuth metadata. Claude's browser sign-in is the founder's step. |
+| 6 · Carousels | Done. Templates, three layouts, two sizes, text to slides, live preview, PDF and PNG output, composer handoff, `create-carousel-tool`. Rendered with the real Chrome locally (4 slides per layout, and 15 slides). |
+| 7 · Video | Waiting on the founder's brief. |
+
+Validation (November 24, 2026, guarded test environment): service 108 tests and typecheck passed; Unit suite 2,207 passed; MCP, Intelligence, Carousel, Parity, Auth, localization and single-line copy features 2,282 passed (1 todo) after adding the new tools to the MCP authorization parity dataset (465 cases passed); 36 affected browser tests passed (Create Carousels, Brand Brain draft, Create shell, Create templates, sidebar). Pint, Prettier, ESLint and `vue-tsc` are clean. Full Feature suite: 9,885 passed, 1 todo, 3 failed. Two are the documented `SyncOwnedMediaConcurrencyTest` environment exclusion (the test role cannot `CREATEDB`). The third, `DesignSystemTest`, pinned TryPost's violet tokens and had failed since the committed design pass (`0f8a5f1`, not caught then because only focused suites ran); it now asserts the decision 015 tokens and passes.
+
 ## Next
 
-Phase 2.5 (real AI provider, generation worker, voice evaluation set) is proposed, not approved. It waits on the provider choice and budget in [Open questions](OPEN_QUESTIONS.md). The proposed resequencing toward the widened vision is in the [gap analysis](FEATURE_GAP_ANALYSIS.md#proposed-resequencing) and needs founder approval before the [implementation plan](IMPLEMENTATION_PLAN.md) changes.
+Phase 4 (past posts into the Brand Brain) awaits approval. Phase 7 (video) waits on the founder's brief. A real API provider (decision 006) is only needed for unattended background work.

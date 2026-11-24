@@ -5,6 +5,7 @@ import { ZodError } from 'zod';
 
 import { AssertionError, toActor, verify, type Actor } from '../auth/assertion.ts';
 import { registerBrandRoutes } from '../brand/routes.ts';
+import { registerContextRoutes } from '../context/export.ts';
 import type { Config } from '../config.ts';
 import type { Ability, ErrorCode } from '../contracts/v1.ts';
 import type { Pool } from '../db/pool.ts';
@@ -150,6 +151,7 @@ export const buildApp = (dependencies: AppDependencies): FastifyInstance => {
             });
 
             registerBrandRoutes(v1, context);
+            registerContextRoutes(v1, context);
             registerGenerationRoutes(v1, context);
             registerUsageRoutes(v1, context);
         },

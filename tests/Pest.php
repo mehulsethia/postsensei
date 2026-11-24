@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\Carousel\Format;
 use App\Enums\Plan\Slug;
 use App\Enums\Post\Status as PostStatus;
 use App\Enums\PostPlatform\ContentType;
@@ -18,7 +19,9 @@ use App\Models\Post;
 use App\Models\SocialAccount;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Services\Carousel\CarouselRenderer;
 use App\Services\Http\HostResolver;
+use App\Support\Carousel\CarouselDesign;
 use App\Support\ChannelPermissions;
 use App\Support\Social\PendingConnection;
 use App\Support\Social\Poll;
@@ -26,6 +29,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpClientRequest;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -1386,4 +1390,73 @@ function gateFeature(Platform $platform, GatedFeature $feature, array $scopes, a
         "trypost.platforms.{$platform->value}.permissions.{$feature->value}" => ['scopes' => $scopes, ...$copy],
         "trypost.platforms.{$platform->value}.scopes" => [...ChannelPermissions::requestedScopes($platform), ...$scopes],
     ]);
+}
+
+/**
+ * Swaps the Chrome renderer for one that writes a real PNG per slide (or a tiny PDF), so tests
+ * exercise storage and attachment without a browser. Records each call.
+ */
+function fakeCarouselRenderer(): object
+{
+    $fake = new class extends CarouselRenderer
+    {
+        /** @var list<array{design: CarouselDesign, slides: int, format: Format}> */
+        public array $calls = [];
+
+        public function render(string $directory, CarouselDesign $design, array $slides, Format $format): array
+        {
+            $this->calls[] = ['design' => $design, 'slides' => count($slides), 'format' => $format];
+
+            if ($format === Format::Pdf) {
+                File::put("{$directory}/carousel.pdf", "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
+
+                return ["{$directory}/carousel.pdf"];
+            }
+
+            return array_map(function (int $index) use ($directory, $design): string {
+                $image = new Imagick;
+                $image->newImage($design->size->width(), $design->size->height(), $design->theme->background, 'png');
+                $path = "{$directory}/slide-{$index}.png";
+                $image->writeImage($path);
+
+                return $path;
+            }, array_keys($slides));
+        }
+    };
+
+    app()->instance(CarouselRenderer::class, $fake);
+
+    return $fake;
+}
+
+/**
+ * @return list<array{heading: string, body: string}>
+ */
+function carouselSlides(int $count = 3): array
+{
+    return array_map(fn (int $index): array => ['heading' => "Slide {$index}", 'body' => "Body {$index}"], range(1, $count));
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function carouselTemplatePayload(array $theme = []): array
+{
+    return [
+        'name' => 'Founder bold',
+        'layout' => 'bold',
+        'size' => 'portrait',
+        'theme' => [
+            'background' => '#FAF9F6',
+            'text' => '#161616',
+            'accent' => '#D4F53C',
+            'font' => 'sans',
+            'author_name' => 'Mehul Sethia',
+            'author_handle' => '@mehul',
+            'show_author' => true,
+            'show_page_numbers' => true,
+            'show_swipe_hint' => true,
+            ...$theme,
+        ],
+    ];
 }

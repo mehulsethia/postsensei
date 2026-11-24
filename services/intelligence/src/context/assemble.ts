@@ -104,9 +104,10 @@ export const assembleContext = async (
     db: Queryable,
     actor: Actor,
     brand: { id: string; name: string; description: string },
-    request: Pick<GenerateDraftRequest, 'topic' | 'instructions' | 'objective' | 'pillar_entry_id' | 'platform'>,
+    request: Pick<GenerateDraftRequest, 'topic' | 'instructions' | 'pillar_entry_id' | 'platform'> & { objective: GenerateDraftRequest['objective'] | null },
 ): Promise<AssembledContext> => {
-    const candidates = await loadCandidates(db, actor, brand.id, `${request.topic} ${request.instructions}`);
+    const query = `${request.topic} ${request.instructions}`.trim();
+    const candidates = await loadCandidates(db, actor, brand.id, query);
     const warnings: string[] = [];
     let secretsRedacted = 0;
 
@@ -130,12 +131,6 @@ export const assembleContext = async (
             }
         }
 
-        if (candidate.kind === 'lexicon_use') {
-            for (const term of candidate.attributes.terms ?? []) {
-                useTerms.add(term);
-            }
-        }
-
         // A private entry never reaches a provider. A private exclusion still applies: its
         // terms are enforced on the output above, without its text being sent.
         if (candidate.sensitivity === 'private') {
@@ -148,6 +143,13 @@ export const assembleContext = async (
             unverifiedCount++;
 
             return false;
+        }
+
+        // Words to use are sent to the provider, so only those of entries that may be sent.
+        if (candidate.kind === 'lexicon_use') {
+            for (const term of candidate.attributes.terms ?? []) {
+                useTerms.add(term);
+            }
         }
 
         return true;
@@ -193,7 +195,7 @@ export const assembleContext = async (
         knowledgeChars += size;
     }
 
-    if (matched.length === 0) {
+    if (matched.length === 0 && query !== '') {
         warnings.push('Nothing in the Brand Brain matched this topic, so the draft leans on general brand context.');
     }
 

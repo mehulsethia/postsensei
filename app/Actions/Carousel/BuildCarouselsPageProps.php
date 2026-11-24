@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actions\Carousel;
+
+use App\Enums\Carousel\Font;
+use App\Enums\Carousel\Format;
+use App\Enums\Carousel\Layout;
+use App\Enums\Carousel\Size;
+use App\Http\Resources\App\CarouselTemplateResource;
+use App\Models\User;
+use App\Models\Workspace;
+use App\Support\Carousel\CarouselTheme;
+use App\Support\Carousel\Slide;
+
+/**
+ * Props of Create > Carousels: the workspace's templates, the choices a template offers and the
+ * slide limits. English only (DECISIONS.md 017).
+ */
+class BuildCarouselsPageProps
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public static function execute(User $user, Workspace $workspace): array
+    {
+        return [
+            'templates' => CarouselTemplateResource::collection($workspace->carouselTemplates()->latest()->get())->resolve(),
+            'defaultTheme' => (new CarouselTheme(authorName: (string) $user->name))->toArray(),
+            'options' => [
+                'layouts' => array_map(fn (Layout $layout): array => ['value' => $layout->value, 'label' => $layout->label(), 'description' => $layout->description()], Layout::cases()),
+                'sizes' => array_map(fn (Size $size): array => ['value' => $size->value, 'label' => $size->label()], Size::cases()),
+                'fonts' => array_map(fn (Font $font): array => ['value' => $font->value, 'label' => $font->label()], Font::cases()),
+                'formats' => array_map(fn (Format $format): array => ['value' => $format->value, 'label' => $format->label()], Format::cases()),
+            ],
+            'limits' => [
+                'minSlides' => Slide::MIN_SLIDES,
+                'maxSlides' => Slide::MAX_SLIDES,
+                'headingMax' => Slide::HEADING_MAX,
+                'bodyMax' => Slide::BODY_MAX,
+            ],
+        ];
+    }
+}

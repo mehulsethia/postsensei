@@ -10,7 +10,7 @@ import { z } from 'zod';
 
 export const CONTRACT_VERSION = 1;
 
-export const ABILITIES = ['brand.read', 'brand.write', 'draft.generate', 'budget.manage'] as const;
+export const ABILITIES = ['brand.read', 'brand.write', 'draft.generate', 'budget.manage', 'context.export'] as const;
 export type Ability = (typeof ABILITIES)[number];
 
 export const ENTRY_KINDS = [
@@ -136,6 +136,20 @@ export const generateDraftRequest = z
     })
     .strict();
 
+/**
+ * Brand context handed to a model outside this service (Claude through MCP). The same
+ * selection rules as generation apply: private entries and unconfirmed facts never leave.
+ */
+export const brandContextRequest = z
+    .object({
+        topic: text(2000).default(''),
+        instructions: text(2000).default(''),
+        objective: z.enum(OBJECTIVES).nullable().default(null),
+        pillar_entry_id: id.nullable().default(null),
+        platform: z.enum(TARGET_PLATFORMS).default('generic'),
+    })
+    .strict();
+
 export const updateBudgetRequest = z
     .object({
         monthly_cost_limit_micros: z.number().int().min(0).max(1_000_000_000),
@@ -151,6 +165,7 @@ export type ReviseEntryRequest = z.infer<typeof reviseEntryRequest>;
 export type ChangeEntryStatusRequest = z.infer<typeof changeEntryStatusRequest>;
 export type GenerateDraftRequest = z.infer<typeof generateDraftRequest>;
 export type UpdateBudgetRequest = z.infer<typeof updateBudgetRequest>;
+export type BrandContextRequest = z.infer<typeof brandContextRequest>;
 
 // ---- Responses --------------------------------------------------------------------------
 
