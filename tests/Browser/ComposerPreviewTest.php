@@ -69,7 +69,7 @@ test('the preview panel lists one labelled card per network and renders each net
                 shadow: style.boxShadow,
             };
         })()
-    JS))->toEqual(['fillColumn' => true, 'radius' => '8px', 'shadow' => 'none']);
+    JS))->toEqual(['fillColumn' => true, 'radius' => '12px', 'shadow' => 'none']);
 
     expect($page->script('document.querySelectorAll("[data-testid=x-preview] [data-testid=preview-actions] svg").length'))->toBe(6)
         ->and($page->script('[...document.querySelectorAll("[data-testid=x-preview-content] .underline")].map((token) => token.textContent)'))

@@ -8,30 +8,37 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Personal Brand OS theme, after the Founder OS design reference
+ * (docs/personal-brand-os/founderos.com-DESIGN.md): cream canvas, charcoal ink,
+ * neon lime for primary actions and brand moments, Helvetica Neue, pill buttons,
+ * flat surfaces. primary-strong is ink (readable as text); the default Button
+ * fills with the lime primary.
+ */
 :root,
 [data-light-theme] {
-    --background: #ffffff;
-    --foreground: #292928;
+    --background: #faf9f6;
+    --foreground: #161616;
     --card: #ffffff;
-    --card-foreground: #292928;
+    --card-foreground: #161616;
     --popover: #ffffff;
-    --popover-foreground: #292928;
-    --tooltip: #292928;
-    --tooltip-foreground: #ffffff;
-    --primary: #ddd6fe;
-    --primary-foreground: #292928;
-    --primary-hover: #c4b5fd;
-    --primary-strong: #6d28d9;
-    --primary-strong-foreground: #ffffff;
-    --primary-subtle: #ede9fe;
-    --primary-selected: #8b5cf633;
-    --secondary: #eae8e5;
-    --secondary-foreground: #292928;
-    --muted: #f7f6f3;
-    --muted-foreground: #5a5a59;
-    --subtle-foreground: #6f6e6c;
-    --accent: #f3f2f0;
-    --accent-foreground: #292928;
+    --popover-foreground: #161616;
+    --tooltip: #161616;
+    --tooltip-foreground: #faf9f6;
+    --primary: #d4f53c;
+    --primary-foreground: #161616;
+    --primary-hover: #c6e92a;
+    --primary-strong: #161616;
+    --primary-strong-foreground: #d4f53c;
+    --primary-subtle: #eff8cb;
+    --primary-selected: #d4f53c59;
+    --secondary: #eae9e6;
+    --secondary-foreground: #161616;
+    --muted: #f3f2ef;
+    --muted-foreground: #5a5850;
+    --subtle-foreground: #6e6c63;
+    --accent: #f3f2ef;
+    --accent-foreground: #161616;
     --destructive: #c02e1c;
     --destructive-foreground: #ffffff;
     --destructive-text: #7f0f00;
@@ -46,19 +53,19 @@
     --info: #2563eb;
     --info-subtle: #def0ff;
     --info-text: #004781;
-    --border: #eae8e5;
-    --border-strong: #dedcd9;
-    --input: #8c8b88;
-    --ring: #7c3aed;
-    --primary-text: #6d28d9;
-    --primary-text-hover: #5b21b6;
+    --border: #e4e2d9;
+    --border-strong: #d6d4ca;
+    --input: #8f8d84;
+    --ring: #809a08;
+    --primary-text: #5b6e00;
+    --primary-text-hover: #45540a;
     --rating: #b45309;
-    --chart-1: #4c1d95;
-    --chart-2: #6d28d9;
-    --chart-3: #7c3aed;
-    --chart-4: #a78bfa;
-    --chart-5: #ddd6fe;
-    --series-1: #7c3aed;
+    --chart-1: #2b3300;
+    --chart-2: #5b6e00;
+    --chart-3: #809a08;
+    --chart-4: #b4d61f;
+    --chart-5: #d4f53c;
+    --series-1: #809a08;
     --series-2: #eb6834;
     --series-3: #1baf7a;
     --series-4: #eda100;
@@ -68,34 +75,33 @@
     --series-8: #e34948;
     --series-9: #0891b2;
     --series-10: #a16207;
-    --sidebar: #f7f6f3;
-    --sidebar-foreground: #292928;
-    --sidebar-primary: #ddd6fe;
-    --sidebar-primary-foreground: #292928;
-    --sidebar-accent: #eae8e5;
-    --sidebar-accent-foreground: #292928;
-    --sidebar-action-hover: rgb(51 34 0 / 0.06);
-    --sidebar-border: #eae8e5;
-    --sidebar-ring: #7c3aed;
-    --font-sans:
-        'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-        'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+    --sidebar: #f3f2ef;
+    --sidebar-foreground: #161616;
+    --sidebar-primary: #d4f53c;
+    --sidebar-primary-foreground: #161616;
+    --sidebar-accent: #eae9e6;
+    --sidebar-accent-foreground: #161616;
+    --sidebar-action-hover: rgb(22 22 22 / 0.06);
+    --sidebar-border: #e4e2d9;
+    --sidebar-ring: #809a08;
+    --font-sans: 'Helvetica Neue', Helvetica, Arial, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-    --font-mono:
-        'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-        'Liberation Mono', 'Courier New', monospace;
-    --font-heading:
-        'Outfit', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-        'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+        'Courier New', monospace;
+    --font-heading: 'Helvetica Neue', Helvetica, Arial, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display: var(--font-heading);
-    --font-logo: 'Roboto Slab', ui-serif, Georgia, serif;
-    --radius: 0.5rem;
-    --shadow-2xs: 0 1px 2px #0000000a;
-    --shadow-xs: 0 1px 2px #0000000f;
-    --shadow-sm: 0 1px 2px #0000000f, 0 1px 3px #0000001a;
-    --shadow: 0 1px 2px #0000000f, 0 1px 3px #0000001a;
+    --font-logo: 'Helvetica Neue', Helvetica, Arial, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --radius: 0.75rem;
+    --shadow-2xs: none;
+    --shadow-xs: none;
+    --shadow-sm: 0 0 0 1px #16161614;
+    --shadow: 0 0 0 1px #16161614;
     --shadow-md:
         0 0 1px 1px #331f0017, 0 4px 8px -4px #2e1c001f,
         0 16px 24px -8px #2e1c001f;
@@ -113,29 +119,29 @@
 }
 
 .dark {
-    --background: #111111;
-    --raised: #1e1e1e;
-    --foreground: #f7f6f3;
-    --card: #191919;
-    --card-foreground: #f7f6f3;
-    --popover: #232323;
-    --popover-foreground: #f7f6f3;
-    --tooltip: #3a3a39;
-    --tooltip-foreground: #ffffff;
-    --primary: #c4b5fd;
-    --primary-foreground: #292928;
-    --primary-hover: #ddd6fe;
-    --primary-strong: #a78bfa;
-    --primary-strong-foreground: #1e1530;
-    --primary-subtle: #2e1065;
-    --primary-selected: #8b5cf633;
-    --secondary: #2e2e2e;
-    --secondary-foreground: #f7f6f3;
-    --muted: #202020;
-    --muted-foreground: #bcbab6;
-    --subtle-foreground: #8c8b88;
-    --accent: #2a2a2a;
-    --accent-foreground: #f7f6f3;
+    --background: #12130b;
+    --raised: #1f2018;
+    --foreground: #fdfff7;
+    --card: #1a1b13;
+    --card-foreground: #fdfff7;
+    --popover: #25261e;
+    --popover-foreground: #fdfff7;
+    --tooltip: #383932;
+    --tooltip-foreground: #fdfff7;
+    --primary: #d4f53c;
+    --primary-foreground: #0b0b0c;
+    --primary-hover: #e1fa6b;
+    --primary-strong: #d4f53c;
+    --primary-strong-foreground: #0b0b0c;
+    --primary-subtle: #2a3110;
+    --primary-selected: #d4f53c33;
+    --secondary: #2f3028;
+    --secondary-foreground: #fdfff7;
+    --muted: #22231b;
+    --muted-foreground: #a4a59d;
+    --subtle-foreground: #8a8b82;
+    --accent: #2b2c24;
+    --accent-foreground: #fdfff7;
     --destructive: #ef4444;
     --destructive-foreground: #ffffff;
     --destructive-text: #f87171;
@@ -150,19 +156,19 @@
     --info: #2563eb;
     --info-subtle: #0c2a4a;
     --info-text: #9fd0ff;
-    --border: #2e2e2e;
-    --border-strong: #3a3a3a;
-    --input: #6b6a68;
-    --ring: #a78bfa;
-    --primary-text: #c4b5fd;
-    --primary-text-hover: #ddd6fe;
+    --border: #2f3028;
+    --border-strong: #3b3c34;
+    --input: #6f7067;
+    --ring: #d4f53c;
+    --primary-text: #d4f53c;
+    --primary-text-hover: #e1fa6b;
     --rating: #facc15;
-    --chart-1: #ddd6fe;
-    --chart-2: #c4b5fd;
-    --chart-3: #a78bfa;
-    --chart-4: #7c3aed;
-    --chart-5: #5b21b6;
-    --series-1: #9d7af5;
+    --chart-1: #f0fcb8;
+    --chart-2: #e1fa6b;
+    --chart-3: #d4f53c;
+    --chart-4: #a3c01a;
+    --chart-5: #6d8306;
+    --series-1: #d4f53c;
     --series-2: #d95926;
     --series-3: #199e70;
     --series-4: #c98500;
@@ -172,34 +178,33 @@
     --series-8: #e66767;
     --series-9: #1f9bb8;
     --series-10: #b07a1a;
-    --sidebar: #111111;
-    --sidebar-foreground: #f7f6f3;
-    --sidebar-primary: #c4b5fd;
-    --sidebar-primary-foreground: #292928;
-    --sidebar-accent: #2a2a2a;
-    --sidebar-accent-foreground: #f7f6f3;
+    --sidebar: #12130b;
+    --sidebar-foreground: #fdfff7;
+    --sidebar-primary: #d4f53c;
+    --sidebar-primary-foreground: #0b0b0c;
+    --sidebar-accent: #2b2c24;
+    --sidebar-accent-foreground: #fdfff7;
     --sidebar-action-hover: rgb(255 255 255 / 0.08);
-    --sidebar-border: #2e2e2e;
-    --sidebar-ring: #a78bfa;
-    --font-sans:
-        'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-        'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+    --sidebar-border: #2f3028;
+    --sidebar-ring: #d4f53c;
+    --font-sans: 'Helvetica Neue', Helvetica, Arial, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-    --font-mono:
-        'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-        'Liberation Mono', 'Courier New', monospace;
-    --font-heading:
-        'Outfit', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-        'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+        'Courier New', monospace;
+    --font-heading: 'Helvetica Neue', Helvetica, Arial, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display: var(--font-heading);
-    --font-logo: 'Roboto Slab', ui-serif, Georgia, serif;
-    --radius: 0.5rem;
-    --shadow-2xs: 0 1px 2px #0000000a;
-    --shadow-xs: 0 1px 2px #0000000f;
-    --shadow-sm: 0 1px 2px #0000000f, 0 1px 3px #0000001a;
-    --shadow: 0 1px 2px #0000000f, 0 1px 3px #0000001a;
+    --font-logo: 'Helvetica Neue', Helvetica, Arial, ui-sans-serif, system-ui, -apple-system,
+        BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --radius: 0.75rem;
+    --shadow-2xs: none;
+    --shadow-xs: none;
+    --shadow-sm: 0 0 0 1px #fdfff714;
+    --shadow: 0 0 0 1px #fdfff714;
     --shadow-md:
         0 0 1px 1px #331f0017, 0 4px 8px -4px #2e1c001f,
         0 16px 24px -8px #2e1c001f;
@@ -222,7 +227,7 @@
         [data-slot='drawer-content']
     ) {
     --background: var(--raised);
-    --muted: #0f0f0f;
+    --muted: #0e0f08;
 }
 
 @theme inline {
@@ -319,7 +324,12 @@
     }
 
     body {
-        @apply bg-background text-foreground;
+        @apply bg-background text-foreground antialiased;
+    }
+
+    /* Display type runs tight, the reference's signature; an explicit tracking-* utility still wins. */
+    :where(h1, h2, h3, .font-heading) {
+        letter-spacing: -0.02em;
     }
 
     :where(

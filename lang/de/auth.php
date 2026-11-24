@@ -20,8 +20,8 @@ return [
     'throttle' => 'Zu viele Anmeldeversuche. Bitte versuche es in :seconds Sekunden erneut.',
 
     'flash' => [
-        'welcome' => 'Willkommen bei TryPost!',
-        'welcome_trial' => 'Willkommen bei TryPost! Deine Testphase hat begonnen.',
+        'welcome' => 'Willkommen bei Personal Brand OS!',
+        'welcome_trial' => 'Willkommen bei Personal Brand OS! Deine Testphase hat begonnen.',
     ],
 
     'legal' => 'Indem du fortfährst, stimmst du unseren <a href=":terms_url" target="_blank">Nutzungsbedingungen</a> und unserer <a href=":privacy_url" target="_blank">Datenschutzerklärung</a> zu.',
@@ -50,6 +50,14 @@ return [
             'quote' => 'Ich liebe die MCP-Integration, weil ich damit alle meine Social-Media-Konten aus Claude oder ChatGPT heraus organisieren kann.',
         ],
     ],
+    'brand_panel' => [
+        'heading' => 'Deine Personal Brand, gesteuert wie ein Betriebssystem.',
+        'points' => [
+            'brain' => 'Ein Brand Brain, das weiß, wer du bist.',
+            'drafts' => 'Entwürfe, die auf deinen eigenen Geschichten und Fakten beruhen.',
+            'approval' => 'Nichts wird ohne deine Freigabe veröffentlicht.',
+        ],
+    ],
 
     'or_continue_with' => 'Oder fortfahren mit',
     'or_continue_with_email' => 'Oder mit E-Mail fortfahren',
@@ -60,7 +68,7 @@ return [
     'github_email_unavailable' => 'Deine E-Mail-Adresse konnte nicht von GitHub abgerufen werden. Mache deine GitHub-E-Mail-Adresse öffentlich oder erteile die Berechtigung für den E-Mail-Zugriff und versuche es dann erneut.',
 
     'login' => [
-        'title' => 'Bei TryPost anmelden',
+        'title' => 'Anmelden',
         'page_title' => 'Anmelden',
         'email' => 'E-Mail-Adresse',
         'password' => 'Passwort',
@@ -74,7 +82,7 @@ return [
     ],
 
     'register' => [
-        'title' => 'TryPost-Konto erstellen',
+        'title' => 'Konto erstellen',
         'page_title' => 'Registrieren',
         'name' => 'Name',
         'name_placeholder' => 'Vollständiger Name',

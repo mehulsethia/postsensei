@@ -3,13 +3,14 @@ import { cva } from "class-variance-authority"
 
 export { default as Button } from "./Button.vue"
 
+// Personal Brand OS: pill buttons; the default action fills with the lime primary (see resources/css/app.css).
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg text-sm font-medium cursor-pointer transition-control disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-full text-sm font-medium cursor-pointer transition-control disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
         default:
-          "bg-primary-strong text-primary-strong-foreground hover:bg-primary-text-hover dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary-hover active:translate-y-px disabled:bg-border-strong disabled:text-subtle-foreground disabled:opacity-100",
+          "bg-primary text-primary-foreground hover:bg-primary-hover active:translate-y-px disabled:bg-border-strong disabled:text-subtle-foreground disabled:opacity-100",
         destructive:
           "bg-critical text-foreground hover:bg-critical-hover active:translate-y-px disabled:bg-border-strong disabled:text-subtle-foreground disabled:opacity-100",
         outline:
@@ -21,12 +22,12 @@ export const buttonVariants = cva(
         link: "text-primary-text underline-offset-4 hover:text-primary-text-hover hover:underline",
       },
       size: {
-        "default": "h-8 px-3",
-        "sm": "h-7 px-2 rounded-md",
-        "lg": "h-10 gap-2 px-4",
+        "default": "h-8 px-4",
+        "sm": "h-7 px-3",
+        "lg": "h-10 gap-2 px-5",
         "icon": "size-8",
-        "icon-sm": "size-7 rounded-md",
-        "icon-xs": "size-6 rounded-md",
+        "icon-sm": "size-7",
+        "icon-xs": "size-6",
         "icon-lg": "size-10",
       },
     },

@@ -20,8 +20,8 @@ return [
     'throttle' => 'Çok fazla giriş denemesi. Lütfen :seconds saniye sonra tekrar deneyin.',
 
     'flash' => [
-        'welcome' => 'TryPost\'a hoş geldiniz!',
-        'welcome_trial' => 'TryPost\'a hoş geldiniz! Deneme süreniz başladı.',
+        'welcome' => 'Hoş geldiniz! Personal Brand OS kullanıma hazır.',
+        'welcome_trial' => 'Hoş geldiniz! Deneme süreniz başladı.',
     ],
 
     'legal' => 'Devam ederek <a href=":terms_url" target="_blank">Hizmet Şartları</a> ve <a href=":privacy_url" target="_blank">Gizlilik Politikası</a>\'nı kabul etmiş olursunuz.',
@@ -50,6 +50,14 @@ return [
             'quote' => 'MCP entegrasyonunu çok seviyorum; tüm sosyal medya hesaplarımı Claude ya da ChatGPT üzerinden yönetmemi sağlıyor.',
         ],
     ],
+    'brand_panel' => [
+        'heading' => 'Kişisel markanız, bir işletim sistemi gibi yönetilir.',
+        'points' => [
+            'brain' => 'Kim olduğunuzu hatırlayan bir Brand Brain.',
+            'drafts' => 'Kendi hikâyelerinize ve gerçeklerinize dayanan taslaklar.',
+            'approval' => 'Onayınız olmadan hiçbir şey yayınlanmaz.',
+        ],
+    ],
 
     'or_continue_with' => 'Veya şununla devam et',
     'or_continue_with_email' => 'Veya e-posta ile devam et',
@@ -60,7 +68,7 @@ return [
     'github_email_unavailable' => 'GitHub\'dan e-postanız alınamadı. GitHub e-postanızı herkese açık yapın veya e-posta iznini verin, ardından tekrar deneyin.',
 
     'login' => [
-        'title' => 'TryPost\'a giriş yapın',
+        'title' => 'Giriş yapın',
         'page_title' => 'Giriş yap',
         'email' => 'E-posta adresi',
         'password' => 'Parola',
@@ -74,7 +82,7 @@ return [
     ],
 
     'register' => [
-        'title' => 'TryPost hesabı oluşturun',
+        'title' => 'Hesabınızı oluşturun',
         'page_title' => 'Kayıt ol',
         'name' => 'Ad',
         'name_placeholder' => 'Ad soyad',

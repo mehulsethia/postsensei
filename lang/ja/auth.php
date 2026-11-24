@@ -20,8 +20,8 @@ return [
     'throttle' => 'ログインの試行回数が多すぎます。:seconds 秒後にもう一度お試しください。',
 
     'flash' => [
-        'welcome' => 'TryPost へようこそ！',
-        'welcome_trial' => 'TryPost へようこそ！トライアルが開始されました。',
+        'welcome' => 'Personal Brand OS へようこそ！',
+        'welcome_trial' => 'Personal Brand OS へようこそ！トライアルが開始されました。',
     ],
 
     'legal' => '続行すると、<a href=":terms_url" target="_blank">利用規約</a>および<a href=":privacy_url" target="_blank">プライバシーポリシー</a>に同意したものとみなされます。',
@@ -50,6 +50,14 @@ return [
             'quote' => 'MCP連携が本当に気に入っています。ClaudeやChatGPTからすべてのSNSアカウントを管理できます。',
         ],
     ],
+    'brand_panel' => [
+        'heading' => 'あなたのパーソナルブランドを、OSのように運用。',
+        'points' => [
+            'brain' => 'あなたが誰かを覚えている Brand Brain。',
+            'drafts' => 'あなた自身のストーリーと事実に基づいた下書き。',
+            'approval' => 'あなたの承認なしに公開されるものはありません。',
+        ],
+    ],
 
     'or_continue_with' => 'または次で続行',
     'or_continue_with_email' => 'またはメールで続行',
@@ -60,7 +68,7 @@ return [
     'github_email_unavailable' => 'GitHub からメールアドレスを取得できませんでした。GitHub のメールアドレスを公開するか、email スコープを許可してから、もう一度お試しください。',
 
     'login' => [
-        'title' => 'TryPost にログイン',
+        'title' => 'ログイン',
         'page_title' => 'ログイン',
         'email' => 'メールアドレス',
         'password' => 'パスワード',
@@ -74,7 +82,7 @@ return [
     ],
 
     'register' => [
-        'title' => 'TryPost アカウントを作成',
+        'title' => 'アカウントを作成',
         'page_title' => '登録',
         'name' => '名前',
         'name_placeholder' => '氏名',

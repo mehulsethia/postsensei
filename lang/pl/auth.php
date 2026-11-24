@@ -20,8 +20,8 @@ return [
     'throttle' => 'Zbyt wiele prób logowania. Spróbuj ponownie za :seconds s.',
 
     'flash' => [
-        'welcome' => 'Witamy w TryPost!',
-        'welcome_trial' => 'Witamy w TryPost! Twój okres próbny właśnie się rozpoczął.',
+        'welcome' => 'Witamy w Personal Brand OS!',
+        'welcome_trial' => 'Witamy w Personal Brand OS! Twój okres próbny właśnie się rozpoczął.',
     ],
 
     'legal' => 'Kontynuując, akceptujesz nasze <a href=":terms_url" target="_blank">Warunki korzystania z usługi</a> oraz <a href=":privacy_url" target="_blank">Politykę prywatności</a>.',
@@ -50,6 +50,14 @@ return [
             'quote' => 'Uwielbiam integrację z MCP, bo pozwala mi zarządzać wszystkimi kontami społecznościowymi z poziomu Claude lub ChatGPT.',
         ],
     ],
+    'brand_panel' => [
+        'heading' => 'Twoja marka osobista prowadzona jak system operacyjny.',
+        'points' => [
+            'brain' => 'Brand Brain, który pamięta, kim jesteś.',
+            'drafts' => 'Szkice oparte na Twoich własnych historiach i faktach.',
+            'approval' => 'Nic nie zostanie opublikowane bez Twojej zgody.',
+        ],
+    ],
 
     'or_continue_with' => 'Lub kontynuuj przez',
     'or_continue_with_email' => 'Lub kontynuuj przez e-mail',
@@ -60,7 +68,7 @@ return [
     'github_email_unavailable' => 'Nie udało się pobrać Twojego adresu e-mail z GitHuba. Ustaw swój adres e-mail w GitHubie jako publiczny lub przyznaj uprawnienie do e-maila, a następnie spróbuj ponownie.',
 
     'login' => [
-        'title' => 'Zaloguj się do TryPost',
+        'title' => 'Zaloguj się',
         'page_title' => 'Zaloguj się',
         'email' => 'Adres e-mail',
         'password' => 'Hasło',
@@ -74,7 +82,7 @@ return [
     ],
 
     'register' => [
-        'title' => 'Utwórz konto TryPost',
+        'title' => 'Utwórz konto',
         'page_title' => 'Rejestracja',
         'name' => 'Imię i nazwisko',
         'name_placeholder' => 'Imię i nazwisko',

@@ -874,13 +874,13 @@ function parityMcpPage(string $key, TestResponse $api): array
  */
 function waitForWebFonts(mixed $page): void
 {
+    // The app uses system fonts (Helvetica Neue stack), so there is no web font to
+    // wait for by name; settle whatever faces the page declares, then fonts.ready.
     $page->script(<<<'JS'
         (async () => {
-            const interFaces = () => [...document.fonts].filter((face) => face.family.replaceAll('"', '') === 'Inter');
-            for (let attempt = 0; attempt < 100 && interFaces().length === 0; attempt++) {
-                await new Promise((resolve) => setTimeout(resolve, 50));
-            }
-            await Promise.all(interFaces().map((face) => face.load().catch(() => null)));
+            await Promise.all([...document.fonts]
+                .filter((face) => face.status !== 'unloaded')
+                .map((face) => face.loaded.catch(() => null)));
             await document.fonts.ready;
         })();
     JS);

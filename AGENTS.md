@@ -912,6 +912,10 @@ with `Mail::to($user)`, run the Maizzle build, and cover it with a render test â
 `tests/Feature/Mail/MailRenderingTest.php` exists because copy moving into the
 view turns a forgotten variable into a runtime-only failure.
 
+## Brand and design tokens (Personal Brand OS)
+
+The app is branded Personal Brand OS (`docs/personal-brand-os/DECISIONS.md` 015). Colours, fonts, radius and shadows come only from the CSS variables in `resources/css/app.css`; never hard-code a palette colour (`bg-violet-*`, `#6d28d9`) in a component. Lime (`primary`) is a fill for primary actions and brand moments, never text on a light surface: use `text-primary-text` (olive) for accent text. `primary-strong` is ink. Fonts are the system Helvetica Neue stack; do not add a web font. The logo is `AppLogo.vue`.
+
 ## Icons (@tabler/icons-vue and @thesvg/vue)
 
 - **Icons and logos are always imported straight from their package into the component that draws them** (owner decision November 2026): `import { IconCheck } from '@tabler/icons-vue'`, `import Canva from '@thesvg/vue/canva'`. Never copy an icon's SVG or path into the code, never save it as a file under `public/`, and never wrap the packages in a helper of our own (`lib/brandLogos.ts` was removed for this). When a list needs a logo per item, a module may map items to the imported components (`lib/mcpClients.ts`).

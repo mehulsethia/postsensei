@@ -26,7 +26,7 @@ const props = withDefaults(
         disabled?: boolean;
         align?: 'start' | 'center' | 'end';
     }>(),
-    { tag: undefined, tagColor: '#7c3aed', disabled: false, align: 'end' },
+    { tag: undefined, tagColor: '#5b6e00', disabled: false, align: 'end' },
 );
 
 const { isActive, position, total, next, back, skip } = useTourStep(

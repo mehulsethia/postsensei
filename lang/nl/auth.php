@@ -20,8 +20,8 @@ return [
     'throttle' => 'Te veel inlogpogingen. Probeer het over :seconds seconden opnieuw.',
 
     'flash' => [
-        'welcome' => 'Welkom bij TryPost!',
-        'welcome_trial' => 'Welkom bij TryPost! Je proefperiode is gestart.',
+        'welcome' => 'Welkom bij Personal Brand OS!',
+        'welcome_trial' => 'Welkom bij Personal Brand OS! Je proefperiode is gestart.',
     ],
 
     'legal' => 'Door door te gaan ga je akkoord met onze <a href=":terms_url" target="_blank">Servicevoorwaarden</a> en <a href=":privacy_url" target="_blank">Privacybeleid</a>.',
@@ -50,6 +50,14 @@ return [
             'quote' => 'Ik ben dol op de MCP-integratie, want daarmee beheer ik al mijn social media-accounts vanuit Claude of ChatGPT.',
         ],
     ],
+    'brand_panel' => [
+        'heading' => 'Je persoonlijke merk, aangestuurd als een besturingssysteem.',
+        'points' => [
+            'brain' => 'Een Brand Brain die onthoudt wie je bent.',
+            'drafts' => 'Concepten gebaseerd op je eigen verhalen en feiten.',
+            'approval' => 'Niets wordt gepubliceerd zonder jouw goedkeuring.',
+        ],
+    ],
 
     'or_continue_with' => 'Of ga verder met',
     'or_continue_with_email' => 'Of ga verder met e-mail',
@@ -60,7 +68,7 @@ return [
     'github_email_unavailable' => 'Kan je e-mailadres niet ophalen van GitHub. Maak je GitHub-e-mailadres openbaar of verleen de e-mailscope en probeer het opnieuw.',
 
     'login' => [
-        'title' => 'Inloggen bij TryPost',
+        'title' => 'Inloggen',
         'page_title' => 'Inloggen',
         'email' => 'E-mailadres',
         'password' => 'Wachtwoord',
@@ -74,7 +82,7 @@ return [
     ],
 
     'register' => [
-        'title' => 'Maak een TryPost-account',
+        'title' => 'Maak een account',
         'page_title' => 'Registreren',
         'name' => 'Naam',
         'name_placeholder' => 'Volledige naam',

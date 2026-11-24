@@ -168,29 +168,29 @@ const sharePost = async (): Promise<void> => {
             <div class="flex flex-col gap-4">
                 <div class="relative h-25.25">
                     <div
-                        class="relative h-16.5 overflow-hidden rounded-lg bg-violet-100 dark:bg-violet-950/60"
+                        class="relative h-16.5 overflow-hidden rounded-lg bg-primary-subtle"
                         aria-hidden="true"
                     >
                         <div
-                            class="absolute -top-3 -left-4 h-12 w-24 rounded-full bg-violet-50/80 dark:bg-violet-900/40"
+                            class="absolute -top-3 -left-4 h-12 w-24 rounded-full bg-[#f7fbe2]/80 dark:bg-[#3a4410]/40"
                         />
                         <div
-                            class="absolute inset-0 bg-violet-300 [clip-path:polygon(60%_0,100%_0,100%_100%,57%_100%)] dark:bg-violet-700"
+                            class="absolute inset-0 bg-primary [clip-path:polygon(60%_0,100%_0,100%_100%,57%_100%)] dark:bg-[#809a08]"
                         />
                         <span
-                            class="absolute top-2.5 left-3 size-1 rounded-full bg-violet-400"
+                            class="absolute top-2.5 left-3 size-1 rounded-full bg-[#b4d61f]"
                         />
                         <span
                             class="absolute top-9 left-9 size-1.5 rounded-full bg-white/90"
                         />
                         <span
-                            class="absolute top-2 left-36 size-1 rounded-full bg-violet-950"
+                            class="absolute top-2 left-36 size-1 rounded-full bg-[#161616]"
                         />
                         <span
                             class="absolute top-11 left-48 size-1 rounded-full bg-white/90"
                         />
                         <span
-                            class="absolute top-4 right-3 size-1.5 rounded-full bg-violet-950"
+                            class="absolute top-4 right-3 size-1.5 rounded-full bg-[#161616]"
                         />
                     </div>
                     <div

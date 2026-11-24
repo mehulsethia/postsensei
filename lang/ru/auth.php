@@ -20,8 +20,8 @@ return [
     'throttle' => 'Слишком много попыток входа. Повторите попытку через :seconds сек.',
 
     'flash' => [
-        'welcome' => 'Добро пожаловать в TryPost!',
-        'welcome_trial' => 'Добро пожаловать в TryPost! Ваш пробный период начался.',
+        'welcome' => 'Добро пожаловать в Personal Brand OS!',
+        'welcome_trial' => 'Добро пожаловать в Personal Brand OS! Ваш пробный период начался.',
     ],
 
     'legal' => 'Продолжая, вы соглашаетесь с нашими <a href=":terms_url" target="_blank">Условиями использования</a> и <a href=":privacy_url" target="_blank">Политикой конфиденциальности</a>.',
@@ -50,6 +50,14 @@ return [
             'quote' => 'Обожаю интеграцию с MCP: она позволяет управлять всеми моими аккаунтами в соцсетях прямо из Claude или ChatGPT.',
         ],
     ],
+    'brand_panel' => [
+        'heading' => 'Ваш личный бренд, управляемый как операционная система.',
+        'points' => [
+            'brain' => 'Brand Brain, который помнит, кто вы.',
+            'drafts' => 'Черновики на основе ваших собственных историй и фактов.',
+            'approval' => 'Ничего не публикуется без вашего одобрения.',
+        ],
+    ],
 
     'or_continue_with' => 'Или продолжите через',
     'or_continue_with_email' => 'Или продолжите через email',
@@ -60,7 +68,7 @@ return [
     'github_email_unavailable' => 'Не удалось получить ваш email из GitHub. Сделайте email в GitHub публичным или предоставьте доступ к email, затем попробуйте снова.',
 
     'login' => [
-        'title' => 'Вход в TryPost',
+        'title' => 'Вход',
         'page_title' => 'Вход',
         'email' => 'Адрес email',
         'password' => 'Пароль',
@@ -74,7 +82,7 @@ return [
     ],
 
     'register' => [
-        'title' => 'Создайте аккаунт TryPost',
+        'title' => 'Создайте аккаунт',
         'page_title' => 'Регистрация',
         'name' => 'Имя',
         'name_placeholder' => 'Полное имя',

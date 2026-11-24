@@ -20,8 +20,8 @@ return [
     'throttle' => 'Trop de tentatives de connexion. Veuillez réessayer dans :seconds secondes.',
 
     'flash' => [
-        'welcome' => 'Bienvenue sur TryPost !',
-        'welcome_trial' => 'Bienvenue sur TryPost ! Votre essai a commencé.',
+        'welcome' => 'Bienvenue sur Personal Brand OS !',
+        'welcome_trial' => 'Bienvenue sur Personal Brand OS ! Votre essai a commencé.',
     ],
 
     'legal' => 'En continuant, vous acceptez nos <a href=":terms_url" target="_blank">Conditions d\'utilisation</a> et notre <a href=":privacy_url" target="_blank">Politique de confidentialité</a>.',
@@ -50,6 +50,14 @@ return [
             'quote' => 'J\'adore l\'intégration MCP : elle me permet de gérer tous mes comptes de réseaux sociaux depuis Claude ou ChatGPT.',
         ],
     ],
+    'brand_panel' => [
+        'heading' => 'Votre marque personnelle, pilotée comme un système d’exploitation.',
+        'points' => [
+            'brain' => 'Un Brand Brain qui se souvient de qui vous êtes.',
+            'drafts' => 'Des brouillons fondés sur vos propres histoires et faits.',
+            'approval' => 'Rien n’est publié sans votre accord.',
+        ],
+    ],
 
     'or_continue_with' => 'Ou continuer avec',
     'or_continue_with_email' => 'Ou continuer avec l\'e-mail',
@@ -60,7 +68,7 @@ return [
     'github_email_unavailable' => 'Impossible de récupérer votre e-mail depuis GitHub. Rendez votre e-mail GitHub public ou accordez l\'autorisation d\'accès à l\'e-mail, puis réessayez.',
 
     'login' => [
-        'title' => 'Connexion à TryPost',
+        'title' => 'Connexion',
         'page_title' => 'Connexion',
         'email' => 'Adresse e-mail',
         'password' => 'Mot de passe',
@@ -74,7 +82,7 @@ return [
     ],
 
     'register' => [
-        'title' => 'Créer un compte TryPost',
+        'title' => 'Créer un compte',
         'page_title' => 'Inscription',
         'name' => 'Nom',
         'name_placeholder' => 'Nom complet',

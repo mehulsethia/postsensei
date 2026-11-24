@@ -10,3 +10,6 @@
 | Who owns the Meta Threads app and which test identities may authenticate? | Phase 4 pilot | Verify role eligibility, review requirements, callbacks and media visibility. |
 | Are managed Composio apps permitted for the intended launch, retention and geography? | Phase 6 | Written terms confirmation where necessary and actual project capability probe. |
 | What publishing cadence, review delegation, lead attribution and data retention are desired? | Phases 5–9 | Explicit thresholds, policies, allowed CRM/email destinations and success metrics. |
+| Approve the proposed resequencing toward the widened vision (library and past-post import in Phase 3, learning loop and tracked links in Phase 6, monetization MVP in Phase 7)? | Before Phase 3 | Founder decision; see [gap analysis](FEATURE_GAP_ANALYSIS.md#proposed-resequencing). |
+| For monetization, integrate an email platform (Kit, Beehiiv or similar) first, or build native lists and products? | Before Phase 7 | Terms, cost, data ownership and the attribution each integration exposes. |
+| Founder-only tool for now, or SaaS soon? | Before Phase 7 | Decides when English-only (decision 010), entitlements and billing become blockers. |

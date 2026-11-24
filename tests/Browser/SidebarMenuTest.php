@@ -173,11 +173,12 @@ test('the sidebar new button and its menu use the brand colors', function () {
         (() => {
             const style = getComputedStyle(document.querySelector('[data-testid="sidebar-new"]'));
             const icon = document.querySelector('[data-testid="sidebar-new"] svg');
-            return [style.backgroundColor, style.color, style.borderRadius, icon ? getComputedStyle(icon).display : null];
+            // A pill: rounded-full computes to a huge radius (calc(infinity * 1px)), never a fixed value.
+            return [style.backgroundColor, style.color, parseFloat(style.borderRadius) >= 9999, icon ? getComputedStyle(icon).display : null];
         })()
     JS);
 
-    expect($colors)->toBe(['rgb(109, 40, 217)', 'rgb(255, 255, 255)', '8px', 'none']);
+    expect($colors)->toBe(['rgb(212, 245, 60)', 'rgb(22, 22, 22)', true, 'none']);
 
     $page->click('@sidebar-new');
     waitForSidebarTestId($page, 'sidebar-new-idea');
@@ -196,7 +197,7 @@ test('the sidebar new button and its menu use the brand colors', function () {
         })()
     JS);
 
-    expect($menuColors)->toBe(['rgb(221, 214, 254)', 'rgb(237, 233, 254)']);
+    expect($menuColors)->toBe(['rgb(212, 245, 60)', 'rgb(239, 248, 203)']);
 
     $page->assertNoJavaScriptErrors();
 });
@@ -239,7 +240,7 @@ test('workspaces without a logo use the brand colors in the workspace menu', fun
         })()
     JS);
 
-    expect($colors)->toBe(['rgb(237, 233, 254)', 'rgb(109, 40, 217)']);
+    expect($colors)->toBe(['rgb(239, 248, 203)', 'rgb(91, 110, 0)']);
 
     $page->assertNoJavaScriptErrors();
 });
@@ -281,10 +282,10 @@ test('the main sidebar navigation is ordered and the logo is the vector mark wit
     JS))->toMatchArray([
         'images' => 0,
         'visible' => 1,
-        'text' => 'trypost.it',
+        'text' => 'Personal Brand OS',
         'mark' => true,
     ])
-        ->and($page->script("getComputedStyle(document.querySelector('[data-testid=\"sidebar-logo\"] [data-testid=\"app-logo\"]')).fontFamily"))->toContain('Roboto Slab');
+        ->and($page->script("getComputedStyle(document.querySelector('[data-testid=\"sidebar-logo\"] [data-testid=\"app-logo\"]')).fontFamily"))->toContain('Helvetica Neue');
 
     $page->assertNoJavaScriptErrors();
 });

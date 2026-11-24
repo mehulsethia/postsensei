@@ -1,6 +1,6 @@
 # Progress
 
-Last updated November 24, 2026. The founder accepted Phases 0 and 1 and authorized Phase 2. Phase 1 is committed locally as `3d689bf0` on `feat/phase-1-local-foundation`. Phase 2 is on `feat/phase-2-intelligence-foundation`, uncommitted and unpushed.
+Last updated November 24, 2026. The founder accepted Phases 0 and 1 and authorized Phase 2. Phase 1 is committed locally as `3d689bf0`, Phase 2 as `ab6af653`, and the design pass on `feat/personal-brand-os-design`. Nothing is pushed. The product vision was widened to the full Personal Brand OS (Eden + Founder OS + TryPost); see [Vision](PRODUCT_VISION.md).
 
 | Milestone | Status |
 | --- | --- |
@@ -18,7 +18,7 @@ Herd PHP 8.4.25 with Imagick and HEIC is the accepted interim runtime. The actua
 
 Phase 1 was reviewed, checked for secrets, revalidated (433 focused feature tests and 5 composer approval browser tests passed) and committed locally.
 
-## Phase 2 implemented, awaiting review
+## Phase 2 implemented and committed, awaiting review
 
 | Milestone | Status |
 | --- | --- |
@@ -31,3 +31,13 @@ Phase 1 was reviewed, checked for secrets, revalidated (433 focused feature test
 | 2.7 Validation | 101 Node tests and 58 Laravel Intelligence tests passed. Unit suite 2,207 passed. Feature suite 9,815 passed with 2 documented environment exclusions (`SyncOwnedMediaConcurrencyTest` needs `CREATEDB`); the Phase 1 regression in `XPublisherTest` was fixed in `15efde9b` (guard kept, test schedules its post). 46 affected browser tests passed. Live end-to-end run on Herd. |
 
 Blockers and open items: choosing a real provider (data policy, budget), entering real Brand Brain content, and the limitations listed in [Phase 2 validation](PHASE_2_VALIDATION.md#limitations). [Implementation](PHASE_2_IMPLEMENTATION.md)
+
+## Design pass (decision 015)
+
+The app is branded Personal Brand OS: cream, ink and lime tokens in `resources/css/app.css`, an original "P" logo and favicons, and a brand panel on the auth screens in place of TryPost's testimonials. Founder OS is a visual reference only; its name is not used. Remaining "TryPost" strings (emails, other in-app copy, docs links) are a later pass.
+
+Validation (November 24, 2026, guarded test environment from [Local setup](LOCAL_SETUP.md)): 23 changed browser tests passed (AuthBrandPanel, AuthTitles, AuthLanguageSwitcher, SidebarMenu, ComposerPreview). 402 feature tests passed (LocalizationParity, SingleLineCopy, Auth, Mail, MastodonController, Intelligence, LocalPublishingFixture). Pint, Prettier, ESLint and `vue-tsc` are clean. The full suites were not rerun.
+
+## Next
+
+Phase 2.5 (real AI provider, generation worker, voice evaluation set) is proposed, not approved. It waits on the provider choice and budget in [Open questions](OPEN_QUESTIONS.md). The proposed resequencing toward the widened vision is in the [gap analysis](FEATURE_GAP_ANALYSIS.md#proposed-resequencing) and needs founder approval before the [implementation plan](IMPLEMENTATION_PLAN.md) changes.

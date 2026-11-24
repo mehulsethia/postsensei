@@ -20,8 +20,8 @@ return [
     'throttle' => 'Terlalu banyak percobaan masuk. Coba lagi dalam :seconds detik.',
 
     'flash' => [
-        'welcome' => 'Selamat datang di TryPost!',
-        'welcome_trial' => 'Selamat datang di TryPost! Masa uji cobamu sudah dimulai.',
+        'welcome' => 'Selamat datang di Personal Brand OS!',
+        'welcome_trial' => 'Selamat datang di Personal Brand OS! Masa uji cobamu sudah dimulai.',
     ],
 
     'legal' => 'Dengan melanjutkan, kamu menyetujui <a href=":terms_url" target="_blank">Ketentuan Layanan</a> dan <a href=":privacy_url" target="_blank">Kebijakan Privasi</a> kami.',
@@ -50,6 +50,14 @@ return [
             'quote' => 'Saya sangat suka integrasi MCP-nya karena saya bisa mengelola semua akun media sosial saya langsung dari Claude atau ChatGPT.',
         ],
     ],
+    'brand_panel' => [
+        'heading' => 'Personal brand-mu, dijalankan seperti sistem operasi.',
+        'points' => [
+            'brain' => 'Brand Brain yang mengingat siapa dirimu.',
+            'drafts' => 'Draf yang berpijak pada cerita dan faktamu sendiri.',
+            'approval' => 'Tak ada yang terbit tanpa persetujuanmu.',
+        ],
+    ],
 
     'or_continue_with' => 'Atau lanjutkan dengan',
     'or_continue_with_email' => 'Atau lanjutkan dengan email',
@@ -60,7 +68,7 @@ return [
     'github_email_unavailable' => 'Kami tidak bisa mengambil emailmu dari GitHub. Jadikan email GitHub-mu publik atau berikan izin akses email, lalu coba lagi.',
 
     'login' => [
-        'title' => 'Masuk ke TryPost',
+        'title' => 'Masuk',
         'page_title' => 'Masuk',
         'email' => 'Alamat email',
         'password' => 'Kata sandi',
@@ -74,7 +82,7 @@ return [
     ],
 
     'register' => [
-        'title' => 'Buat akun TryPost',
+        'title' => 'Buat akun',
         'page_title' => 'Daftar',
         'name' => 'Nama',
         'name_placeholder' => 'Nama lengkap',

@@ -20,8 +20,8 @@ return [
     'throttle' => '登录尝试次数过多，请在 :seconds 秒后重试。',
 
     'flash' => [
-        'welcome' => '欢迎使用 TryPost！',
-        'welcome_trial' => '欢迎使用 TryPost！你的试用已开始。',
+        'welcome' => '欢迎使用 Personal Brand OS！',
+        'welcome_trial' => '欢迎使用 Personal Brand OS！你的试用已开始。',
     ],
 
     'legal' => '继续即表示你同意我们的<a href=":terms_url" target="_blank">服务条款</a>和<a href=":privacy_url" target="_blank">隐私政策</a>。',
@@ -50,6 +50,14 @@ return [
             'quote' => '我非常喜欢 MCP 集成，它让我可以在 Claude 或 ChatGPT 里管理所有社交媒体账号。',
         ],
     ],
+    'brand_panel' => [
+        'heading' => '像操作系统一样运营你的个人品牌。',
+        'points' => [
+            'brain' => '记住你是谁的 Brand Brain。',
+            'drafts' => '基于你自己的故事和事实的草稿。',
+            'approval' => '未经你的批准，任何内容都不会发布。',
+        ],
+    ],
 
     'or_continue_with' => '或使用以下方式继续',
     'or_continue_with_email' => '或使用邮箱继续',
@@ -60,7 +68,7 @@ return [
     'github_email_unavailable' => '无法从 GitHub 获取你的邮箱。请将你的 GitHub 邮箱设为公开，或授予邮箱权限后重试。',
 
     'login' => [
-        'title' => '登录 TryPost',
+        'title' => '登录',
         'page_title' => '登录',
         'email' => '邮箱地址',
         'password' => '密码',
@@ -74,7 +82,7 @@ return [
     ],
 
     'register' => [
-        'title' => '创建 TryPost 账户',
+        'title' => '创建账户',
         'page_title' => '注册',
         'name' => '姓名',
         'name_placeholder' => '全名',

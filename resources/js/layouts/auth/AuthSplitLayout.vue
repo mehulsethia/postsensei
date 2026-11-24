@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { IconCircleCheck } from '@tabler/icons-vue';
+import { IconCircleCheck, IconPointFilled } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
 import AppLogo from '@/components/AppLogo.vue';
 import LanguageSelect from '@/components/LanguageSelect.vue';
-import G2ReviewsLink from '@/components/reviews/G2ReviewsLink.vue';
-import ReviewCard from '@/components/reviews/ReviewCard.vue';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useGuestLocale } from '@/composables/useGuestLocale';
-import { REVIEWS } from '@/lib/reviews';
 import type { Auth } from '@/types';
 
 const widthClass = {
@@ -39,18 +36,11 @@ const page = usePage();
 const isGuest = computed(() => !(page.props.auth as Auth).user);
 const { locale, languages } = useGuestLocale();
 
-const reviews = REVIEWS.map((review, index) => ({
-    ...review,
-    rotation: index % 2 === 0 ? '-rotate-1' : 'rotate-1',
-}));
+/** What the product does, in the brand panel. Keys under `auth.brand_panel.points`. */
+const BRAND_POINTS = ['brain', 'drafts', 'approval'] as const;
 
-// The marquee scrolls one full copy of the list, so a second copy fills the gap
-// it leaves behind. Both copies must render identically for the loop to be
-// seamless, hence the rotation living on the review rather than on the index.
-const loopedReviews = [
-    ...reviews.map((review) => ({ ...review, duplicate: false })),
-    ...reviews.map((review) => ({ ...review, duplicate: true })),
-];
+const pointKey = (point: (typeof BRAND_POINTS)[number]): string =>
+    `auth.brand_panel.points.${point}`;
 </script>
 
 <template>
@@ -75,13 +65,15 @@ const loopedReviews = [
             </div>
 
             <div
-                :class="['my-auto flex w-full flex-col gap-6', widthClass[width]]"
+                :class="[
+                    'my-auto flex w-full flex-col gap-6',
+                    widthClass[width],
+                ]"
                 data-testid="auth-content"
             >
                 <div class="flex flex-col items-center gap-4 text-center">
                     <AppLogo
-                        variant="mark"
-                        class="motion-auth-logo text-[38px]"
+                        class="motion-auth-logo text-[28px]"
                         data-testid="auth-logo"
                     />
                     <div
@@ -130,62 +122,33 @@ const loopedReviews = [
             class="hidden p-8 ps-0 lg:sticky lg:top-0 lg:block lg:h-svh lg:self-start"
         >
             <div
-                class="relative flex h-full flex-col items-center overflow-hidden rounded-[20px] bg-primary-subtle px-12 pt-14 text-center xl:px-16"
+                class="relative flex h-full flex-col justify-between overflow-hidden rounded-[12px] bg-primary px-12 py-14 text-primary-foreground xl:px-16"
+                data-testid="auth-brand-panel"
             >
+                <AppLogo variant="mark" class="motion-auth-fade text-[44px]" />
 
-                <h2
-                    class="motion-auth-reveal max-w-lg font-heading text-[clamp(30px,3.2vw,48px)] leading-[1.12] font-normal tracking-[-0.03em] text-balance text-foreground"
-                >
-                    {{ $t('auth.reviews.heading') }}
-                </h2>
-
-                <div
-                    class="motion-auth-fade relative mt-10 min-h-0 w-full flex-1 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_82%,transparent)]"
-                >
-                    <div
-                        class="marquee mx-auto flex w-full max-w-md flex-col gap-4 text-start"
-                        data-testid="auth-reviews"
+                <div class="flex flex-col gap-10">
+                    <h2
+                        class="motion-auth-reveal max-w-xl font-heading text-[clamp(36px,4.2vw,64px)] leading-[1.04] font-bold tracking-[-0.035em] text-balance"
                     >
-                        <ReviewCard
-                            v-for="(review, index) in loopedReviews"
-                            :key="`${review.key}-${index}`"
-                            :review="review"
-                            :class="review.rotation"
-                            :aria-hidden="review.duplicate"
-                        />
-                    </div>
+                        {{ $t('auth.brand_panel.heading') }}
+                    </h2>
+
+                    <ul
+                        class="motion-auth-fade flex max-w-md flex-col gap-4 text-lg leading-snug"
+                        data-testid="auth-brand-points"
+                    >
+                        <li
+                            v-for="point in BRAND_POINTS"
+                            :key="point"
+                            class="flex items-start gap-3"
+                        >
+                            <IconPointFilled class="mt-1 size-4 shrink-0" />
+                            {{ $t(pointKey(point)) }}
+                        </li>
+                    </ul>
                 </div>
-                <G2ReviewsLink
-                    class="motion-auth-fade my-6"
-                    data-testid="auth-reviews-g2-link"
-                />
             </div>
         </div>
     </div>
 </template>
-
-<style scoped>
-@keyframes marquee-down {
-    0% {
-        transform: translateY(calc(-50% - 0.5rem));
-    }
-
-    100% {
-        transform: translateY(0);
-    }
-}
-
-.marquee {
-    animation: marquee-down 45s linear infinite;
-}
-
-.marquee:hover {
-    animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .marquee {
-        animation: none;
-    }
-}
-</style>

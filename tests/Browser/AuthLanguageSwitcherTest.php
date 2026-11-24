@@ -31,7 +31,8 @@ test('the picked language survives navigating between auth screens', function ()
     $page->click('@language-picker-option-pt-BR');
 
     waitFor($page, '@language-picker-trigger');
-    $page->assertSee('Entrar no TryPost');
+    waitForText($page, '@auth-title', 'Entrar');
+    $page->assertSeeIn('@auth-title', 'Entrar');
 
     $page->click('@login-sign-up-link');
     waitFor($page, '@language-picker-trigger');

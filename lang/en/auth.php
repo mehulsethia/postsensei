@@ -20,8 +20,8 @@ return [
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
 
     'flash' => [
-        'welcome' => 'Welcome to TryPost!',
-        'welcome_trial' => 'Welcome to TryPost! Your trial has started.',
+        'welcome' => 'Welcome to Personal Brand OS!',
+        'welcome_trial' => 'Welcome to Personal Brand OS! Your trial has started.',
     ],
 
     'legal' => 'By continuing, you agree to our <a href=":terms_url" target="_blank">Terms of Service</a> and <a href=":privacy_url" target="_blank">Privacy Policy</a>.',
@@ -50,6 +50,14 @@ return [
             'quote' => 'I really love the MCP integration because it lets me organize all my social media accounts from Claude or ChatGPT.',
         ],
     ],
+    'brand_panel' => [
+        'heading' => 'Your personal brand, run like an operating system.',
+        'points' => [
+            'brain' => 'A Brand Brain that remembers who you are.',
+            'drafts' => 'Drafts grounded in your own stories and facts.',
+            'approval' => 'Nothing is published without your approval.',
+        ],
+    ],
 
     'or_continue_with' => 'Or continue with',
     'or_continue_with_email' => 'Or continue with email',
@@ -60,7 +68,7 @@ return [
     'github_email_unavailable' => 'Unable to retrieve your email from GitHub. Make your GitHub email public or grant the email scope, then try again.',
 
     'login' => [
-        'title' => 'Log in to TryPost',
+        'title' => 'Log in',
         'page_title' => 'Log in',
         'email' => 'Email address',
         'password' => 'Password',
@@ -74,7 +82,7 @@ return [
     ],
 
     'register' => [
-        'title' => 'Create a TryPost account',
+        'title' => 'Create your account',
         'page_title' => 'Register',
         'name' => 'Name',
         'name_placeholder' => 'Full name',

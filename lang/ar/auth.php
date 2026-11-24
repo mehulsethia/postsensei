@@ -20,8 +20,8 @@ return [
     'throttle' => 'عدد كبير جدًا من محاولات تسجيل الدخول. يرجى المحاولة مرة أخرى بعد :seconds ثانية.',
 
     'flash' => [
-        'welcome' => 'مرحبًا بك في TryPost!',
-        'welcome_trial' => 'مرحبًا بك في TryPost! لقد بدأت فترتك التجريبية.',
+        'welcome' => 'مرحبًا بك في Personal Brand OS!',
+        'welcome_trial' => 'مرحبًا بك في Personal Brand OS! لقد بدأت فترتك التجريبية.',
     ],
 
     'legal' => 'بمتابعتك، فإنك توافق على <a href=":terms_url" target="_blank">شروط الخدمة</a> و<a href=":privacy_url" target="_blank">سياسة الخصوصية</a>.',
@@ -50,6 +50,14 @@ return [
             'quote' => 'أحب تكامل MCP لأنه يتيح لي تنظيم جميع حسابات التواصل الاجتماعي من Claude أو ChatGPT.',
         ],
     ],
+    'brand_panel' => [
+        'heading' => 'علامتك الشخصية، تُدار كنظام تشغيل.',
+        'points' => [
+            'brain' => 'Brand Brain يتذكّر من أنت.',
+            'drafts' => 'مسودات مبنية على قصصك وحقائقك.',
+            'approval' => 'لا يُنشر أي شيء دون موافقتك.',
+        ],
+    ],
 
     'or_continue_with' => 'أو تابع باستخدام',
     'or_continue_with_email' => 'أو تابع باستخدام البريد الإلكتروني',
@@ -60,7 +68,7 @@ return [
     'github_email_unavailable' => 'تعذر جلب بريدك الإلكتروني من GitHub. اجعل بريدك على GitHub عامًا أو امنح نطاق الوصول إلى البريد، ثم حاول مرة أخرى.',
 
     'login' => [
-        'title' => 'تسجيل الدخول إلى TryPost',
+        'title' => 'تسجيل الدخول',
         'page_title' => 'تسجيل الدخول',
         'email' => 'البريد الإلكتروني',
         'password' => 'كلمة المرور',
@@ -74,7 +82,7 @@ return [
     ],
 
     'register' => [
-        'title' => 'أنشئ حساب TryPost',
+        'title' => 'أنشئ حسابًا',
         'page_title' => 'التسجيل',
         'name' => 'الاسم',
         'name_placeholder' => 'الاسم الكامل',
