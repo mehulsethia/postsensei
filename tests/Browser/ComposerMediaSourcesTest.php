@@ -740,7 +740,7 @@ test('a failed google drive sign-in opens no picker and shows the popup message'
         }));
         true;
     JS);
-    waitForCondition($page, "document.body.innerText.includes('TryPost needs access to the file you pick')");
+    waitForCondition($page, "document.body.innerText.includes('PostSensei needs access to the file you pick')");
 
     $page->assertSee($message)
         ->assertNotPresent('@composer-media-item')

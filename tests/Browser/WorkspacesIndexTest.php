@@ -18,8 +18,8 @@ test('back on the workspaces list returns to the app', function () {
     waitFor($page, '@workspaces-back');
 
     $page->click('@workspaces-back');
-    waitForPath($page, parse_url(route('app.calendar'), PHP_URL_PATH));
+    waitForPath($page, route('app.dashboard', absolute: false));
 
-    $page->assertPathIs(parse_url(route('app.calendar'), PHP_URL_PATH))
+    $page->assertPathIs(route('app.dashboard', absolute: false))
         ->assertNoJavaScriptErrors();
 });

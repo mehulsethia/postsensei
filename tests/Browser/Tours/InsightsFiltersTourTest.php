@@ -187,6 +187,9 @@ test('where one user left a tour is never where it opens for the next user signe
     $page->type('@login-email', $next->email)
         ->type('@login-password', 'password')
         ->click('@login-submit');
+    waitForPath($page, route('app.dashboard', absolute: false));
+    $publishPath = route('app.posts.index', absolute: false);
+    $page->click("@nav-{$publishPath}");
     waitForOpen($page, '@tour-publish-views-views-content');
     $page->click('@tour-publish-views-views-next');
     waitForGone($page, '@tour-backdrop');

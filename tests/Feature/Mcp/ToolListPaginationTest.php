@@ -10,6 +10,7 @@ beforeEach(function () {
     subscribeAccount($result['user']->account);
 
     $this->token = mcpBearerToken($result['user'], $result['workspace'])['plain_token'];
+    config(['intelligence.enabled' => true]);
     $this->registeredTools = count((new ReflectionClass(TryPostServer::class))->getDefaultProperties()['tools']);
 });
 

@@ -125,7 +125,7 @@ test('sharing the streak opens the composer with its post and image', function (
     $page->click('@posting-streak-badge');
     waitForOpen($page, '@posting-streak-popover');
     $page->click('@posting-streak-share');
-    waitForState($page, '@composer-base-content', "element.value === \"I've reached a 2-week posting streak with TryPost!\"");
+    waitForState($page, '@composer-base-content', "element.value === \"I've reached a 2-week posting streak with PostSensei!\"");
     waitForCount($page, '@composer-media-item', 1);
 
     $page->assertNoJavaScriptErrors();

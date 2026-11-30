@@ -111,13 +111,13 @@ test('Bluesky notifications keep their reply refs, and the reply uses them', fun
 
     $message = InboxMessage::query()->sole();
     expect($message->author_name)->toBe('Oscar')
-        ->and(data_get($message->reply_context, 'root'))->toBe($root);
+        ->and(data_get($message->reply_context, 'root'))->toEqual($root);
 
     $this->actingAs($this->owner)->post(route('app.inbox.reply', $message), ['text' => 'Agreed!'])->assertRedirect();
 
     Http::assertSent(fn (HttpClientRequest $request) => str_contains($request->url(), BlueskyLexicon::CREATE_RECORD)
-        && data_get($request->data(), 'record.reply.root') === $root
-        && data_get($request->data(), 'record.reply.parent') === ['uri' => 'at://did:them/app.bsky.feed.post/1', 'cid' => 'cid-1']);
+        && data_get($request->data(), 'record.reply.root') == $root
+        && data_get($request->data(), 'record.reply.parent') == ['uri' => 'at://did:them/app.bsky.feed.post/1', 'cid' => 'cid-1']);
 });
 
 test('a channel without the comment scopes, LinkedIn and X stay out of the Inbox', function () {

@@ -10,7 +10,7 @@ Publish     (List · Calendar · Board · Queue)
 Inbox       Insights (→ What works)        Repurpose
 ```
 
-The user menu's Help submenu is gone (every link went to TryPost); a single **Help center** item opens our docs.
+The user menu's Help submenu is gone (every link went to TryPost); a single **Help center** item opens our docs. **What's New** is its own item below it, shown while the changelog is enabled.
 
 ## Home (`app.dashboard`, `/home`)
 

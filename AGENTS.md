@@ -973,7 +973,7 @@ The app is branded PostSensei (`docs/postsensei/DECISIONS.md` 015 for the design
 ## Changelog ("What's New")
 
 The in-app announcements: a card at the bottom of the sidebar announcing the newest
-entry, and a "What's New" modal (Help menu) listing every published entry.
+entry, and a "What's New" modal (workspace menu, below Help center) listing every published entry.
 
 - **Each entry is one folder in the repo**, `resources/changelog/<YYYY-MM-DD>-<slug>/` with
   `entry.md` (front matter `title`, `date`, optional `tags` from `App\Enums\Changelog\Tag`: `new`, `improved`, `fixed`, `beta`, shown above the title with a fixed color each in `ChangelogTagBadge.vue`)
@@ -995,7 +995,7 @@ entry, and a "What's New" modal (Help menu) listing every published entry.
 - **The entries and the modal are English only** (owner decision 2026-10-14): the entries, the
   tag labels (`Tag::label()`), the modal title, its empty state, the "Do you like it?" block (its
   `Like` / `Dislike` labels and its error toast), the card's "Read more" and the entry's "All updates" button are hard-coded English,
-  never lang keys. The exception is the Help menu item, which is part
+  never lang keys. The exception is the workspace menu item, which is part
   of the app menu and is translated (`sidebar.support.changelog`, all 16 locales). The close
   button's `aria-label` reuses `common.close`. An open entry's header drops the "What's New"
   title for an "← All updates" button (English, like the rest) and the X; the dialog's title

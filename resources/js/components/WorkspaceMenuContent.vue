@@ -11,6 +11,7 @@ import {
     IconMoon,
     IconPlus,
     IconSettings,
+    IconSparkles,
     IconSun,
     IconUsers,
 } from '@tabler/icons-vue';
@@ -31,9 +32,11 @@ import {
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useChangelogDialog } from '@/composables/useChangelogDialog';
 import { clearAllComposerAutosaves } from '@/composables/useComposerAutosave';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
 import { DOCS_URL } from '@/lib/docs';
+import { filled } from '@/lib/helpers';
 import { cn } from '@/lib/utils';
 import posthog from '@/posthog';
 import { applyTheme, type Theme } from '@/preferences';
@@ -70,6 +73,8 @@ const { canManageBilling, canManageTeam, canManageWorkspace } =
 const selfHosted = computed(() => Boolean(page.props.selfHosted));
 const showBilling = computed(() => canManageBilling.value && !selfHosted.value);
 const showChannels = computed(() => canManageWorkspace.value);
+const showChangelog = computed(() => filled(page.props.changelog));
+const { openList: openChangelog } = useChangelogDialog();
 const planName = computed(() =>
     showBilling.value ? (page.props.auth.plan?.name ?? null) : null,
 );
@@ -378,6 +383,14 @@ const handleLogout = (): void => {
             <IconLifebuoy class="size-4" />
             {{ $t('sidebar.support.help_center') }}
         </a>
+    </DropdownMenuItem>
+    <DropdownMenuItem
+        v-if="showChangelog"
+        data-testid="sidebar-support-changelog"
+        @click="openChangelog"
+    >
+        <IconSparkles class="size-4" />
+        {{ $t('sidebar.support.changelog') }}
     </DropdownMenuItem>
 
     <DropdownMenuItem :as-child="true">

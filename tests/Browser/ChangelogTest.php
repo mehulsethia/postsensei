@@ -36,7 +36,7 @@ function createChangelogUser(array $attributes = []): User
 }
 
 /**
- * The Help item is a Radix sub-trigger, which opens on a pointer move before the click.
+ * Opens the workspace menu, which holds the What's New item.
  */
 function openChangelogHelpMenu(mixed $page): void
 {
@@ -50,9 +50,6 @@ function openChangelogHelpMenu(mixed $page): void
                 }
             };
             (await find('sidebar-workspace-menu')).click();
-            const trigger = await find('sidebar-support-trigger');
-            trigger.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
-            trigger.click();
             await find('sidebar-support-changelog');
         })();
     JS);
@@ -134,7 +131,7 @@ test('opening the sidebar card shows the newest entry, records the view, hides t
         ->assertNoJavaScriptErrors();
 });
 
-test('the help menu item is translated and opens the list', function () {
+test('the menu item is translated and opens the list', function () {
     config(['trypost.changelog.enabled' => true]);
 
     $user = createChangelogUser([
@@ -299,14 +296,11 @@ test('nothing of the changelog shows when it is turned off', function () {
                 }
             };
             (await find('sidebar-workspace-menu')).click();
-            const trigger = await find('sidebar-support-trigger');
-            trigger.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
-            trigger.click();
-            await find('sidebar-support-community-title');
+            await find('sidebar-docs');
         })();
     JS);
 
-    $page->assertPresent('@sidebar-support-community-title')
+    $page->assertPresent('@sidebar-docs')
         ->assertMissing('@sidebar-support-changelog')
         ->assertMissing('@changelog-card')
         ->assertNoJavaScriptErrors();

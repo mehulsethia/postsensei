@@ -19,6 +19,7 @@ beforeEach(function () {
 
     $this->user = $result['user'];
     $this->workspace = $result['workspace'];
+    config(['intelligence.enabled' => true]);
     $this->registeredTools = count((new ReflectionClass(TryPostServer::class))->getDefaultProperties()['tools']);
 });
 
