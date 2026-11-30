@@ -413,7 +413,7 @@ test('a pre-deploy consent session with no reported grant restarts consent and t
         ->assertRedirect(route('app.social.connect.show', Platform::Threads));
     finishSocialConnect(Platform::Threads)->assertRedirect();
 
-    expect(SocialAccount::query()->sole()->scopes)->toBe(['threads_basic', 'threads_content_publish', 'threads_manage_insights', 'threads_manage_replies']);
+    expect(SocialAccount::query()->sole()->scopes)->toBe(['threads_basic', 'threads_content_publish', 'threads_manage_insights', 'threads_manage_replies', 'threads_read_replies']);
 });
 
 test('a pre-deploy consent session never restarts a reconnect in a different workspace', function () {
@@ -460,7 +460,7 @@ test('a network that reports no scopes keeps the requested ones', function () {
     finishSocialConnect(Platform::Threads)->assertRedirect();
 
     expect(SocialAccount::query()->sole()->scopes)
-        ->toBe(['threads_basic', 'threads_content_publish', 'threads_manage_insights', 'threads_manage_replies']);
+        ->toBe(['threads_basic', 'threads_content_publish', 'threads_manage_insights', 'threads_manage_replies', 'threads_read_replies']);
 });
 
 test('threads reads the granted scopes by inspecting the long-lived user token on the threads graph', function () {

@@ -43,11 +43,11 @@ watch(
 
 <template>
     <article
-        class="group relative flex gap-4 rounded-xl border border-transparent p-3 transition-control hover:border-border-strong focus-within:border-border-strong max-sm:flex-col"
+        class="group relative flex gap-4 rounded-xl border border-transparent p-3 transition-control focus-within:border-border-strong hover:border-border-strong max-sm:flex-col"
         :data-testid="`feed-item-${item.id}`"
     >
         <div
-            class="h-[135px] w-[200px] shrink-0 overflow-hidden rounded-lg bg-muted max-sm:h-auto max-sm:w-full max-sm:aspect-[200/135]"
+            class="h-[135px] w-[200px] shrink-0 overflow-hidden rounded-lg bg-muted max-sm:aspect-[200/135] max-sm:h-auto max-sm:w-full"
         >
             <img
                 v-if="item.image_url && !imageFailed"
@@ -93,7 +93,9 @@ watch(
             >
                 {{ item.excerpt }}
             </p>
-            <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div
+                class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1"
+            >
                 <time
                     :datetime="item.published_at"
                     class="text-xs text-muted-foreground"
@@ -154,7 +156,10 @@ watch(
                         :data-testid="`feed-item-save-idea-${item.id}`"
                         @click="emit('saveIdea')"
                     >
-                        <IconLoader2 v-if="saving" class="size-4 animate-spin" />
+                        <IconLoader2
+                            v-if="saving"
+                            class="size-4 animate-spin"
+                        />
                         <IconBulb v-else class="size-4" />
                         {{ $t('create.feeds.save_idea') }}
                     </Button>

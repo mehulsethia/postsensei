@@ -9,6 +9,9 @@ use App\Actions\Carousel\ResolveCarouselDesign;
 use App\Actions\Post\AppendPostMedia;
 use App\Actions\Post\HostInlineMedia;
 use App\Enums\Carousel\Format;
+use App\Enums\Carousel\Preset;
+use App\Enums\Carousel\Size;
+use App\Enums\Media\Type as MediaType;
 use App\Enums\SocialAccount\Platform;
 use App\Exceptions\Carousel\CarouselRenderException;
 use App\Exceptions\Post\QueueBusyException;
@@ -21,6 +24,7 @@ use App\Models\Post;
 use App\Models\Workspace;
 use App\Support\Carousel\Slide;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
@@ -56,9 +60,24 @@ class CreateCarouselTool extends Tool
             'post_id' => ['nullable', 'uuid'],
             'carousel_template_id' => ['nullable', 'uuid', Rule::exists('carousel_templates', 'id')->where('workspace_id', $workspace->id)],
             'format' => ['nullable', Rule::enum(Format::class)],
+            'preset' => ['nullable', Rule::enum(Preset::class)],
+            'size' => ['nullable', Rule::enum(Size::class)],
+            'author_name' => ['nullable', 'string', 'max:80'],
+            'author_handle' => ['nullable', 'string', 'max:80'],
+            'author_avatar_id' => ['nullable', 'uuid', Rule::exists(Media::class, 'id')
+                ->where('mediable_type', Relation::getMorphAlias(Workspace::class))
+                ->where('mediable_id', $workspace->id)
+                ->whereIn('collection', [Media::COLLECTION_UPLOADS, Media::COLLECTION_LIBRARY])
+                ->where('type', MediaType::Image->value)],
+            'author_verified' => ['nullable', 'boolean'],
             'slides' => ['required', 'array', 'min:'.Slide::MIN_SLIDES, 'max:'.Slide::MAX_SLIDES],
             'slides.*.heading' => ['required', 'string', 'max:'.Slide::HEADING_MAX],
             'slides.*.body' => ['nullable', 'string', 'max:'.Slide::BODY_MAX],
+            'slides.*.image_id' => ['nullable', 'uuid', Rule::exists(Media::class, 'id')
+                ->where('mediable_type', Relation::getMorphAlias(Workspace::class))
+                ->where('mediable_id', $workspace->id)
+                ->whereIn('collection', [Media::COLLECTION_UPLOADS, Media::COLLECTION_LIBRARY])
+                ->where('type', MediaType::Image->value)],
         ]);
 
         $post = null;
@@ -88,7 +107,9 @@ class CreateCarouselTool extends Tool
         try {
             $media = RenderCarousel::execute(
                 $workspace,
-                ResolveCarouselDesign::execute($workspace, $request->user(), data_get($validated, 'carousel_template_id')),
+                ResolveCarouselDesign::execute($workspace, $request->user(), data_get($validated, 'carousel_template_id'), Preset::tryFrom((string) data_get($validated, 'preset')))
+                    ->withSize(Size::tryFrom((string) data_get($validated, 'size')))
+                    ->withAuthor(data_get($validated, 'author_name'), data_get($validated, 'author_handle'), data_get($validated, 'author_avatar_id'), (bool) data_get($validated, 'author_verified', false)),
                 Slide::listFrom((array) data_get($validated, 'slides')),
                 $format,
             );
@@ -149,10 +170,17 @@ class CreateCarouselTool extends Tool
             'slides' => $schema->array()->required()->items($schema->object([
                 'heading' => $schema->string()->required(),
                 'body' => $schema->string(),
+                'image_id' => $schema->string()->description('A photo for the slide: an image id from import-thread-tool, or a media library or upload id of this workspace.'),
             ]))->description('The slides in order, 2 to 15.'),
             'carousel_template_id' => $schema->string()->description('A template id from list-carousel-templates-tool. Default design without it.'),
+            'preset' => $schema->string()->enum(array_column(Preset::cases(), 'value'))->description('A built-in design when no template is given: dark (black, white text), light (white, black text), tweet_dark or tweet_light (each slide drawn as a post on X, with profile photo, name and handle).'),
+            'size' => $schema->string()->enum(array_column(Size::cases(), 'value'))->description('portrait (4:5), square (1:1) or story (9:16). Defaults to the template\'s size.'),
             'format' => $schema->string()->enum(array_column(Format::cases(), 'value'))->description('pdf (LinkedIn) or images. Optional with post_id.'),
             'post_id' => $schema->string()->description('A draft to attach the carousel to (create it first with create-post-tool).'),
+            'author_name' => $schema->string()->description('Sign the slides with this name instead of the template\'s, e.g. the author of a thread from import-thread-tool.'),
+            'author_handle' => $schema->string()->description('The handle shown under author_name, with its @.'),
+            'author_avatar_id' => $schema->string()->description('The profile photo shown next to author_name: the author_avatar_id from import-thread-tool.'),
+            'author_verified' => $schema->boolean()->description('Show a verified badge next to author_name: the author_verified from import-thread-tool.'),
         ];
     }
 }

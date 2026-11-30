@@ -82,7 +82,7 @@ test('an approval-requested draft reaches the fixture only after approval and it
 
     expect($post->status)->toBe(PostStatus::Published)
         ->and($post->publish_status)->toBe(PublishStatus::Published)
-        ->and($post->platform_post_id)->toBe("pbos-local-receipt:{$post->id}")
+        ->and($post->platform_post_id)->toBe("postsensei-local-receipt:{$post->id}")
         ->and($post->platform_url)->toBeNull();
     $publishedAt = $post->published_at->toISOString();
 
@@ -150,7 +150,7 @@ test('the fixture retries a recoverable outage through the inherited publish job
     $retry->handle();
 
     expect($post->refresh()->status)->toBe(PostStatus::Published)
-        ->and($post->platform_post_id)->toBe("pbos-local-receipt:{$post->id}");
+        ->and($post->platform_post_id)->toBe("postsensei-local-receipt:{$post->id}");
     Http::assertNothingSent();
 });
 
@@ -161,7 +161,7 @@ test('an ambiguous delivery waits for a matching receipt and cannot be sent agai
     ]);
     $job = new PublishToSocialPlatform($post);
     $job->handle();
-    $receipt = "pbos-local-receipt:{$post->id}";
+    $receipt = "postsensei-local-receipt:{$post->id}";
 
     expect($post->refresh()->publish_status)->toBe(PublishStatus::PendingReview)
         ->and($post->status)->toBe(PostStatus::Publishing)

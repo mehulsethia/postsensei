@@ -21,9 +21,11 @@ import {
 import { useGuestLocale } from '@/composables/useGuestLocale';
 import { usePageErrors } from '@/composables/usePageErrors';
 import AuthBase from '@/layouts/AuthLayout.vue';
+import { hasLegalLinks } from '@/lib/legal';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
+import type { SharedData } from '@/types';
 
 defineProps<{
     status?: string;
@@ -39,17 +41,14 @@ const togglePasswordVisibility = (): void => {
     showPassword.value = !showPassword.value;
 };
 
-const page = usePage();
+const page = usePage<SharedData>();
+const showLegalLinks = computed((): boolean => hasLegalLinks(page.props.legal));
 const isSelfHosted = computed(() => Boolean(page.props.selfHosted));
 const pageErrors = usePageErrors();
 </script>
 
 <template>
-    <AuthBase
-        :title="$t('auth.login.title')"
-        :status="status"
-        panel
-    >
+    <AuthBase :title="$t('auth.login.title')" :status="status" panel>
         <Head :title="$t('auth.login.page_title')" />
 
         <div class="flex flex-col gap-6">
@@ -183,7 +182,7 @@ const pageErrors = usePageErrors();
         </div>
 
         <template #footer>
-            <LegalLinks />
+            <LegalLinks v-if="showLegalLinks" />
         </template>
     </AuthBase>
 </template>

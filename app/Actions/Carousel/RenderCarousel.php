@@ -7,6 +7,7 @@ namespace App\Actions\Carousel;
 use App\Enums\Carousel\Format;
 use App\Models\Media;
 use App\Models\Workspace;
+use App\Services\Carousel\CarouselPhotos;
 use App\Services\Carousel\CarouselRenderer;
 use App\Support\Carousel\CarouselDesign;
 use App\Support\Carousel\CarouselText;
@@ -27,6 +28,9 @@ class RenderCarousel
      */
     public static function execute(Workspace $workspace, CarouselDesign $design, array $slides, Format $format): array
     {
+        $photos = app(CarouselPhotos::class);
+        $design = $photos->withAvatar($workspace, $design);
+        $slides = $photos->attach($workspace, $slides);
         $directory = storage_path('framework/carousels/'.Str::uuid());
         File::ensureDirectoryExists($directory);
 

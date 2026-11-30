@@ -7,6 +7,8 @@ namespace App\Http\Controllers\App;
 use App\Actions\Carousel\RenderCarousel;
 use App\Actions\Carousel\ResolveCarouselDesign;
 use App\Enums\Carousel\Format;
+use App\Enums\Carousel\Preset;
+use App\Enums\Carousel\Size;
 use App\Exceptions\Carousel\CarouselRenderException;
 use App\Http\Requests\App\Carousel\RenderCarouselRequest;
 use App\Http\Resources\App\MediaResource;
@@ -27,7 +29,9 @@ class CarouselRenderController extends Controller
         try {
             $media = RenderCarousel::execute(
                 $workspace,
-                ResolveCarouselDesign::execute($workspace, $request->user(), $request->validated('carousel_template_id')),
+                ResolveCarouselDesign::execute($workspace, $request->user(), $request->validated('carousel_template_id'), Preset::tryFrom((string) $request->validated('preset')))
+                    ->withSize(Size::tryFrom((string) $request->validated('size')))
+                    ->withAuthor($request->validated('author_name'), $request->validated('author_handle'), $request->validated('author_avatar_id'), $request->boolean('author_verified')),
                 Slide::listFrom((array) $request->validated('slides')),
                 Format::from((string) $request->validated('format')),
             );

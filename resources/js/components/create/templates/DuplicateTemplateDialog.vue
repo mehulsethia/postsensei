@@ -104,7 +104,9 @@ const confirm = async (): Promise<void> => {
                     <SelectTrigger
                         id="template-duplicate-visibility"
                         class="w-full"
-                        :aria-label="$t('create.templates.duplicate_dialog.target')"
+                        :aria-label="
+                            $t('create.templates.duplicate_dialog.target')
+                        "
                         data-testid="template-duplicate-visibility"
                     >
                         <SelectValue class="flex items-center gap-2">

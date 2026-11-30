@@ -35,7 +35,7 @@ return [
 
     'source' => [
         'title' => 'Sumber',
-        'description' => 'TryPost memantau postingan baru dengan format di bawah ini dari akun ini.',
+        'description' => 'PostSensei memantau postingan baru dengan format di bawah ini dari akun ini.',
         'watch_label' => 'Pantau',
         'watch_description' => 'Jenis postingan yang memicu penerbitan ulang.',
         'needs_reconnect' => 'Perlu dihubungkan ulang',
@@ -49,7 +49,7 @@ return [
 
     'empty' => [
         'title' => 'Belum ada repurpose',
-        'description' => 'TryPost memantau akun yang kamu pilih dan menerbitkan ulang setiap postingan barunya ke platform yang kamu tentukan.',
+        'description' => 'PostSensei memantau akun yang kamu pilih dan menerbitkan ulang setiap postingan barunya ke platform yang kamu tentukan.',
     ],
 
     'table' => [
@@ -66,7 +66,7 @@ return [
 
     'create' => [
         'title' => 'Repurpose baru',
-        'description' => 'Pilih akun yang akan dipantau TryPost. Tujuannya kamu pilih di langkah berikutnya.',
+        'description' => 'Pilih akun yang akan dipantau PostSensei. Tujuannya kamu pilih di langkah berikutnya.',
         'source_label' => 'Akun sumber',
         'source_placeholder' => 'Pilih akun',
         'source_search' => 'Cari akun',
@@ -106,8 +106,8 @@ return [
         'watermark' => 'Dipantau sejak',
         'last_polled' => 'Terakhir diperiksa',
         'draft_hint' => 'Pilih minimal satu tujuan, lalu aktifkan. Hanya postingan yang terbit setelah kamu mengaktifkannya yang akan diterbitkan ulang.',
-        'active_hint' => 'TryPost memeriksa akun ini secara berkala dan menerbitkan ulang setiap postingan baru.',
-        'paused_hint' => 'Pemeriksaan sedang dijeda. Saat dilanjutkan, TryPost melanjutkan dari titik terakhir, jadi tidak ada postingan yang terlewat.',
+        'active_hint' => 'PostSensei memeriksa akun ini secara berkala dan menerbitkan ulang setiap postingan baru.',
+        'paused_hint' => 'Pemeriksaan sedang dijeda. Saat dilanjutkan, PostSensei melanjutkan dari titik terakhir, jadi tidak ada postingan yang terlewat.',
         'disabled_hint' => 'Dinonaktifkan. Jika diaktifkan lagi, pemantauan dimulai dari awal: postingan yang kamu buat selama nonaktif tidak akan diterbitkan ulang.',
     ],
 
@@ -121,7 +121,7 @@ return [
         'original_from' => 'asli dari :date',
         'empty' => [
             'title' => 'Belum ada aktivitas',
-            'description' => 'Postingan yang diterbitkan akun ini di luar TryPost akan muncul di sini.',
+            'description' => 'Postingan yang diterbitkan akun ini di luar PostSensei akan muncul di sini.',
         ],
         'open_post' => 'Buka postingan',
         'statuses' => [
@@ -133,7 +133,7 @@ return [
             'failed' => 'Gagal',
         ],
         'reasons' => [
-            'published_via_trypost' => 'Sudah diterbitkan lewat TryPost',
+            'published_via_trypost' => 'Sudah diterbitkan lewat PostSensei',
             'media_url_missing' => 'Platform tidak menyediakan file yang bisa diunduh, biasanya karena audionya dilindungi hak cipta',
             'download_failed' => 'Video tidak bisa diunduh',
             'post_creation_failed' => 'Postingan tidak bisa dibuat',

@@ -68,8 +68,8 @@ return [
     */
 
     'legal' => [
-        'terms_url' => ConfigEnvironment::baseUrl('LEGAL_TERMS_URL', 'https://trypost.it/terms'),
-        'privacy_url' => ConfigEnvironment::baseUrl('LEGAL_PRIVACY_URL', 'https://trypost.it/privacy'),
+        'terms_url' => ConfigEnvironment::baseUrl('LEGAL_TERMS_URL', ''),
+        'privacy_url' => ConfigEnvironment::baseUrl('LEGAL_PRIVACY_URL', ''),
     ],
 
     /*
@@ -330,7 +330,7 @@ return [
     |
     */
 
-    'user_agent' => env('TRYPOST_USER_AGENT', 'TryPost.it/1.0 (+https://trypost.it)'),
+    'user_agent' => env('TRYPOST_USER_AGENT', 'PostSensei/1.0'),
 
     /*
     |--------------------------------------------------------------------------
@@ -565,8 +565,14 @@ return [
                 'followers' => ['scopes' => ['tweet.read', 'users.read']],
                 'post_insights' => ['scopes' => ['tweet.read', 'users.read']],
                 'post_history' => ['scopes' => ['tweet.read', 'users.read']],
+                'inbox' => ['scopes' => ['tweet.read', 'tweet.write', 'users.read']],
             ],
             'api' => ConfigEnvironment::baseUrl('X_API', 'https://api.x.com/2'),
+            // Web client where posts are viewed (the Inbox links each reply there).
+            'web_app' => ConfigEnvironment::baseUrl('X_WEB_APP', 'https://x.com'),
+            // Reads a public thread for Create > Carousels without an X API call (FxEmbed's open API;
+            // point it at a self-hosted FxEmbed to stop relying on the public instance).
+            'thread_reader' => ConfigEnvironment::baseUrl('X_THREAD_READER_API', 'https://api.fxtwitter.com'),
             'defuse_links' => (bool) env('X_DEFUSE_LINKS', false),
             'replies' => ['max' => ThreadReplies::MAX_REPLIES],
         ],
@@ -602,7 +608,7 @@ return [
         ],
         'facebook' => [
             'enabled' => env('FACEBOOK_ENABLED', true),
-            'scopes' => ConfigEnvironment::oauthScopes('FACEBOOK_SCOPES', 'public_profile,pages_show_list,pages_read_engagement,pages_manage_posts,read_insights,business_management'),
+            'scopes' => ConfigEnvironment::oauthScopes('FACEBOOK_SCOPES', 'public_profile,pages_show_list,pages_read_engagement,pages_manage_posts,read_insights,business_management,pages_read_user_content,pages_manage_engagement'),
             'required_scopes' => ['pages_show_list', 'pages_read_engagement'],
             'permissions' => [
                 'publish' => ['scopes' => ['pages_manage_posts']],
@@ -610,19 +616,21 @@ return [
                 'post_insights' => ['scopes' => ['pages_read_engagement']],
                 'post_insights_extended' => ['scopes' => ['read_insights']],
                 'post_history' => ['scopes' => ['pages_read_engagement']],
+                'inbox' => ['scopes' => ['pages_read_user_content', 'pages_manage_engagement']],
             ],
             'graph_api' => ConfigEnvironment::baseUrl('FACEBOOK_GRAPH_API', 'https://graph.facebook.com/v25.0'),
             'rupload_host' => env('FACEBOOK_RUPLOAD_HOST', 'rupload.facebook.com'),
         ],
         'instagram' => [
             'enabled' => env('INSTAGRAM_ENABLED', true),
-            'scopes' => ConfigEnvironment::oauthScopes('INSTAGRAM_SCOPES', 'instagram_business_basic,instagram_business_content_publish,instagram_business_manage_insights'),
+            'scopes' => ConfigEnvironment::oauthScopes('INSTAGRAM_SCOPES', 'instagram_business_basic,instagram_business_content_publish,instagram_business_manage_insights,instagram_business_manage_comments'),
             'required_scopes' => ['instagram_business_basic'],
             'permissions' => [
                 'publish' => ['scopes' => ['instagram_business_content_publish']],
                 'followers' => ['scopes' => ['instagram_business_basic']],
                 'post_insights' => ['scopes' => ['instagram_business_basic', 'instagram_business_manage_insights']],
                 'post_history' => ['scopes' => ['instagram_business_basic']],
+                'inbox' => ['scopes' => ['instagram_business_manage_comments']],
             ],
             'graph_api' => ConfigEnvironment::baseUrl('INSTAGRAM_GRAPH_API', 'https://graph.instagram.com/v25.0'),
             // graph.instagram.com (no version) is the auth/refresh host.
@@ -632,19 +640,20 @@ return [
         ],
         'instagram-facebook' => [
             'enabled' => env('INSTAGRAM_FACEBOOK_ENABLED', true),
-            'scopes' => ConfigEnvironment::oauthScopes('INSTAGRAM_FACEBOOK_SCOPES', 'public_profile,pages_show_list,pages_read_engagement,business_management,instagram_basic,instagram_content_publish,instagram_manage_insights'),
+            'scopes' => ConfigEnvironment::oauthScopes('INSTAGRAM_FACEBOOK_SCOPES', 'public_profile,pages_show_list,pages_read_engagement,business_management,instagram_basic,instagram_content_publish,instagram_manage_insights,instagram_manage_comments'),
             'required_scopes' => ['pages_show_list', 'pages_read_engagement', 'instagram_basic'],
             'permissions' => [
                 'publish' => ['scopes' => ['instagram_content_publish']],
                 'followers' => ['scopes' => ['instagram_basic', 'pages_read_engagement']],
                 'post_insights' => ['scopes' => ['instagram_basic', 'instagram_manage_insights', 'pages_read_engagement']],
                 'post_history' => ['scopes' => ['instagram_basic']],
+                'inbox' => ['scopes' => ['instagram_manage_comments']],
             ],
             'graph_api' => ConfigEnvironment::baseUrl('INSTAGRAM_FACEBOOK_GRAPH_API', 'https://graph.facebook.com/v25.0'),
         ],
         'threads' => [
             'enabled' => env('THREADS_ENABLED', true),
-            'scopes' => ConfigEnvironment::oauthScopes('THREADS_SCOPES', 'threads_basic,threads_content_publish,threads_manage_insights,threads_manage_replies'),
+            'scopes' => ConfigEnvironment::oauthScopes('THREADS_SCOPES', 'threads_basic,threads_content_publish,threads_manage_insights,threads_manage_replies,threads_read_replies'),
             'required_scopes' => ['threads_basic'],
             'permissions' => [
                 'publish' => ['scopes' => ['threads_content_publish']],
@@ -652,6 +661,7 @@ return [
                 'followers' => ['scopes' => ['threads_basic', 'threads_manage_insights']],
                 'post_insights' => ['scopes' => ['threads_basic', 'threads_manage_insights']],
                 'post_history' => ['scopes' => ['threads_basic']],
+                'inbox' => ['scopes' => ['threads_read_replies', 'threads_manage_replies']],
             ],
             'graph_api' => ConfigEnvironment::baseUrl('THREADS_GRAPH_API', 'https://graph.threads.net/v1.0'),
             // graph.threads.net (no version) is the auth/refresh host.
@@ -699,11 +709,12 @@ return [
         ],
         'mastodon' => [
             'enabled' => env('MASTODON_ENABLED', true),
-            'scopes' => ConfigEnvironment::oauthScopes('MASTODON_SCOPES', 'read:accounts,read:statuses,write:statuses,write:media'),
+            'scopes' => ConfigEnvironment::oauthScopes('MASTODON_SCOPES', 'read:accounts,read:statuses,read:notifications,write:statuses,write:media'),
             'required_scopes' => [['read:accounts', 'read'], ['write:media', 'write']],
             'permissions' => [
                 'publish' => ['scopes' => [['write:statuses', 'write']]],
                 'private_post_read' => ['scopes' => [['read:statuses', 'read']]],
+                'inbox' => ['scopes' => [['read:notifications', 'read'], ['write:statuses', 'write']]],
             ],
             // Default instance used when the account has no `meta.instance` override.
             'default_instance' => ConfigEnvironment::baseUrl('MASTODON_DEFAULT_INSTANCE', 'https://mastodon.social'),

@@ -1,6 +1,6 @@
 -- Undo db/provision.sql in one database. Run as a PostgreSQL superuser:
 --
---   psql -h 127.0.0.1 -d <database> -v ON_ERROR_STOP=1 -v role=personal_brand_os_intel \
+--   psql -h 127.0.0.1 -d <database> -v ON_ERROR_STOP=1 -v role=postsensei_intel \
 --     -f services/intelligence/db/rollback.sql
 --
 -- This DELETES every Brand Brain entry, generation run and budget in this database's
@@ -9,7 +9,7 @@
 --   pg_dump -h 127.0.0.1 -Fc -n intelligence -f intelligence-<database>.dump <database>
 --
 -- Laravel's tables in `public` are not touched. After running it in every database, drop the
--- role once: DROP ROLE personal_brand_os_intel;
+-- role once: DROP ROLE postsensei_intel;
 
 \set ON_ERROR_STOP on
 

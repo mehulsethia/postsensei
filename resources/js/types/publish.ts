@@ -22,7 +22,7 @@ export type PublishTab = 'queue' | 'approvals' | 'drafts' | 'sent';
 export type PublishScope = 'all' | 'channel';
 
 /** The ways the Publish page shows posts; the Instagram grid is not one of them. */
-export const PUBLISH_VIEWS = ['list', 'calendar', 'board'] as const;
+export const PUBLISH_VIEWS = ['list', 'calendar', 'board', 'queue'] as const;
 
 export type PublishView = (typeof PUBLISH_VIEWS)[number];
 
@@ -63,10 +63,16 @@ export interface UnavailablePostMetrics {
     reason: MetricsUnavailableReason;
 }
 
-export type PostCardMetrics = PublicationAnalyticsDetail | UnavailablePostMetrics;
+export type PostCardMetrics =
+    | PublicationAnalyticsDetail
+    | UnavailablePostMetrics;
 
 /** Why YouTube did not set the cover image of a live video as its thumbnail (`App\Enums\YouTube\ThumbnailWarning`). */
-export type YouTubeThumbnailWarning = 'forbidden' | 'daily_limit' | 'invalid_image' | 'failed';
+export type YouTubeThumbnailWarning =
+    | 'forbidden'
+    | 'daily_limit'
+    | 'invalid_image'
+    | 'failed';
 
 export interface PostCardFailure {
     category?: string | null;
@@ -149,7 +155,11 @@ export interface ScrollPostCards {
 
 export type PostCardMove = 'top' | 'up' | 'down';
 
-export type PostScheduleAction = 'draft' | 'publish_now' | 'queue_next' | 'queue_top';
+export type PostScheduleAction =
+    | 'draft'
+    | 'publish_now'
+    | 'queue_next'
+    | 'queue_top';
 
 export type PostCardMenuAction =
     | 'publish_now'

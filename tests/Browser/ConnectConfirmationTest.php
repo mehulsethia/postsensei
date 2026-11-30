@@ -279,8 +279,8 @@ test('need help opens the connection guide, the docs and what to do when an acco
             target: document.querySelector('[data-testid="connect-help-guide"]').target,
         }))()
     JS))->toBe([
-        'guide' => 'https://docs.trypost.it/platforms/facebook',
-        'docs' => 'https://docs.trypost.it/',
+        'guide' => config('docs.url').'/platforms/facebook',
+        'docs' => config('docs.url').'/',
         'target' => '_blank',
     ]);
 

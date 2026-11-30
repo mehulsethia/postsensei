@@ -41,6 +41,9 @@ final class BlueskyLexicon
 
     public const GET_PROFILE = 'app.bsky.actor.getProfile';
 
+    /** The account's notifications: replies, mentions and quotes feed the Inbox. */
+    public const LIST_NOTIFICATIONS = 'app.bsky.notification.listNotifications';
+
     public const EMBED_IMAGES = 'app.bsky.embed.images';
 
     public const EMBED_VIDEO = 'app.bsky.embed.video';

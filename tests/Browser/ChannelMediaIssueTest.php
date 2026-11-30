@@ -20,7 +20,7 @@ test('an Instagram media warning links to the network limits', function () {
     waitFor($page, '@media-rules-warning');
 
     expect($page->script('document.querySelector("[data-testid=media-rules-warning] a")?.href'))
-        ->toBe('https://docs.trypost.it/knowledge-base/media#instagram');
+        ->toBe(config('docs.url').'/knowledge-base/media#instagram');
     $page->assertNoJavaScriptErrors();
 });
 
@@ -350,7 +350,7 @@ test('every network says why its media is refused inside its card', function (Pl
     expect((string) $page->script('document.querySelector("[data-testid=media-rules-warning] span")?.firstChild?.textContent'))
         ->toContain(Str::before(__("posts.form.warnings.{$warning}"), ':'))
         ->and($page->script('document.querySelector("[data-testid=media-rules-warning] a")?.href'))
-        ->toBe("https://docs.trypost.it/knowledge-base/media#{$docsAnchor}");
+        ->toBe(config('docs.url')."/knowledge-base/media#{$docsAnchor}");
     $page->assertDisabled('@composer-submit')
         ->assertNoJavaScriptErrors();
 })->with(function (): array {

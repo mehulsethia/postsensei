@@ -20,6 +20,7 @@ enum GatedFeature: string
     case PostInsightsExtended = 'post_insights_extended';
     case PostHistory = 'post_history';
     case PrivatePostRead = 'private_post_read';
+    case Inbox = 'inbox';
 
     /**
      * Whether a post uses the feature, so a channel lacking its scope cannot
@@ -34,7 +35,7 @@ enum GatedFeature: string
         return match ($this) {
             self::Publish => true,
             self::ThreadReplies => filled(ThreadReplies::of($meta)),
-            self::Followers, self::PostInsights, self::PostInsightsExtended, self::PostHistory, self::PrivatePostRead => false,
+            self::Followers, self::PostInsights, self::PostInsightsExtended, self::PostHistory, self::PrivatePostRead, self::Inbox => false,
         };
     }
 
@@ -47,7 +48,7 @@ enum GatedFeature: string
     {
         return match ($this) {
             self::ThreadReplies => 'meta.thread_replies',
-            self::Publish, self::Followers, self::PostInsights, self::PostInsightsExtended, self::PostHistory, self::PrivatePostRead => 'social_account_id',
+            self::Publish, self::Followers, self::PostInsights, self::PostInsightsExtended, self::PostHistory, self::PrivatePostRead, self::Inbox => 'social_account_id',
         };
     }
 
@@ -59,7 +60,7 @@ enum GatedFeature: string
     public function isOptionalRead(): bool
     {
         return match ($this) {
-            self::PostInsightsExtended, self::PrivatePostRead => true,
+            self::PostInsightsExtended, self::PrivatePostRead, self::Inbox => true,
             self::Publish, self::ThreadReplies, self::Followers, self::PostInsights, self::PostHistory => false,
         };
     }
@@ -74,7 +75,7 @@ enum GatedFeature: string
         return match ($this) {
             self::Publish => 'channels.permissions.publish',
             self::ThreadReplies => 'channels.permissions.thread_replies',
-            self::Followers, self::PostInsights, self::PostInsightsExtended, self::PostHistory, self::PrivatePostRead => 'channels.permissions.insights',
+            self::Followers, self::PostInsights, self::PostInsightsExtended, self::PostHistory, self::PrivatePostRead, self::Inbox => 'channels.permissions.insights',
         };
     }
 }

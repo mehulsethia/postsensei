@@ -162,7 +162,7 @@ test('switching theme in the sidebar applies it in place and saves it', function
         ->assertNoJavaScriptErrors();
 });
 
-test('the user menu has a help and support submenu with the support links', function (bool $selfHosted) {
+test('the user menu has no help and support submenu: every link in it led to TryPost', function (bool $selfHosted) {
     config(['trypost.self_hosted' => $selfHosted]);
     $user = User::factory()->create();
     $workspace = Workspace::factory()->create([
@@ -176,31 +176,8 @@ test('the user menu has a help and support submenu with the support links', func
 
     $page = visit(route('app.calendar'));
     waitFor($page, '@sidebar-workspace-menu');
+    $page->click('@sidebar-workspace-menu');
+    waitFor($page, '@logout-button');
 
-    openSidebarSubmenu($page, '@sidebar-support-trigger', '@sidebar-support-help-center');
-
-    $links = [
-        'links' => array_merge(...array_map(
-            fn (string $key) => elementsMap($page, "@sidebar-support-{$key}", "element.getAttribute('href')"),
-            ['help-center', 'discord', 'feature-requests', 'github'],
-        )),
-        'chat' => elementsMap($page, '@sidebar-support-chat', 'true') !== [],
-        'status' => elementsMap($page, '@sidebar-support-status iframe', "element.getAttribute('src')")[0] ?? null,
-        'titles' => array_values(array_filter(
-            ['help', 'community', 'status'],
-            fn (string $key) => elementsMap($page, "@sidebar-support-{$key}-title", 'true') !== [],
-        )),
-    ];
-
-    expect($links['titles'])->toBe($selfHosted ? ['help', 'community'] : ['help', 'community', 'status'])
-        ->and($links['chat'])->toBe(! $selfHosted)
-        ->and($links['status'])->toBe($selfHosted ? null : 'https://status.trypost.it/badge?theme=light')
-        ->and($links['links'])->toBe([
-            'https://docs.trypost.it',
-            'https://trypost.it/discord',
-            'https://github.com/orgs/trypostit/discussions/categories/feature-requests',
-            'https://github.com/trypostit',
-        ]);
-
-    $page->assertNoJavaScriptErrors();
-})->with(['cloud' => false]);
+    $page->assertMissing('@sidebar-support-trigger')->assertNoJavaScriptErrors();
+})->with(['cloud' => false, 'self-hosted' => true]);

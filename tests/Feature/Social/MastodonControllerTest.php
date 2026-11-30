@@ -51,7 +51,7 @@ test('user can initiate mastodon oauth flow', function () {
     expect(session('mastodon_instance'))->toBe('https://mastodon.social');
     expect(session('mastodon_client_id'))->toBe('test-client-id');
     expect(session('mastodon_client_secret'))->toBe('test-client-secret');
-    Http::assertSent(fn (ClientRequest $request): bool => $request['scopes'] === 'read:accounts read:statuses write:statuses write:media');
+    Http::assertSent(fn (ClientRequest $request): bool => $request['scopes'] === 'read:accounts read:statuses read:notifications write:statuses write:media');
 });
 
 test('mastodon registers and authorizes with the scopes the install configures, plus what connecting and publishing need', function () {

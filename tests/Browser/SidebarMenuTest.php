@@ -72,7 +72,6 @@ test('account owners see settings, channels and plans and billing in the sidebar
         'sidebar-menu-settings',
         'sidebar-menu-section-preferences',
         'sidebar-theme-trigger',
-        'sidebar-support-trigger',
         'logout-button',
     ]);
 
@@ -261,7 +260,7 @@ test('the main sidebar navigation is ordered and the logo is the vector mark wit
 
     $paths = array_map(
         fn (string $url): string => (string) parse_url($url, PHP_URL_PATH),
-        [route('app.create.ideas.index'), route('app.posts.index'), route('app.insights'), route('app.repurposes.index')],
+        [route('app.dashboard'), route('app.create.ideas.index'), route('app.posts.index'), route('app.inbox.index'), route('app.insights'), route('app.repurposes.index')],
     );
 
     expect($page->script(<<<'JS'
@@ -282,7 +281,7 @@ test('the main sidebar navigation is ordered and the logo is the vector mark wit
     JS))->toMatchArray([
         'images' => 0,
         'visible' => 1,
-        'text' => 'Personal Brand OS',
+        'text' => 'PostSensei',
         'mark' => true,
     ])
         ->and($page->script("getComputedStyle(document.querySelector('[data-testid=\"sidebar-logo\"] [data-testid=\"app-logo\"]')).fontFamily"))->toContain('Helvetica Neue');

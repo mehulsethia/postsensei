@@ -10,12 +10,16 @@ export const GatedFeature = {
     PostInsightsExtended: 'post_insights_extended',
     PostHistory: 'post_history',
     PrivatePostRead: 'private_post_read',
+    Inbox: 'inbox',
 } as const;
 
-export type GatedFeatureValue = (typeof GatedFeature)[keyof typeof GatedFeature];
+export type GatedFeatureValue =
+    (typeof GatedFeature)[keyof typeof GatedFeature];
 
 /** The copy a channel lacking a feature's scope is shown: `message`, and `member_message` for someone who cannot reconnect it. */
 export type MissingPermission = { message: string; member_message: string };
 
 /** The features a channel lacks a scope for (`ChannelPermissions::missing()`). */
-export type MissingPermissions = Partial<Record<GatedFeatureValue, MissingPermission>>;
+export type MissingPermissions = Partial<
+    Record<GatedFeatureValue, MissingPermission>
+>;

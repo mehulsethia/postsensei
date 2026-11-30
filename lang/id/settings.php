@@ -51,14 +51,14 @@ return [
         'title' => 'Preferensi',
         'theme' => [
             'heading' => 'Tampilan',
-            'description' => 'Pilih tampilan TryPost yang kamu suka.',
+            'description' => 'Pilih tampilan PostSensei yang kamu suka.',
             'light' => 'Terang',
             'dark' => 'Gelap',
             'system' => 'Sistem',
         ],
         'language' => [
             'heading' => 'Bahasa',
-            'description' => 'Bahasa antarmuka TryPost.',
+            'description' => 'Bahasa antarmuka PostSensei.',
             'search' => 'Cari bahasa',
             'empty' => 'Bahasa tidak ditemukan',
             'suggestions' => 'Saran',
@@ -179,7 +179,7 @@ return [
         'delete_only_description' => 'Kamu tidak bisa menghapus satu-satunya workspace kamu. Batalkan langganan di halaman tagihan untuk berhenti membayar, atau hapus akunmu di pengaturan Autentikasi untuk menghentikan tagihan dan menghapus semuanya secara permanen.',
         'delete_go_to_billing' => 'Ke tagihan',
         'delete_go_to_delete_account' => 'Hapus akun',
-        'delete_members_warning' => '{1}:count anggota lain akan kehilangan akses. Anggota tanpa workspace TryPost lain akan dihapus permanen.|[2,*]:count anggota lain akan kehilangan akses. Anggota tanpa workspace TryPost lain akan dihapus permanen.',
+        'delete_members_warning' => '{1}:count anggota lain akan kehilangan akses. Anggota tanpa workspace PostSensei lain akan dihapus permanen.|[2,*]:count anggota lain akan kehilangan akses. Anggota tanpa workspace PostSensei lain akan dihapus permanen.',
         'delete_action' => 'Hapus workspace',
         'delete_cancel' => 'Batal',
         'delete_confirm_title' => 'Hapus workspace ini?',
@@ -248,7 +248,7 @@ return [
 
         'errors' => [
             'invite_exists' => 'Sudah ada undangan untuk email ini.',
-            'email_belongs_to_account' => 'Email ini sudah dipakai akun TryPost lain. Minta alamat email kerja khusus sebagai gantinya.',
+            'email_belongs_to_account' => 'Email ini sudah dipakai akun PostSensei lain. Minta alamat email kerja khusus sebagai gantinya.',
             'cannot_remove_self' => 'Kamu tidak bisa mengeluarkan dirimu sendiri.',
             'cannot_remove_owner' => 'Kamu tidak bisa mengeluarkan pemilik akun.',
             'cannot_change_own_access' => 'Kamu tidak bisa mengubah aksesmu sendiri.',

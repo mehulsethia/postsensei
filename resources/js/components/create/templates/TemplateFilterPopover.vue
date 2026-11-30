@@ -100,7 +100,7 @@ const reset = (): void => {
                 <span
                     v-if="activeCount"
                     aria-hidden="true"
-                    class="absolute top-1 end-1 size-1.5 rounded-full bg-primary"
+                    class="absolute end-1 top-1 size-1.5 rounded-full bg-primary"
                 />
             </Button>
             <Button
@@ -147,7 +147,9 @@ const reset = (): void => {
                     <Checkbox
                         :model-value="group.selected.includes(value)"
                         :aria-label="
-                            $t(`create.templates.facets.${group.facet}.${value}`)
+                            $t(
+                                `create.templates.facets.${group.facet}.${value}`,
+                            )
                         "
                         @click.stop
                         @update:model-value="

@@ -7,6 +7,7 @@ namespace App\Actions\Carousel;
 use App\Enums\Carousel\Font;
 use App\Enums\Carousel\Format;
 use App\Enums\Carousel\Layout;
+use App\Enums\Carousel\Preset;
 use App\Enums\Carousel\Size;
 use App\Http\Resources\App\CarouselTemplateResource;
 use App\Models\User;
@@ -28,6 +29,7 @@ class BuildCarouselsPageProps
         return [
             'templates' => CarouselTemplateResource::collection($workspace->carouselTemplates()->latest()->get())->resolve(),
             'defaultTheme' => (new CarouselTheme(authorName: (string) $user->name))->toArray(),
+            'presets' => array_map(fn (Preset $preset): array => ['value' => $preset->value, 'label' => $preset->label(), 'design' => $preset->design((string) $user->name)->toArray()], Preset::cases()),
             'options' => [
                 'layouts' => array_map(fn (Layout $layout): array => ['value' => $layout->value, 'label' => $layout->label(), 'description' => $layout->description()], Layout::cases()),
                 'sizes' => array_map(fn (Size $size): array => ['value' => $size->value, 'label' => $size->label()], Size::cases()),

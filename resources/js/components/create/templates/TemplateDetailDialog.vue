@@ -142,7 +142,9 @@ onBeforeUnmount(() => {
                         &bull;
                         {{ $t(`create.templates.facets.type.${library.type}`) }}
                     </template>
-                    <template v-else-if="'author' in template && template.author">
+                    <template
+                        v-else-if="'author' in template && template.author"
+                    >
                         {{
                             $t('create.templates.by_author', {
                                 name: template.author,

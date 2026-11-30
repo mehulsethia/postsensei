@@ -18,8 +18,8 @@ const schema = z.object({
     INTELLIGENCE_DB_POOL_MAX: positiveInt.max(50).default(5),
 
     INTELLIGENCE_ASSERTION_SECRET: z.string().min(32, 'INTELLIGENCE_ASSERTION_SECRET must be at least 32 characters'),
-    INTELLIGENCE_ASSERTION_ISSUER: z.string().min(1).default('personal-brand-os-laravel'),
-    INTELLIGENCE_ASSERTION_AUDIENCE: z.string().min(1).default('personal-brand-os-intelligence'),
+    INTELLIGENCE_ASSERTION_ISSUER: z.string().min(1).default('postsensei-laravel'),
+    INTELLIGENCE_ASSERTION_AUDIENCE: z.string().min(1).default('postsensei-intelligence'),
     INTELLIGENCE_ASSERTION_MAX_TTL_SECONDS: positiveInt.max(300).default(120),
     INTELLIGENCE_ASSERTION_CLOCK_SKEW_SECONDS: nonNegativeInt.max(30).default(5),
 

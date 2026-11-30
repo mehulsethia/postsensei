@@ -37,3 +37,11 @@ test('the legal sentence carries a url placeholder rather than a hardcoded host'
     fn (string $path) => basename(dirname($path)),
     glob(dirname(__DIR__, 3).'/lang/*/auth.php'),
 ));
+
+test('without its own legal documents an install sends no legal links, so none show', function () {
+    $this->get(route('login'))
+        ->assertInertia(fn ($page) => $page
+            ->where('legal.terms', '')
+            ->where('legal.privacy', '')
+        );
+});

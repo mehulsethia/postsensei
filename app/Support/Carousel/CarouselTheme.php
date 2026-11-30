@@ -8,7 +8,7 @@ use App\Enums\Carousel\Font;
 
 /**
  * The look of a carousel template: colors, type and the author line. Stored as the template's
- * `theme` JSON; a missing key falls back to the Personal Brand OS defaults, so an older row
+ * `theme` JSON; a missing key falls back to the PostSensei defaults, so an older row
  * keeps rendering when a key is added.
  */
 final readonly class CarouselTheme
@@ -29,6 +29,9 @@ final readonly class CarouselTheme
         public bool $showAuthor = true,
         public bool $showPageNumbers = true,
         public bool $showSwipeHint = true,
+        public string $authorAvatarId = '',
+        public bool $authorVerified = false,
+        public ?string $authorAvatar = null,
     ) {}
 
     /**
@@ -46,6 +49,51 @@ final readonly class CarouselTheme
             showAuthor: (bool) data_get($theme, 'show_author', true),
             showPageNumbers: (bool) data_get($theme, 'show_page_numbers', true),
             showSwipeHint: (bool) data_get($theme, 'show_swipe_hint', true),
+            authorAvatarId: (string) data_get($theme, 'author_avatar_id', ''),
+            authorVerified: (bool) data_get($theme, 'author_verified', false),
+        );
+    }
+
+    /**
+     * The same look signed by someone else: an imported thread credits its author, with their
+     * profile photo (a workspace image id) and their verified badge.
+     */
+    public function withAuthor(string $name, string $handle, string $avatarId = '', bool $verified = false): self
+    {
+        return new self(
+            background: $this->background,
+            text: $this->text,
+            accent: $this->accent,
+            font: $this->font,
+            authorName: $name,
+            authorHandle: $handle,
+            showAuthor: true,
+            showPageNumbers: $this->showPageNumbers,
+            showSwipeHint: $this->showSwipeHint,
+            authorAvatarId: $avatarId,
+            authorVerified: $verified,
+        );
+    }
+
+    /**
+     * The same look with the author's profile photo read: a data URI set only by CarouselPhotos
+     * once `authorAvatarId` is resolved in the workspace, never taken from a request.
+     */
+    public function withAvatar(?string $avatar): self
+    {
+        return new self(
+            background: $this->background,
+            text: $this->text,
+            accent: $this->accent,
+            font: $this->font,
+            authorName: $this->authorName,
+            authorHandle: $this->authorHandle,
+            showAuthor: $this->showAuthor,
+            showPageNumbers: $this->showPageNumbers,
+            showSwipeHint: $this->showSwipeHint,
+            authorAvatarId: $this->authorAvatarId,
+            authorVerified: $this->authorVerified,
+            authorAvatar: $avatar,
         );
     }
 
@@ -65,7 +113,7 @@ final readonly class CarouselTheme
     }
 
     /**
-     * @return array{background: string, text: string, accent: string, font: string, author_name: string, author_handle: string, show_author: bool, show_page_numbers: bool, show_swipe_hint: bool}
+     * @return array{background: string, text: string, accent: string, font: string, author_name: string, author_handle: string, show_author: bool, show_page_numbers: bool, show_swipe_hint: bool, author_avatar_id: string, author_verified: bool}
      */
     public function toArray(): array
     {
@@ -79,6 +127,8 @@ final readonly class CarouselTheme
             'show_author' => $this->showAuthor,
             'show_page_numbers' => $this->showPageNumbers,
             'show_swipe_hint' => $this->showSwipeHint,
+            'author_avatar_id' => $this->authorAvatarId,
+            'author_verified' => $this->authorVerified,
         ];
     }
 

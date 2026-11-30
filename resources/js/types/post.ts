@@ -20,14 +20,16 @@ export const PublishStatus = {
     Deleted: 'deleted',
 } as const;
 
-export type PublishStatusValue = (typeof PublishStatus)[keyof typeof PublishStatus];
+export type PublishStatusValue =
+    (typeof PublishStatus)[keyof typeof PublishStatus];
 
 export const ScheduleMode = {
     Queue: 'queue',
     Custom: 'custom',
 } as const;
 
-export type ScheduleModeValue = (typeof ScheduleMode)[keyof typeof ScheduleMode];
+export type ScheduleModeValue =
+    (typeof ScheduleMode)[keyof typeof ScheduleMode];
 
 export const PostOrigin = {
     TryPost: 'trypost',

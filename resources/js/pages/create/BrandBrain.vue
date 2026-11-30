@@ -43,7 +43,7 @@ import type {
 } from '@/types/brand-brain';
 
 /**
- * Create > Brand Brain (Personal Brand OS Phase 2). Every read and write goes
+ * Create > Brand Brain (PostSensei Phase 2). Every read and write goes
  * through Laravel to the Intelligence service for the current workspace. Copy
  * is English only in this phase (owner decision November 2026).
  */

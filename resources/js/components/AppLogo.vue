@@ -1,7 +1,7 @@
 <script setup lang="ts">
 withDefaults(
     defineProps<{
-        /** `full` is the mark and the "Personal Brand OS" wordmark, `mark` the round mark alone. */
+        /** `full` is the mark and the "PostSensei" wordmark, `mark` the round mark alone. */
         variant?: 'full' | 'mark';
     }>(),
     { variant: 'full' },
@@ -12,7 +12,7 @@ withDefaults(
     <span
         class="inline-flex shrink-0 items-center gap-[0.38em] font-logo leading-none font-bold tracking-[-0.035em] text-foreground"
         role="img"
-        aria-label="Personal Brand OS"
+        aria-label="PostSensei"
         data-testid="app-logo"
     >
         <!-- A charcoal "P" (stem and bowl) on a lime disc, after the Founder OS design reference. -->
@@ -39,8 +39,6 @@ withDefaults(
                 stroke-width="56"
             />
         </svg>
-        <span v-if="variant === 'full'" aria-hidden="true"
-            >Personal Brand OS</span
-        >
+        <span v-if="variant === 'full'" aria-hidden="true">PostSensei</span>
     </span>
 </template>

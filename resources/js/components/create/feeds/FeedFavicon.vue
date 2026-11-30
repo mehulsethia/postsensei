@@ -12,12 +12,15 @@ const props = withDefaults(
     { size: 16 },
 );
 
-const sizeClass = computed(() => ({
-    12: 'size-3',
-    16: 'size-4',
-    32: 'size-8',
-    48: 'size-12',
-})[props.size]);
+const sizeClass = computed(
+    () =>
+        ({
+            12: 'size-3',
+            16: 'size-4',
+            32: 'size-8',
+            48: 'size-12',
+        })[props.size],
+);
 
 const src = computed(() => {
     if (!props.url) {

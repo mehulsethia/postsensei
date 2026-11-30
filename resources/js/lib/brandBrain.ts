@@ -10,7 +10,7 @@ import type {
 
 /**
  * Pure helpers for the Brand Brain page. Its copy is English only in Phase 2
- * (owner decision November 2026, docs/personal-brand-os/DECISIONS.md 010).
+ * (owner decision November 2026, docs/postsensei/DECISIONS.md 010).
  */
 
 export const KIND_GROUPS: KindGroup[] = [

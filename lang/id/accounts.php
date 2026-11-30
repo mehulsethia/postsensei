@@ -99,7 +99,7 @@ return [
             ],
             'permissions' => [
                 'lead' => 'Semua izin dipilih untuk semua Halaman dan akun Instagram',
-                'rest' => 'saat menghubungkan, termasuk yang tidak akan kamu hubungkan ke TryPost.',
+                'rest' => 'saat menghubungkan, termasuk yang tidak akan kamu hubungkan ke PostSensei.',
             ],
         ],
         'learn_how' => 'Pelajari caranya.',
@@ -121,8 +121,8 @@ return [
         'close' => 'Tutup',
         'title_single' => 'Hubungkan akunmu',
         'title_select' => 'Pilih akun',
-        'subtitle_single' => 'Pilih akun tempat TryPost akan memposting di :network.',
-        'subtitle_select' => 'Pilih akun-akun tempat TryPost akan memposting di :network.',
+        'subtitle_single' => 'Pilih akun tempat PostSensei akan memposting di :network.',
+        'subtitle_select' => 'Pilih akun-akun tempat PostSensei akan memposting di :network.',
         'selected' => ':count dipilih',
         'select_all' => 'Pilih semua',
         'connected' => 'Terhubung',
@@ -153,7 +153,7 @@ return [
             ],
             'missing_permission' => [
                 'title' => 'Izin diperlukan',
-                'description' => 'TryPost butuh izin untuk menerbitkan postinganmu. Hubungkan lagi dan pastikan izin itu tetap dicentang.',
+                'description' => 'PostSensei butuh izin untuk menerbitkan postinganmu. Hubungkan lagi dan pastikan izin itu tetap dicentang.',
             ],
             'expired' => [
                 'title' => 'Koneksi ini sudah kedaluwarsa',
@@ -170,7 +170,7 @@ return [
             'start_again' => 'Mulai lagi',
         ],
         'errors' => [
-            'bluesky_email_unconfirmed' => 'Konfirmasi emailmu di pengaturan Bluesky, lalu hubungkan akunmu lagi. TryPost butuh email yang sudah dikonfirmasi untuk menerbitkan video.',
+            'bluesky_email_unconfirmed' => 'Konfirmasi emailmu di pengaturan Bluesky, lalu hubungkan akunmu lagi. PostSensei butuh email yang sudah dikonfirmasi untuk menerbitkan video.',
             'error_connecting' => 'Gagal menghubungkan akun. Coba lagi.',
             'network_taken' => 'Workspace ini sudah punya akun untuk platform ini. Putuskan dulu koneksinya.',
             'wrong_account' => 'Itu akun yang berbeda. Otorisasi akun yang sedang kamu hubungkan kembali.',
@@ -185,7 +185,7 @@ return [
             'page_not_found' => 'Halaman tidak ditemukan.',
             'channel_not_found' => 'Channel tidak ditemukan.',
             'pages_read_incomplete' => 'Kami belum selesai membaca Halamanmu. Coba lagi sebentar lagi.',
-            'publish_permission_missing' => 'TryPost butuh izin untuk menerbitkan postinganmu. Hubungkan lagi dan pastikan izin itu tetap dicentang.',
+            'publish_permission_missing' => 'PostSensei butuh izin untuk menerbitkan postinganmu. Hubungkan lagi dan pastikan izin itu tetap dicentang.',
             'cancelled' => 'Koneksi dibatalkan.',
             'pages_missing_permission' => 'Kami menemukan Halaman, tapi tidak ada yang bisa kamu posting. Kamu perlu punya peran langsung di Halaman tersebut dan menerima semua izin.',
             'no_facebook_pages' => 'Halaman Facebook tidak ditemukan. Kamu harus menjadi admin di minimal satu Halaman.',

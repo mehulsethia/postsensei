@@ -65,9 +65,9 @@ test('the MCP OAuth discovery routes keep answering', function (string $name, ar
     $this->get(route($name, $parameters))->assertOk()->assertJsonStructure([$key]);
 })->with([
     'authorization server' => ['mcp.oauth.authorization-server', [], 'issuer'],
-    'nested authorization server' => ['mcp.oauth.authorization-server.nested', ['path' => 'mcp/trypost'], 'issuer'],
+    'nested authorization server' => ['mcp.oauth.authorization-server.nested', ['path' => 'mcp'], 'issuer'],
     'protected resource' => ['mcp.oauth.protected-resource', [], 'resource'],
-    'nested protected resource' => ['mcp.oauth.protected-resource.nested', ['path' => 'mcp/trypost'], 'resource'],
+    'nested protected resource' => ['mcp.oauth.protected-resource.nested', ['path' => 'mcp'], 'resource'],
 ]);
 
 test('no well-known file configured registers no route', function () {

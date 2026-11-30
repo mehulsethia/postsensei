@@ -151,8 +151,8 @@ describe('assertions', function () {
         $claims = Http::recorded()->map(fn (array $pair) => intelligenceAssertion($pair[0]));
 
         expect($claims[0])->toMatchArray([
-            'iss' => 'personal-brand-os-laravel',
-            'aud' => 'personal-brand-os-intelligence',
+            'iss' => 'postsensei-laravel',
+            'aud' => 'postsensei-intelligence',
             'sub' => $this->admin->id,
             'wid' => $this->workspace->id,
             'abl' => ['brand.read'],

@@ -19,7 +19,7 @@ export const createPool = (database: Config['database']): Pool =>
         password: database.password,
         max: database.max,
         ssl: database.ssl ? { rejectUnauthorized: true } : false,
-        application_name: 'personal-brand-os-intelligence',
+        application_name: 'postsensei-intelligence',
         options: '-c search_path=intelligence',
         statement_timeout: 10_000,
         idleTimeoutMillis: 30_000,

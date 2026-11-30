@@ -8,6 +8,7 @@ use App\Console\Commands\Analytics\DispatchPublicationMetrics;
 use App\Console\Commands\Analytics\RankPostingStreaks;
 use App\Console\Commands\CheckSocialConnections;
 use App\Console\Commands\CheckUpcomingPostConnections;
+use App\Console\Commands\Inbox\SyncInboxCommand;
 use App\Console\Commands\ProcessScheduledPosts;
 use App\Console\Commands\PruneExpiredPostHistoryCommand;
 use App\Console\Commands\PruneTemporaryUploadsCommand;
@@ -32,6 +33,7 @@ Schedule::command(RefreshExpiringTokens::class)->everyFifteenMinutes()->withoutO
 Schedule::command(RecoverStuckPosts::class)->everyThirtyMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command(ReconcileGoogleBusinessPosts::class)->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command(ResolveTikTokVideoIds::class)->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command(SyncInboxCommand::class)->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command(PruneWebhookLogs::class)->daily()->withoutOverlapping()->onOneServer();
 Schedule::command(RankPostingStreaks::class)->daily()->withoutOverlapping()->onOneServer();
 Schedule::command(PruneExpiredPostHistoryCommand::class)->daily()->withoutOverlapping()->onOneServer();

@@ -111,12 +111,12 @@ test('the MCP settings open on the connected tab, whose empty state leads to the
 
     $page->assertAttribute('@mcp-tab-connect', 'aria-selected', 'true')
         ->assertSeeIn('@settings-page-learn-more', __('common.learn_more'))
-        ->assertAttribute('@settings-page-learn-more', 'href', 'https://docs.trypost.it/ai/introduction');
+        ->assertAttribute('@settings-page-learn-more', 'href', config('docs.url').'/ai/introduction');
 
     $page->click('@mcp-connect-claude');
     waitFor($page, '@mcp-dialog-waiting');
 
-    $page->assertSeeIn('@mcp-dialog', 'Connect TryPost to Claude')
+    $page->assertSeeIn('@mcp-dialog', 'Connect PostSensei to Claude')
         ->assertSeeIn('@mcp-dialog-url', route('mcp.trypost'))
         ->keys('@mcp-dialog', 'Escape');
 
@@ -127,7 +127,7 @@ test('the MCP settings open on the connected tab, whose empty state leads to the
 
     $page->assertSeeIn('@mcp-dialog', __('mcp.other_dialog_title'))
         ->assertVisible('@mcp-dialog-step-add')
-        ->assertSeeIn('@mcp-dialog-name', 'TryPost')
+        ->assertSeeIn('@mcp-dialog-name', 'PostSensei')
         ->assertSeeIn('@mcp-dialog-config', '"mcpServers"')
         ->assertSeeIn('@mcp-dialog-config', route('mcp.trypost'))
         ->assertMissing('@mcp-dialog-open')

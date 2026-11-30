@@ -85,8 +85,10 @@ test('landing on the calendar through a redirect keeps the view the user picked'
     $page->click('@schedule-view-board');
     waitFor($page, '@board-column-draft');
 
+    // A self-hosted install sends billing's processing page to the calendar: a redirect that lands there.
+    config(['trypost.self_hosted' => true]);
     $calendarPath = json_encode(route('app.calendar', absolute: false));
-    $page->navigate(route('app.home'));
+    $page->navigate(route('app.billing.processing'));
     waitForCondition($page, "location.pathname.startsWith({$calendarPath})");
     waitForState($page, '@schedule-view-calendar', "element.getAttribute('aria-current') === 'page'");
 

@@ -71,7 +71,7 @@ beforeEach(function () {
     Http::fake(['*' => Http::response('', Response::HTTP_NOT_FOUND)]);
 });
 
-test('the followers chart opens a share card in a TryPost tint that turns into a post with the image', function () {
+test('the followers chart opens a share card in a brand tint that turns into a post with the image', function () {
     [$user] = insightsShareBrowserUser();
     $this->actingAs($user);
 
@@ -92,7 +92,7 @@ test('the followers chart opens a share card in a TryPost tint that turns into a
     waitFor($page, '@post-composer-dialog');
     waitForGone($page, '@share-chart-dialog');
 
-    expect(Media::query()->where('original_filename', 'like', 'trypost-followers-%')->exists())->toBeTrue();
+    expect(Media::query()->where('original_filename', 'like', 'postsensei-followers-%')->exists())->toBeTrue();
     $page->assertNoJavaScriptErrors();
 });
 
@@ -354,7 +354,7 @@ test('downloading the share card saves a PNG named after the metric and today', 
     $page->click('@share-chart-download');
     waitForCondition($page, 'window.__downloads.length > 0');
 
-    expect($page->script('window.__downloads[0]'))->toMatch('/^trypost-followers-\d{4}-\d{2}-\d{2}\.png$/');
+    expect($page->script('window.__downloads[0]'))->toMatch('/^postsensei-followers-\d{4}-\d{2}-\d{2}\.png$/');
     $page->assertNoJavaScriptErrors();
 });
 
@@ -408,7 +408,8 @@ test('a dark page still draws the share card in the light palette', function () 
             return {
                 dark: document.documentElement.classList.contains('dark'),
                 light: read(true).filter((color) => painted.has(color)).length,
-                darkOnly: read(false).filter((color, index) => color !== read(true)[index] && painted.has(color)).length,
+                // The logo is lime (#D4F53C) in every theme, so a dark series of that color is not the chart's.
+                darkOnly: read(false).filter((color, index) => color !== read(true)[index] && color !== '212,245,60' && painted.has(color)).length,
             };
         })()
     JS);

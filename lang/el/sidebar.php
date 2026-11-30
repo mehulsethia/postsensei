@@ -8,6 +8,8 @@ return [
     'create_workspace' => 'Δημιουργία workspace',
     'new' => 'Νέο',
     'unfinished_post' => 'Έχετε μια ανάρτηση που δεν ολοκληρώσατε',
+    'home' => 'Αρχική',
+    'inbox' => 'Εισερχόμενα',
     'create' => 'Δημιουργία',
     'new_menu' => [
         'post' => 'Ανάρτηση',

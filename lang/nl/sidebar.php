@@ -8,6 +8,8 @@ return [
     'create_workspace' => 'Workspace aanmaken',
     'new' => 'Nieuw',
     'unfinished_post' => 'Je hebt een bericht dat je nog niet hebt afgemaakt',
+    'home' => 'Home',
+    'inbox' => 'Inbox',
     'create' => 'Maken',
     'new_menu' => [
         'post' => 'Bericht',

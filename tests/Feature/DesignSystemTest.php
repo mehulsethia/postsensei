@@ -6,7 +6,7 @@ test('the shared tokens match the design system', function () {
     $styles = file_get_contents(resource_path('css/app.css'));
     $buttons = file_get_contents(resource_path('js/components/ui/button/index.ts'));
 
-    // Personal Brand OS tokens (DECISIONS.md 015): cream canvas, ink text, lime primary,
+    // PostSensei tokens (DECISIONS.md 015): cream canvas, ink text, lime primary,
     // olive accent text, Helvetica Neue from the system, 12px radius.
     expect($styles)
         ->toContain('--primary: #d4f53c;')

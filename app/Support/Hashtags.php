@@ -22,6 +22,20 @@ final class Hashtags
     }
 
     /**
+     * The hashtags of a text, lowercased and without `#`, each once, in order.
+     *
+     * @return list<string>
+     */
+    public static function extract(string $text): array
+    {
+        return Str::matchAll(self::PATTERN, $text)
+            ->map(fn (string $match): string => Str::lower(Str::after($match, '#')))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
      * Drops every hashtag after the first `$limit`, with the space before it.
      */
     public static function keepFirst(string $text, int $limit): string

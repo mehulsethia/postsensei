@@ -34,8 +34,8 @@ import type {
 import {
     columnKey,
     type IdeaCard as IdeaCardData,
-    type IdeaStage,
     type IdeaLabel,
+    type IdeaStage,
 } from '@/types/idea';
 
 const props = defineProps<{
@@ -178,7 +178,9 @@ const onHandleKeydown = (event: KeyboardEvent): void => {
 
     event.preventDefault();
 
-    const rtl = getComputedStyle(event.currentTarget as HTMLElement).direction === 'rtl';
+    const rtl =
+        getComputedStyle(event.currentTarget as HTMLElement).direction ===
+        'rtl';
     const forward = (event.key === 'ArrowRight') !== rtl;
 
     emit('moveStage', forward ? 1 : -1);
@@ -210,7 +212,9 @@ const finishRename = (save: boolean): void => {
     <section
         ref="columnEl"
         class="group/column relative flex h-full w-60 shrink-0 flex-col rounded-lg bg-muted transition-[background-color,box-shadow] duration-150 motion-reduce:transition-none"
-        :class="isDropTarget ? 'bg-secondary ring-2 ring-primary-strong/40' : null"
+        :class="
+            isDropTarget ? 'bg-secondary ring-2 ring-primary-strong/40' : null
+        "
         :data-drop-target="isDropTarget ? '' : undefined"
         :aria-label="stage ? stage.name : $t('create.ideas.unassigned')"
         :data-testid="`idea-column-${key}`"
@@ -220,7 +224,9 @@ const finishRename = (save: boolean): void => {
             ref="handleEl"
             type="button"
             class="absolute top-0 left-1/2 flex h-4 w-8 -translate-x-1/2 cursor-grab items-center justify-center rounded-b-md text-muted-foreground opacity-0 transition-opacity duration-150 group-hover/column:opacity-100 focus-visible:opacity-100 active:cursor-grabbing"
-            :aria-label="$t('create.ideas.reorder_stage', { stage: stage.name })"
+            :aria-label="
+                $t('create.ideas.reorder_stage', { stage: stage.name })
+            "
             :data-testid="`idea-stage-handle-${stage.id}`"
             @keydown="onHandleKeydown"
         >
@@ -307,7 +313,9 @@ const finishRename = (save: boolean): void => {
                             <span>{{ $t('create.ideas.delete_stage') }}</span>
                             <span
                                 class="text-xs leading-4 font-normal text-muted-foreground"
-                                >{{ $t('create.ideas.delete_stage_hint') }}</span
+                                >{{
+                                    $t('create.ideas.delete_stage_hint')
+                                }}</span
                             >
                         </span>
                     </DropdownMenuItem>
@@ -365,7 +373,9 @@ const finishRename = (save: boolean): void => {
                             v-else
                             v-idea-card="sortableItem(entry.card)"
                             class="relative"
-                            :class="{ hidden: cardPreview?.ideaId === entry.card.id }"
+                            :class="{
+                                hidden: cardPreview?.ideaId === entry.card.id,
+                            }"
                         >
                             <IdeaCard
                                 :card="entry.card"

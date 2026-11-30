@@ -3,7 +3,7 @@
 -- Run as a PostgreSQL superuser, once per database (development and test):
 --
 --   psql -h 127.0.0.1 -d <database> -v ON_ERROR_STOP=1 \
---     -v role=personal_brand_os_intel -v password="$INTELLIGENCE_DB_PASSWORD" \
+--     -v role=postsensei_intel -v password="$INTELLIGENCE_DB_PASSWORD" \
 --     -f services/intelligence/db/provision.sql
 --
 -- Idempotent. Never drops or rewrites existing data. What it does:

@@ -10,7 +10,7 @@ import {
     slideHeight,
     slidePayload,
 } from '@/lib/carousel';
-import { blank } from '@/lib/helpers';
+import { blank, filled } from '@/lib/helpers';
 import { preview } from '@/routes/app/create/carousels';
 import type { CarouselDesign, CarouselSlide } from '@/types/carousel';
 
@@ -75,7 +75,15 @@ const refresh = async (): Promise<void> => {
     http.slides = slidePayload(props.slides);
 
     try {
-        const response = (await http.post(preview.url())) as { html: string };
+        const response = (await http.post(preview.url())) as
+            | { html: string }
+            | undefined;
+
+        if (response === undefined) {
+            error.value = firstError(http.errors);
+
+            return;
+        }
 
         html.value = response.html;
         error.value = null;
@@ -85,6 +93,17 @@ const refresh = async (): Promise<void> => {
             "Couldn't update the preview. Check the slides and try again.",
         );
     }
+};
+
+/** The first message of a refused preview (a photo that expired, a slide too long). */
+const firstError = (errors: Record<string, string | undefined>): string => {
+    const message = Object.values(errors).find((value) => filled(value));
+
+    if (message === undefined) {
+        return "Couldn't update the preview. Check the slides and try again.";
+    }
+
+    return message;
 };
 
 const scheduleRefresh = useDebounceFn(refresh, 300);

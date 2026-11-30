@@ -9,7 +9,7 @@ import {
     calendar as channelCalendar,
     publish as channelPublish,
 } from '@/routes/app/channels';
-import { board, index as postsIndex } from '@/routes/app/posts';
+import { board, index as postsIndex, queue } from '@/routes/app/posts';
 import {
     type CalendarView,
     PUBLISH_VIEWS,
@@ -69,12 +69,19 @@ export const usePublishView = (): {
             return board.url();
         }
 
+        if (publishView.value === 'queue') {
+            return queue.url();
+        }
+
         return postsIndex.url();
     });
 
     const channelPublishUrl = (channelId: string): string => {
         if (publishView.value === 'calendar') {
-            return channelCalendar.url({ account: channelId, view: calendarView.value });
+            return channelCalendar.url({
+                account: channelId,
+                view: calendarView.value,
+            });
         }
 
         if (publishView.value === 'board') {

@@ -8,36 +8,12 @@ return [
     'throttle' => 'Demasiados intentos de inicio de sesión. Inténtalo de nuevo en :seconds segundos.',
 
     'flash' => [
-        'welcome' => '¡Bienvenido a Personal Brand OS!',
-        'welcome_trial' => '¡Bienvenido a Personal Brand OS! Tu prueba ha comenzado.',
+        'welcome' => '¡Bienvenido a PostSensei!',
+        'welcome_trial' => '¡Bienvenido a PostSensei! Tu prueba ha comenzado.',
     ],
 
     'legal' => 'Al continuar, aceptas nuestros <a href=":terms_url" target="_blank">Términos de Servicio</a> y <a href=":privacy_url" target="_blank">Política de Privacidad</a>.',
 
-    'reviews' => [
-        'eyebrow' => '5/5 en G2',
-        'heading' => 'Amado por quienes publican cada día',
-        'paulo_dantas' => [
-            'role' => 'Fundador, chatadv.com.br',
-            'quote' => 'La simplicidad de crear, organizar y distribuir contenido en todas las redes sociales. Con MCP podemos usar la IA que preferimos, como Claude o ChatGPT, para crear contenido y programarlo desde ahí.',
-        ],
-        'diego' => [
-            'role' => 'CEO, Globalfy.com',
-            'quote' => 'Me gusta lo fácil que es usar TryPost. Puedo crear una publicación directamente en Claude y luego usar el MCP para publicarla y programarla. Lo configuré en cinco minutos.',
-        ],
-        'luiz' => [
-            'role' => 'Creador de contenido',
-            'quote' => 'Me encanta lo fácil que es conectar mis herramientas y agentes de IA y programar mis publicaciones en 9 redes sociales en pocos minutos.',
-        ],
-        'pedro' => [
-            'role' => 'Fundador, templated.io',
-            'quote' => 'Muy fácil de usar e integrar. Con el MCP solo necesito la interfaz para conectar las cuentas de redes sociales.',
-        ],
-        'paulo_castellano' => [
-            'role' => 'Fundador, changelogfy.com',
-            'quote' => 'Me encanta la integración con MCP porque me permite organizar todas mis cuentas de redes sociales desde Claude o ChatGPT.',
-        ],
-    ],
     'brand_panel' => [
         'heading' => 'Tu marca personal, gestionada como un sistema operativo.',
         'points' => [

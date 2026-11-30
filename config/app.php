@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Personal Brand OS'),
+    'name' => env('APP_NAME', 'PostSensei'),
 
     /*
     |--------------------------------------------------------------------------

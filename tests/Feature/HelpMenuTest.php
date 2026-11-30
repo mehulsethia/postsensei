@@ -24,10 +24,10 @@ test('english community group copy is community', function () {
     expect(__('sidebar.support.community'))->toBe('Community');
 });
 
-test('the support menu opens crisp only on cloud', function () {
+test('the user menu never opens the TryPost support chat; help is our own docs', function () {
     expect(file_get_contents(resource_path('js/components/WorkspaceMenuContent.vue')))
-        ->toContain('page.props.selfHosted === false')
-        ->toContain('openSupportChat');
+        ->not->toContain('openSupportChat')
+        ->toContain('DOCS_URL');
 
     expect(file_get_contents(resource_path('js/lib/supportChat.ts')))
         ->toContain("['do', 'chat:show']")

@@ -158,11 +158,7 @@ export interface WorkspaceAnalyticsReport extends AnalyticsReport {
     filters: WorkspaceAnalyticsFilters;
 }
 
-export type AnalyticsRangePreset =
-    | '7d'
-    | '30d'
-    | 'mtd'
-    | 'custom';
+export type AnalyticsRangePreset = '7d' | '30d' | 'mtd' | 'custom';
 
 export interface AnalyticsFilters {
     range: AnalyticsRangePreset;

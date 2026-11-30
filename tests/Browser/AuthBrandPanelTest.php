@@ -11,7 +11,7 @@ test('the brand panel states what the product does, in the visitor language', fu
         ->assertSeeIn('@auth-brand-points', __('auth.brand_panel.points.brain'))
         ->assertSeeIn('@auth-brand-points', __('auth.brand_panel.points.drafts'))
         ->assertSeeIn('@auth-brand-points', __('auth.brand_panel.points.approval'))
-        ->assertSeeIn('@auth-logo', 'Personal Brand OS')
+        ->assertSeeIn('@auth-logo', 'PostSensei')
         ->assertMissing('@auth-reviews')
         ->assertNoJavaScriptErrors();
 

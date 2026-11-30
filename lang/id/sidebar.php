@@ -8,6 +8,8 @@ return [
     'create_workspace' => 'Buat workspace',
     'new' => 'Baru',
     'unfinished_post' => 'Ada postingan yang belum kamu selesaikan',
+    'home' => 'Beranda',
+    'inbox' => 'Kotak masuk',
     'create' => 'Buat',
     'new_menu' => [
         'post' => 'Postingan',

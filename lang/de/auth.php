@@ -20,36 +20,12 @@ return [
     'throttle' => 'Zu viele Anmeldeversuche. Bitte versuche es in :seconds Sekunden erneut.',
 
     'flash' => [
-        'welcome' => 'Willkommen bei Personal Brand OS!',
-        'welcome_trial' => 'Willkommen bei Personal Brand OS! Deine Testphase hat begonnen.',
+        'welcome' => 'Willkommen bei PostSensei!',
+        'welcome_trial' => 'Willkommen bei PostSensei! Deine Testphase hat begonnen.',
     ],
 
     'legal' => 'Indem du fortfährst, stimmst du unseren <a href=":terms_url" target="_blank">Nutzungsbedingungen</a> und unserer <a href=":privacy_url" target="_blank">Datenschutzerklärung</a> zu.',
 
-    'reviews' => [
-        'eyebrow' => '5/5 auf G2',
-        'heading' => 'Geliebt von allen, die täglich posten',
-        'paulo_dantas' => [
-            'role' => 'Gründer, chatadv.com.br',
-            'quote' => 'Die Einfachheit, Inhalte für alle sozialen Netzwerke zu erstellen, zu organisieren und zu verteilen. Mit MCP nutzen wir die KI unserer Wahl, etwa Claude oder ChatGPT, um Inhalte zu erstellen und direkt zu planen.',
-        ],
-        'diego' => [
-            'role' => 'CEO, Globalfy.com',
-            'quote' => 'Mir gefällt, wie einfach TryPost ist. Ich erstelle einen Post direkt in Claude und veröffentliche oder plane ihn dann über MCP. Eingerichtet war alles in fünf Minuten.',
-        ],
-        'luiz' => [
-            'role' => 'Content Creator',
-            'quote' => 'Ich liebe, wie einfach ich meine KI-Tools und Agenten verbinde und meine Beiträge in wenigen Minuten auf 9 sozialen Netzwerken plane.',
-        ],
-        'pedro' => [
-            'role' => 'Gründer, templated.io',
-            'quote' => 'Wirklich einfach zu nutzen und zu integrieren. Mit MCP brauche ich die Oberfläche nur noch, um die Social-Media-Konten zu verbinden.',
-        ],
-        'paulo_castellano' => [
-            'role' => 'Gründer, changelogfy.com',
-            'quote' => 'Ich liebe die MCP-Integration, weil ich damit alle meine Social-Media-Konten aus Claude oder ChatGPT heraus organisieren kann.',
-        ],
-    ],
     'brand_panel' => [
         'heading' => 'Deine Personal Brand, gesteuert wie ein Betriebssystem.',
         'points' => [

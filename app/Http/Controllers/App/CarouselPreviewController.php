@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\App;
 
 use App\Http\Requests\App\Carousel\PreviewCarouselRequest;
+use App\Services\Carousel\CarouselPhotos;
 use App\Support\Carousel\CarouselDesign;
 use App\Support\Carousel\CarouselDocument;
 use App\Support\Carousel\Slide;
@@ -16,10 +17,11 @@ use Illuminate\Http\JsonResponse;
  */
 class CarouselPreviewController extends Controller
 {
-    public function __invoke(PreviewCarouselRequest $request): JsonResponse
+    public function __invoke(PreviewCarouselRequest $request, CarouselPhotos $photos): JsonResponse
     {
-        $design = CarouselDesign::fromArray($request->validated());
-        $slides = Slide::listFrom((array) $request->validated('slides'));
+        $workspace = $request->user()->currentWorkspace;
+        $design = $photos->withAvatar($workspace, CarouselDesign::fromArray($request->validated()));
+        $slides = $photos->attach($workspace, Slide::listFrom((array) $request->validated('slides')));
 
         return response()->json(['html' => CarouselDocument::html($design, $slides, preview: true)]);
     }

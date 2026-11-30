@@ -7,6 +7,7 @@ import {
     IconLayoutGrid,
     IconLayoutKanban,
     IconList,
+    IconListDetails,
 } from '@tabler/icons-vue';
 import { type Component, computed } from 'vue';
 
@@ -28,15 +29,16 @@ import { useBelowBreakpoint } from '@/composables/useBreakpoint';
 import { usePublishView } from '@/composables/usePublishView';
 import { filled } from '@/lib/helpers';
 import { calendar } from '@/routes/app';
-import { board, index as postsIndex } from '@/routes/app/posts';
+import { board, index as postsIndex, queue } from '@/routes/app/posts';
 import { PUBLISH_VIEWS, type PublishView } from '@/types/publish';
 
 const props = defineProps<{
-    activeView: 'grid' | 'list' | 'calendar' | 'board';
+    activeView: 'grid' | 'list' | 'calendar' | 'board' | 'queue';
     listHref?: string;
     calendarHref?: string;
     gridHref?: string;
     boardHref?: string;
+    queueHref?: string;
 }>();
 
 const { rememberPublishView } = usePublishView();
@@ -93,6 +95,13 @@ const views = computed((): ScheduleView[] => {
             label: 'posts.board.view',
             icon: IconLayoutKanban,
             href: props.boardHref ?? board.url(),
+            note: null,
+        },
+        {
+            key: 'queue',
+            label: 'posts.publish.tabs.queue',
+            icon: IconListDetails,
+            href: props.queueHref ?? queue.url(),
             note: null,
         },
     ];
@@ -168,17 +177,15 @@ const viewLinkClass = (key: string): string => {
                 >
                     <component :is="view.icon" class="size-4" />
                     {{ $t(view.label) }}
-                    <IconCheck v-if="isActive(view.key)" class="ms-auto size-4" />
+                    <IconCheck
+                        v-if="isActive(view.key)"
+                        class="ms-auto size-4"
+                    />
                 </Link>
             </DropdownMenuItem>
         </DropdownMenuContent>
     </DropdownMenu>
-    <TourStep
-        v-else
-        tour="publish.views"
-        step="views"
-        :disabled="hasGrid"
-    >
+    <TourStep v-else tour="publish.views" step="views" :disabled="hasGrid">
         <TooltipProvider :delay-duration="0">
             <nav
                 class="inline-flex h-8 items-center gap-1 rounded-lg border border-border-strong bg-card p-[3px]"

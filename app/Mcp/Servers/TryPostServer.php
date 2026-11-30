@@ -20,6 +20,7 @@ use App\Mcp\Tools\BrandBrain\GetBrandContextTool;
 use App\Mcp\Tools\BrandBrain\GetPlatformPlaybookTool;
 use App\Mcp\Tools\BrandBrain\ListBrandsTool;
 use App\Mcp\Tools\Carousel\CreateCarouselTool;
+use App\Mcp\Tools\Carousel\ImportThreadTool;
 use App\Mcp\Tools\Carousel\ListCarouselTemplatesTool;
 use App\Mcp\Tools\Idea\CreateIdeaStageTool;
 use App\Mcp\Tools\Idea\CreateIdeaTool;
@@ -33,6 +34,9 @@ use App\Mcp\Tools\Idea\MoveIdeasTool;
 use App\Mcp\Tools\Idea\ReorderIdeaStagesTool;
 use App\Mcp\Tools\Idea\UpdateIdeaStageTool;
 use App\Mcp\Tools\Idea\UpdateIdeaTool;
+use App\Mcp\Tools\Inbox\ListInboxMessagesTool;
+use App\Mcp\Tools\Inbox\ReplyToInboxMessageTool;
+use App\Mcp\Tools\Insights\GetWhatWorksTool;
 use App\Mcp\Tools\Label\CreateLabelTool;
 use App\Mcp\Tools\Label\DeleteLabelTool;
 use App\Mcp\Tools\Label\ListLabelsTool;
@@ -106,10 +110,10 @@ use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Version;
 
-#[Name('TryPost')]
+#[Name('PostSensei')]
 #[Version('1.0.0')]
 #[Icon('images/trypost/icon.png', mimeType: 'image/png')]
-#[Instructions('TryPost is a social media scheduling platform. Use this server to manage posts (drafts, custom times, the channel queue and its free slots, recurrence, a thread (X, Bluesky, Mastodon, Threads) or one comment (LinkedIn) through meta.thread_replies, previews, notes and approvals), ideas, analytics, signatures, labels, social accounts and their posting times, workspaces, outgoing webhooks, repurposes (auto-replicating videos posted outside TryPost), and API keys. Call list-content-types-tool before choosing a content_type or attaching media: it lists the media rules, text and hashtag limits, thread support and the meta each network requires. Media is attached to a post by upload or URL; an upload is temporary, kept for 24 hours and single-use, and every post keeps its own copy of its files. Times are UTC. Members who need approval in a workspace can create and edit posts, but scheduling, queueing or publishing stores their post with status pending_approval until a member who publishes directly calls approve-post-tool or reject-post-tool; get-workspace-tool tells the caller which applies. To write or repurpose in the user\'s own voice, call get-brand-context-tool first (their Brand Brain: identity, voice, stories, facts, rules and samples) and get-platform-playbook-tool for the network; never invent experiences or results, and save new facts the user shares with add-brand-entry-tool.')]
+#[Instructions('PostSensei is a social media scheduling platform. Use this server to manage posts (drafts, custom times, the channel queue and its free slots, recurrence, a thread (X, Bluesky, Mastodon, Threads) or one comment (LinkedIn) through meta.thread_replies, previews, notes and approvals), ideas, analytics, signatures, labels, social accounts and their posting times, workspaces, outgoing webhooks, repurposes (auto-replicating videos posted outside PostSensei), and API keys. Call list-content-types-tool before choosing a content_type or attaching media: it lists the media rules, text and hashtag limits, thread support and the meta each network requires. Media is attached to a post by upload or URL; an upload is temporary, kept for 24 hours and single-use, and every post keeps its own copy of its files. Times are UTC. Members who need approval in a workspace can create and edit posts, but scheduling, queueing or publishing stores their post with status pending_approval until a member who publishes directly calls approve-post-tool or reject-post-tool; get-workspace-tool tells the caller which applies. To write or repurpose in the user\'s own voice, call get-brand-context-tool first (their Brand Brain: identity, voice, stories, facts, rules and samples) and get-platform-playbook-tool for the network; never invent experiences or results, and save new facts the user shares with add-brand-entry-tool.')]
 class TryPostServer extends Server
 {
     public int $defaultPaginationLength = 200;
@@ -221,6 +225,12 @@ class TryPostServer extends Server
 
         ListCarouselTemplatesTool::class,
         CreateCarouselTool::class,
+        ImportThreadTool::class,
+
+        GetWhatWorksTool::class,
+
+        ListInboxMessagesTool::class,
+        ReplyToInboxMessageTool::class,
     ];
 
     protected array $resources = [];

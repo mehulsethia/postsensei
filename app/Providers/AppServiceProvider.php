@@ -16,8 +16,10 @@ use App\Models\ChangelogEntry;
 use App\Models\ChangelogEntryView;
 use App\Models\Idea;
 use App\Models\IdeaStage;
+use App\Models\InboxMessage;
 use App\Models\Invite;
 use App\Models\Media;
+use App\Models\MediaFolder;
 use App\Models\MediaSourceConnection;
 use App\Models\NotificationPreference;
 use App\Models\Offer;
@@ -134,9 +136,11 @@ class AppServiceProvider extends ServiceProvider
             'changelogEntry' => ChangelogEntry::class,
             'changelogEntryView' => ChangelogEntryView::class,
             'idea' => Idea::class,
+            'inboxMessage' => InboxMessage::class,
             'ideaStage' => IdeaStage::class,
             'invite' => Invite::class,
             'media' => Media::class,
+            'mediaFolder' => MediaFolder::class,
             'mediaSourceConnection' => MediaSourceConnection::class,
             'notificationPreference' => NotificationPreference::class,
             'offer' => Offer::class,

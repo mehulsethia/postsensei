@@ -88,9 +88,9 @@ test('oauth discovery metadata is never rate limited', function (string $routeNa
     }
 })->with([
     'protected resource' => ['mcp.oauth.protected-resource', []],
-    'nested protected resource' => ['mcp.oauth.protected-resource.nested', ['path' => 'mcp/trypost']],
+    'nested protected resource' => ['mcp.oauth.protected-resource.nested', ['path' => 'mcp']],
     'authorization server' => ['mcp.oauth.authorization-server', []],
-    'nested authorization server' => ['mcp.oauth.authorization-server.nested', ['path' => 'mcp/trypost']],
+    'nested authorization server' => ['mcp.oauth.authorization-server.nested', ['path' => 'mcp']],
 ]);
 
 test('oauth discovery advertises the authentication method used by public clients', function (string $routeName, array $parameters) {
@@ -112,7 +112,7 @@ test('oauth discovery advertises the authentication method used by public client
         ->toContain($registration->json('token_endpoint_auth_method'));
 })->with([
     'authorization server' => ['mcp.oauth.authorization-server', []],
-    'nested authorization server' => ['mcp.oauth.authorization-server.nested', ['path' => 'mcp/trypost']],
+    'nested authorization server' => ['mcp.oauth.authorization-server.nested', ['path' => 'mcp']],
 ]);
 
 test('mcp custom schemes config lists every supported native agent', function () {

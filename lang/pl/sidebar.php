@@ -8,6 +8,8 @@ return [
     'create_workspace' => 'Nowa przestrzeń',
     'new' => 'Nowy',
     'unfinished_post' => 'Masz niedokończony post',
+    'home' => 'Start',
+    'inbox' => 'Skrzynka',
     'create' => 'Twórz',
     'new_menu' => [
         'post' => 'Post',

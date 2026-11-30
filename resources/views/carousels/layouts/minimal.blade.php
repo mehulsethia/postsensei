@@ -8,6 +8,7 @@
         @if (filled($slide['blocks']))
         <div class="body" style="font-size: {{ $slide['bodySize'] }}px">@include('carousels._body', ['blocks' => $slide['blocks']])</div>
         @endif
+        @include('carousels._photo', ['slide' => $slide])
     </div>
     <div class="bottom">
         @if ($slide['isCover'] && $theme->showSwipeHint)<span>Swipe for more →</span>@else<span></span>@endif

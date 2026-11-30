@@ -8,6 +8,8 @@ return [
     'create_workspace' => 'Новий простір',
     'new' => 'Створити',
     'unfinished_post' => 'У вас є незавершений допис',
+    'home' => 'Головна',
+    'inbox' => 'Вхідні',
     'create' => 'Створення',
     'new_menu' => [
         'post' => 'Допис',

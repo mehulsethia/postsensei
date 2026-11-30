@@ -4,6 +4,8 @@ import {
     IconBulb,
     IconCalendarEvent,
     IconFileText,
+    IconHome,
+    IconInbox,
     IconLayoutGrid,
     IconPlus,
     IconRepeat,
@@ -46,11 +48,13 @@ import { useConnectChannelDialog } from '@/composables/useConnectChannelDialog';
 import { openPostComposer } from '@/composables/useGlobalPostComposer';
 import { usePublishView } from '@/composables/usePublishView';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
-import { insights } from '@/routes/app';
+import { isNumber } from '@/lib/helpers';
+import { dashboard, insights } from '@/routes/app';
 import {
     create as createIdea,
     index as ideasIndex,
 } from '@/routes/app/create/ideas';
+import { index as inboxIndex } from '@/routes/app/inbox';
 import { index as repurposes } from '@/routes/app/repurposes';
 import type { NavItem } from '@/types';
 import type { SidebarChannel } from '@/types/channel';
@@ -81,7 +85,23 @@ const scheduledPostsCount = computed(() =>
     ),
 );
 
+/** Inbox messages still waiting for a reply, shared by HandleInertiaRequests. */
+const inboxAwaiting = computed((): number => {
+    const awaiting = page.props.inboxAwaiting;
+
+    if (!isNumber(awaiting)) {
+        return 0;
+    }
+
+    return awaiting;
+});
+
 const mainNavItems = computed<NavItem[]>(() => [
+    {
+        title: trans('sidebar.home'),
+        href: dashboard.url(),
+        icon: IconHome,
+    },
     ...(canCreatePost.value
         ? [
               {
@@ -99,6 +119,13 @@ const mainNavItems = computed<NavItem[]>(() => [
         icon: IconCalendarEvent,
         count: scheduledPostsCount.value,
         countTestId: 'sidebar-publish-count',
+    },
+    {
+        title: trans('sidebar.inbox'),
+        href: inboxIndex.url(),
+        icon: IconInbox,
+        count: inboxAwaiting.value,
+        countTestId: 'sidebar-inbox-count',
     },
     {
         title: trans('channels.insights'),

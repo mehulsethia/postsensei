@@ -125,15 +125,23 @@ function mcpExpectedToolAnnotations(): array
         'create-api-key-tool' => [false, false, false],
         'delete-api-key-tool' => [false, true, false],
 
-        // Brand Brain (Personal Brand OS)
+        // Brand Brain (PostSensei)
         'list-brands-tool' => [true, false, false],
         'get-brand-context-tool' => [true, false, false],
         'add-brand-entry-tool' => [false, false, false],
         'get-platform-playbook-tool' => [true, false, false],
 
-        // Carousels (Personal Brand OS)
+        // Carousels (PostSensei)
         'list-carousel-templates-tool' => [true, false, false],
         'create-carousel-tool' => [false, true, false],
+        'import-thread-tool' => [false, false, true],
+
+        // Insights (PostSensei)
+        'get-what-works-tool' => [true, false, false],
+
+        // Inbox (PostSensei)
+        'list-inbox-messages-tool' => [true, false, false],
+        'reply-to-inbox-message-tool' => [false, true, true],
     ];
 }
 

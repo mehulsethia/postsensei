@@ -8,7 +8,7 @@ return [
         'tagline' => 'Dikirim oleh tim :brand',
         'manage_notifications' => 'Kelola notifikasi',
         'signoff' => 'Salam hangat,',
-        'team' => 'Tim TryPost',
+        'team' => 'Tim PostSensei',
     ],
 
     'account_disconnected' => [
@@ -19,7 +19,7 @@ return [
         'intro' => 'Akun berikut sudah terputus dari workspace :workspace.',
         'reasons_title' => 'Ini mungkin terjadi karena:',
         'reason_expired' => 'Token akses kamu sudah kedaluwarsa',
-        'reason_revoked' => 'Kamu mencabut akses ke TryPost',
+        'reason_revoked' => 'Kamu mencabut akses ke PostSensei',
         'reason_error' => 'Terjadi kesalahan autentikasi',
         'reconnect_cta' => 'Hubungkan kembali akunmu agar bisa terus menjadwalkan dan menerbitkan postingan.',
         'button' => 'Hubungkan kembali akun',
@@ -133,7 +133,7 @@ return [
         'heading' => 'Postinganmu sudah terbit',
         'body' => 'Postinganmu di workspace :workspace berhasil diterbitkan.',
         'button' => 'Lihat di media sosial',
-        'open_in_app' => 'Buka di TryPost',
+        'open_in_app' => 'Lihat postingan',
     ],
 
     'webhook_paused' => [
@@ -153,7 +153,7 @@ return [
         'intro' => 'Akun media sosial berikut di workspace <strong>:workspace</strong> sudah terputus dan perlu dihubungkan kembali:',
         'reasons_title' => 'Ini mungkin terjadi karena:',
         'reason_expired' => 'Token akses sudah kedaluwarsa',
-        'reason_revoked' => 'Kamu mencabut akses ke TryPost di platform',
+        'reason_revoked' => 'Kamu mencabut akses ke PostSensei di platform',
         'reason_changed' => 'Platform mengubah ketentuan autentikasinya',
         'reconnect_cta' => 'Hubungkan kembali akun-akun ini agar bisa terus menjadwalkan dan menerbitkan postingan.',
         'button' => 'Hubungkan kembali akun',

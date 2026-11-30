@@ -19,7 +19,7 @@ import {
 import { syncPreferences } from '@/preferences';
 import type { Auth } from '@/types';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Personal Brand OS';
+const appName = import.meta.env.VITE_APP_NAME || 'PostSensei';
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),

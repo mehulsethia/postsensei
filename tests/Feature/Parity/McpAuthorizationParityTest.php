@@ -20,6 +20,7 @@ use App\Mcp\Tools\BrandBrain\GetBrandContextTool;
 use App\Mcp\Tools\BrandBrain\GetPlatformPlaybookTool;
 use App\Mcp\Tools\BrandBrain\ListBrandsTool;
 use App\Mcp\Tools\Carousel\CreateCarouselTool;
+use App\Mcp\Tools\Carousel\ImportThreadTool;
 use App\Mcp\Tools\Carousel\ListCarouselTemplatesTool;
 use App\Mcp\Tools\Idea\CreateIdeaStageTool;
 use App\Mcp\Tools\Idea\CreateIdeaTool;
@@ -33,6 +34,9 @@ use App\Mcp\Tools\Idea\MoveIdeasTool;
 use App\Mcp\Tools\Idea\ReorderIdeaStagesTool;
 use App\Mcp\Tools\Idea\UpdateIdeaStageTool;
 use App\Mcp\Tools\Idea\UpdateIdeaTool;
+use App\Mcp\Tools\Inbox\ListInboxMessagesTool;
+use App\Mcp\Tools\Inbox\ReplyToInboxMessageTool;
+use App\Mcp\Tools\Insights\GetWhatWorksTool;
 use App\Mcp\Tools\Label\CreateLabelTool;
 use App\Mcp\Tools\Label\DeleteLabelTool;
 use App\Mcp\Tools\Label\ListLabelsTool;
@@ -103,6 +107,7 @@ use App\Mcp\Tools\Workspace\GetWorkspaceTool;
 use App\Models\AnalyticsPublication;
 use App\Models\Idea;
 use App\Models\IdeaStage;
+use App\Models\InboxMessage;
 use App\Models\Media;
 use App\Models\Post;
 use App\Models\PostNote;
@@ -180,6 +185,8 @@ function mcpAuthParityFixture(Workspace $workspace, User $owner, ?User $actor = 
     $webhook = Webhook::factory()->create(['workspace_id' => $workspace->id]);
     $uploadToken = (string) Str::uuid();
     Media::factory()->temporaryUpload($workspace)->create(['upload_token' => $uploadToken]);
+    $mastodon = SocialAccount::factory()->mastodon()->create(['workspace_id' => $workspace->id, 'scopes' => ['read', 'write']]);
+    $inboxMessage = InboxMessage::factory()->create(['social_account_id' => $mastodon->id, 'workspace_id' => $workspace->id, 'platform' => Platform::Mastodon]);
 
     return [
         'linkedin' => $linkedin,
@@ -219,6 +226,7 @@ function mcpAuthParityFixture(Workspace $workspace, User $owner, ?User $actor = 
         'pinterest' => SocialAccount::factory()->pinterest()->create(['workspace_id' => $workspace->id, 'platform_user_id' => (string) Str::uuid()]),
         'instagramFacebook' => SocialAccount::factory()->instagram()->create(['workspace_id' => $workspace->id, 'platform' => Platform::InstagramFacebook, 'platform_user_id' => (string) Str::uuid()]),
         'uploadToken' => $uploadToken,
+        'inboxMessage' => $inboxMessage,
         'publicationId' => (string) Str::uuid(),
         'missingId' => (string) Str::uuid(),
     ];
@@ -333,13 +341,17 @@ function mcpAuthParityTools(): array
         'rotate-webhook-secret-tool' => [RotateWebhookSecretTool::class, $admins, fn (TestCase $t, array $f) => $t->post(route('app.webhooks.rotate-secret', $f['webhook'])), fn (array $f) => ['webhook_id' => $f['webhook']->id]],
         'send-webhook-test-tool' => [SendWebhookTestTool::class, $admins, fn (TestCase $t, array $f) => $t->post(route('app.webhooks.send-test', $f['webhook'])), fn (array $f) => ['webhook_id' => $f['webhook']->id]],
         'update-webhook-tool' => [UpdateWebhookTool::class, $admins, fn (TestCase $t, array $f) => $t->put(route('app.webhooks.update', $f['webhook']), $webhook), fn (array $f) => ['webhook_id' => $f['webhook']->id, ...$webhook]],
-        // Brand Brain and carousels (Personal Brand OS). The brand is the faked service's only one.
+        // Brand Brain and carousels (PostSensei). The brand is the faked service's only one.
         'list-brands-tool' => [ListBrandsTool::class, $everyMember, fn (TestCase $t, array $f) => $t->get(route('app.create.brand.index')), fn (array $f) => []],
         'get-brand-context-tool' => [GetBrandContextTool::class, $everyMember, fn (TestCase $t, array $f) => $t->postJson(route('app.create.brand.drafts.store', MCP_PARITY_BRAND_ID)), fn (array $f) => ['topic' => 'Hiring']],
         'add-brand-entry-tool' => [AddBrandEntryTool::class, $admins, fn (TestCase $t, array $f) => $t->post(route('app.create.brand.entries.store', MCP_PARITY_BRAND_ID), ['kind' => 'voice', 'title' => 'Plain words', 'verification' => 'confirmed', 'sensitivity' => 'normal']), fn (array $f) => ['kind' => 'voice', 'title' => 'Plain words']],
         'get-platform-playbook-tool' => [GetPlatformPlaybookTool::class, $everyMember, fn (TestCase $t, array $f) => $t->getJson(route('app.posts.composer.live')), fn (array $f) => ['platform' => 'linkedin']],
         'list-carousel-templates-tool' => [ListCarouselTemplatesTool::class, $everyMember, fn (TestCase $t, array $f) => $t->get(route('app.create.carousels.index')), fn (array $f) => []],
         'create-carousel-tool' => [CreateCarouselTool::class, $everyMember, fn (TestCase $t, array $f) => $t->postJson(route('app.create.carousels.render'), ['format' => 'images', 'slides' => carouselSlides(2)]), fn (array $f) => ['format' => 'images', 'slides' => carouselSlides(2)]],
+        'import-thread-tool' => [ImportThreadTool::class, $everyMember, fn (TestCase $t, array $f) => $t->postJson(route('app.create.carousels.import'), ['url' => 'https://x.com/jack/status/20']), fn (array $f) => ['url' => 'https://x.com/jack/status/20']],
+        'list-inbox-messages-tool' => [ListInboxMessagesTool::class, $everyMember, fn (TestCase $t, array $f) => $t->get(route('app.inbox.index')), fn (array $f) => []],
+        'reply-to-inbox-message-tool' => [ReplyToInboxMessageTool::class, $publishers, fn (TestCase $t, array $f) => $t->post(route('app.inbox.reply', $f['inboxMessage']), ['text' => 'Thanks!']), fn (array $f) => ['message_id' => $f['inboxMessage']->id, 'text' => 'Thanks!']],
+        'get-what-works-tool' => [GetWhatWorksTool::class, $everyMember, fn (TestCase $t, array $f) => $t->get(route('app.insights.what-works')), fn (array $f) => []],
         'get-workspace-tool' => [GetWorkspaceTool::class, $everyMember, fn (TestCase $t, array $f) => $t->get(route('app.calendar')), fn (array $f) => []],
     ];
 }
@@ -352,6 +364,7 @@ beforeEach(function () {
     fakeCarouselRenderer();
     Storage::fake();
     Http::fake([
+        config('trypost.platforms.x.thread_reader').'/2/thread/*' => Http::response(['status' => ['author' => ['id' => '12', 'screen_name' => 'jack', 'name' => 'jack']], 'thread' => [['text' => 'just setting up my twttr', 'author' => ['id' => '12']]]]),
         intelligenceUrl('/v1/brands') => Http::response(['data' => [['id' => MCP_PARITY_BRAND_ID, 'name' => 'Brand', 'description' => '', 'status' => 'active', 'entry_count' => 0]]]),
         '*' => Http::response(),
     ]);

@@ -35,23 +35,23 @@ $accountDeleteInvitedMemberMarkers = [
  * @var array<string, string>
  */
 $workspaceDeleteConditionalMemberMarkers = [
-    'en' => 'without another TryPost workspace',
-    'uk' => 'без іншого workspace у TryPost',
-    'pt-BR' => 'sem outro workspace no TryPost',
-    'es' => 'sin otro workspace en TryPost',
-    'fr' => 'sans autre workspace TryPost',
-    'de' => 'ohne anderen TryPost-Workspace',
-    'it' => 'senza un altro workspace TryPost',
-    'nl' => 'zonder andere TryPost-workspace',
-    'pl' => 'bez innego workspace w TryPost',
-    'el' => 'χωρίς άλλο workspace στο TryPost',
-    'ja' => '別のTryPostワークスペースがない',
-    'ko' => '다른 TryPost 워크스페이스가 없는',
-    'zh' => '没有其他 TryPost 工作区',
-    'ru' => 'без другого workspace в TryPost',
-    'tr' => 'Başka bir TryPost workspace',
-    'ar' => 'مساحة عمل أخرى في TryPost',
-    'id' => 'tanpa workspace TryPost lain',
+    'en' => 'without another PostSensei workspace',
+    'uk' => 'без іншого workspace у PostSensei',
+    'pt-BR' => 'sem outro workspace no PostSensei',
+    'es' => 'sin otro workspace en PostSensei',
+    'fr' => 'sans autre workspace PostSensei',
+    'de' => 'ohne anderen PostSensei-Workspace',
+    'it' => 'senza un altro workspace PostSensei',
+    'nl' => 'zonder andere PostSensei-workspace',
+    'pl' => 'bez innego workspace w PostSensei',
+    'el' => 'χωρίς άλλο workspace στο PostSensei',
+    'ja' => '別のPostSenseiワークスペースがない',
+    'ko' => '다른 PostSensei 워크스페이스가 없는',
+    'zh' => '没有其他 PostSensei 工作区',
+    'ru' => 'без другого workspace в PostSensei',
+    'tr' => 'Başka bir PostSensei workspace',
+    'ar' => 'مساحة عمل أخرى في PostSensei',
+    'id' => 'tanpa workspace PostSensei lain',
 ];
 
 test('workspace delete members warning describes conditional permanent deletion', function () {
@@ -59,7 +59,7 @@ test('workspace delete members warning describes conditional permanent deletion'
 
     expect($warning)
         ->toContain('lose access')
-        ->toContain('without another TryPost workspace')
+        ->toContain('without another PostSensei workspace')
         ->toContain('permanently deleted')
         ->not->toContain('personal account');
 });

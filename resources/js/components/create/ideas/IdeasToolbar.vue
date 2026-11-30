@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {
     IconColumns3,
-    IconLayoutGrid,
     IconLayoutCards,
+    IconLayoutGrid,
 } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
@@ -10,7 +10,7 @@ import LabelFilter from '@/components/labels/LabelFilter.vue';
 import MultiSelectFilter from '@/components/MultiSelectFilter.vue';
 import { Checkbox } from '@/components/ui/checkbox';
 import { matchesSearch } from '@/lib/search';
-import type { IdeaStage, IdeaLabel, IdeasView } from '@/types/idea';
+import type { IdeaLabel, IdeaStage, IdeasView } from '@/types/idea';
 
 const props = defineProps<{
     view: IdeasView;
@@ -67,7 +67,9 @@ const views: { key: IdeasView; label: string; icon: typeof IconColumns3 }[] = [
             </template>
             <template #before-options="{ search }">
                 <label
-                    v-if="matchesSearch(search, [$t('create.ideas.unassigned')])"
+                    v-if="
+                        matchesSearch(search, [$t('create.ideas.unassigned')])
+                    "
                     class="flex min-h-8 cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-sm leading-5 transition-control hover:bg-accent"
                     :class="{ 'bg-accent': unassigned }"
                     data-testid="ideas-filter-stages-unassigned"

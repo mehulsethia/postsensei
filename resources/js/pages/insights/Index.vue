@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { IconTrendingUp } from '@tabler/icons-vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { IconBulb, IconTrendingUp } from '@tabler/icons-vue';
 import { computed, ref, watch } from 'vue';
 
 import AnalyticsRangePresets from '@/components/analytics/AnalyticsRangePresets.vue';
@@ -19,11 +19,13 @@ import HeaderTitle from '@/components/HeaderTitle.vue';
 import LabelFilter from '@/components/labels/LabelFilter.vue';
 import PostChannelFilter from '@/components/posts/PostChannelFilter.vue';
 import TourStep from '@/components/tours/TourStep.vue';
+import { Button } from '@/components/ui/button';
 import { useAnalyticsCoveragePoll } from '@/composables/useAnalyticsCoveragePoll';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { accountColor } from '@/lib/analyticsColors';
 import { filled } from '@/lib/helpers';
 import { insights as insightsRoute } from '@/routes/app';
+import { whatWorks } from '@/routes/app/insights';
 import type {
     AnalyticsChannelOption,
     InsightsSyncCadence,
@@ -179,6 +181,16 @@ const accountColors = computed<Record<string, string>>(() => {
                         :icon="IconTrendingUp"
                     />
                     <div class="flex shrink-0 items-center gap-2">
+                        <Button
+                            variant="outline"
+                            as-child
+                            data-testid="insights-what-works"
+                        >
+                            <Link :href="whatWorks.url()">
+                                <IconBulb class="size-4" />
+                                What works
+                            </Link>
+                        </Button>
                         <InsightsSyncStatus
                             :cadence="sync"
                             :coverage="report.coverage"

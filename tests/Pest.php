@@ -1430,6 +1430,19 @@ function fakeCarouselRenderer(): object
 }
 
 /**
+ * The bytes of a small real JPEG, for carousel photo tests.
+ */
+function carouselTestJpeg(int $width = 40, int $height = 30): string
+{
+    $image = new Imagick;
+    $image->newImage($width, $height, '#3366CC', 'jpeg');
+    $bytes = $image->getImageBlob();
+    $image->clear();
+
+    return $bytes;
+}
+
+/**
  * @return list<array{heading: string, body: string}>
  */
 function carouselSlides(int $count = 3): array

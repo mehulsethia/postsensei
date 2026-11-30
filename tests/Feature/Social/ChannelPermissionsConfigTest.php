@@ -38,6 +38,7 @@ test('each network needs exactly these scopes for each feature', function () {
             'followers' => ['tweet.read', 'users.read'],
             'post_insights' => ['tweet.read', 'users.read'],
             'post_history' => ['tweet.read', 'users.read'],
+            'inbox' => ['tweet.read', 'tweet.write', 'users.read'],
         ],
         Platform::TikTok->value => [
             'publish' => ['video.publish'],
@@ -58,18 +59,21 @@ test('each network needs exactly these scopes for each feature', function () {
             'post_insights' => ['pages_read_engagement'],
             'post_insights_extended' => ['read_insights'],
             'post_history' => ['pages_read_engagement'],
+            'inbox' => ['pages_read_user_content', 'pages_manage_engagement'],
         ],
         Platform::Instagram->value => [
             'publish' => ['instagram_business_content_publish'],
             'followers' => ['instagram_business_basic'],
             'post_insights' => ['instagram_business_basic', 'instagram_business_manage_insights'],
             'post_history' => ['instagram_business_basic'],
+            'inbox' => ['instagram_business_manage_comments'],
         ],
         Platform::InstagramFacebook->value => [
             'publish' => ['instagram_content_publish'],
             'followers' => ['instagram_basic', 'pages_read_engagement'],
             'post_insights' => ['instagram_basic', 'instagram_manage_insights', 'pages_read_engagement'],
             'post_history' => ['instagram_basic'],
+            'inbox' => ['instagram_manage_comments'],
         ],
         Platform::Threads->value => [
             'publish' => ['threads_content_publish'],
@@ -77,6 +81,7 @@ test('each network needs exactly these scopes for each feature', function () {
             'followers' => ['threads_basic', 'threads_manage_insights'],
             'post_insights' => ['threads_basic', 'threads_manage_insights'],
             'post_history' => ['threads_basic'],
+            'inbox' => ['threads_read_replies', 'threads_manage_replies'],
         ],
         Platform::Pinterest->value => [
             'publish' => ['pins:write'],
@@ -87,6 +92,7 @@ test('each network needs exactly these scopes for each feature', function () {
         Platform::Mastodon->value => [
             'publish' => [['write:statuses', 'write']],
             'private_post_read' => [['read:statuses', 'read']],
+            'inbox' => [['read:notifications', 'read'], ['write:statuses', 'write']],
         ],
         Platform::GoogleBusiness->value => [
             'publish' => ['https://www.googleapis.com/auth/business.manage'],

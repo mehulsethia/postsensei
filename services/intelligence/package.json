@@ -1,8 +1,8 @@
 {
-    "name": "@personal-brand-os/intelligence",
+    "name": "@postsensei/intelligence",
     "private": true,
     "version": "0.1.0",
-    "description": "Brand Brain, context assembly and AI Gateway for Personal Brand OS.",
+    "description": "Brand Brain, context assembly and AI Gateway for PostSensei.",
     "license": "AGPL-3.0-only",
     "type": "module",
     "engines": {

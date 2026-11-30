@@ -20,36 +20,12 @@ return [
     'throttle' => 'ログインの試行回数が多すぎます。:seconds 秒後にもう一度お試しください。',
 
     'flash' => [
-        'welcome' => 'Personal Brand OS へようこそ！',
-        'welcome_trial' => 'Personal Brand OS へようこそ！トライアルが開始されました。',
+        'welcome' => 'PostSensei へようこそ！',
+        'welcome_trial' => 'PostSensei へようこそ！トライアルが開始されました。',
     ],
 
     'legal' => '続行すると、<a href=":terms_url" target="_blank">利用規約</a>および<a href=":privacy_url" target="_blank">プライバシーポリシー</a>に同意したものとみなされます。',
 
-    'reviews' => [
-        'eyebrow' => 'G2で5/5',
-        'heading' => '毎日投稿する人に愛される',
-        'paulo_dantas' => [
-            'role' => '創業者, chatadv.com.br',
-            'quote' => 'あらゆるSNS向けにコンテンツを作成し、整理し、配信できる手軽さです。MCPを使えば、ClaudeやChatGPTなど好きなAIでコンテンツを作り、そのまま予約投稿できます。',
-        ],
-        'diego' => [
-            'role' => 'CEO, Globalfy.com',
-            'quote' => 'TryPostは本当に使いやすいです。Claudeで直接投稿を作り、MCPで公開したり予約したりできます。設定は5分で終わりました。',
-        ],
-        'luiz' => [
-            'role' => 'コンテンツクリエイター',
-            'quote' => 'AIツールやエージェントを簡単につなげて、9つのSNSへの投稿を数分で予約できるところが気に入っています。',
-        ],
-        'pedro' => [
-            'role' => '創業者, templated.io',
-            'quote' => '導入も利用もとても簡単です。MCPのおかげで、画面を開くのはSNSアカウントを連携するときだけです。',
-        ],
-        'paulo_castellano' => [
-            'role' => '創業者, changelogfy.com',
-            'quote' => 'MCP連携が本当に気に入っています。ClaudeやChatGPTからすべてのSNSアカウントを管理できます。',
-        ],
-    ],
     'brand_panel' => [
         'heading' => 'あなたのパーソナルブランドを、OSのように運用。',
         'points' => [

@@ -112,7 +112,11 @@ const chipClass = (active: boolean): string =>
                         <button
                             type="button"
                             class="inline-flex h-full shrink-0 items-center rounded-r-full pr-2 pl-1 data-[state=open]:[&>svg]:rotate-180"
-                            :aria-label="$t('create.feeds.collection_menu', { name: collection.name })"
+                            :aria-label="
+                                $t('create.feeds.collection_menu', {
+                                    name: collection.name,
+                                })
+                            "
                             :data-testid="`feeds-collection-menu-${collection.id}`"
                         >
                             <IconChevronDown
@@ -135,7 +139,10 @@ const chipClass = (active: boolean): string =>
                                 "
                                 :data-testid="`feeds-collection-menu-item-${member.id}`"
                             >
-                                <FeedFavicon :url="member.icon_url" :size="16" />
+                                <FeedFavicon
+                                    :url="member.icon_url"
+                                    :size="16"
+                                />
                                 <span class="flex-1 truncate">{{
                                     member.display_title
                                 }}</span>

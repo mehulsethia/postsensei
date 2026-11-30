@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { transaction, type Pool } from './pool.ts';
 
 const MIGRATIONS_DIR = new URL('../../migrations/', import.meta.url).pathname;
-const LOCK_KEY = 'personal-brand-os-intelligence-migrations';
+const LOCK_KEY = 'postsensei-intelligence-migrations';
 
 export type MigrationResult = { applied: string[]; skipped: string[] };
 

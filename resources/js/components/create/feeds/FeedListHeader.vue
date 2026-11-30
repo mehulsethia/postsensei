@@ -59,7 +59,9 @@ const feed = computed<RssFeed | null>(() => {
 
     const id = props.scope.feed.id;
 
-    return props.feeds.find((candidate) => candidate.id === id) ?? props.scope.feed;
+    return (
+        props.feeds.find((candidate) => candidate.id === id) ?? props.scope.feed
+    );
 });
 
 const collection = computed<RssFeedCollection | null>(() => {
@@ -98,7 +100,9 @@ const collectionFeeds = computed(() =>
 
 <template>
     <div class="mx-auto w-full max-w-[900px] px-4 pt-6 md:px-0">
-        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div
+            class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+        >
             <div class="flex min-w-0 items-center gap-2">
                 <FeedFavicon v-if="feed" :url="feed.icon_url" :size="32" />
                 <span
@@ -202,7 +206,9 @@ const collectionFeeds = computed(() =>
                                         $t('create.feeds.feeds_root')
                                     }}</span>
                                     <IconCheck
-                                        v-if="feed.rss_feed_collection_id === null"
+                                        v-if="
+                                            feed.rss_feed_collection_id === null
+                                        "
                                         class="size-4"
                                     />
                                 </DropdownMenuItem>

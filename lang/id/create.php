@@ -102,7 +102,7 @@ return [
             'subtitle' => 'Mulai dari format yang terbukti ampuh untuk sebagian besar akun.',
         ],
         'see_all' => 'Lihat semua',
-        'by_trypost' => 'Oleh TryPost',
+        'by_trypost' => 'Oleh PostSensei',
         'by_author' => 'Oleh :name',
         'copy' => 'Salin template',
         'copied' => 'Tersalin',

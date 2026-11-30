@@ -1,8 +1,8 @@
 @if ($theme->hasAuthor())
 <div class="author">
-    <div class="avatar">{{ $theme->initials() }}</div>
+    @include('carousels._avatar', ['theme' => $theme])
     <div>
-        @if (filled($theme->authorName))<div class="name">{{ $theme->authorName }}</div>@endif
+        @if (filled($theme->authorName))<div class="name">{{ $theme->authorName }}@include('carousels._verified', ['theme' => $theme])</div>@endif
         @if (filled($theme->authorHandle))<div class="handle">{{ $theme->authorHandle }}</div>@endif
     </div>
 </div>

@@ -17,7 +17,7 @@ use LogicException;
 
 class LocalPublishFixture
 {
-    private const string ACCOUNT_PREFIX = 'pbos-local-fixture:';
+    private const string ACCOUNT_PREFIX = 'postsensei-local-fixture:';
 
     public const string UNAVAILABLE = 'The local publishing fixture is unavailable in this environment.';
 
@@ -85,6 +85,6 @@ class LocalPublishFixture
 
     private function receiptId(Post $post): string
     {
-        return "pbos-local-receipt:{$post->id}";
+        return "postsensei-local-receipt:{$post->id}";
     }
 }

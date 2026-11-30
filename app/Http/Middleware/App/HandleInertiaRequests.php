@@ -22,6 +22,7 @@ use App\Http\Resources\App\HandleInertiaRequests\ComposerResource;
 use App\Http\Resources\App\HandleInertiaRequests\SidebarChannelResource;
 use App\Http\Resources\App\PlanResource;
 use App\Models\Account;
+use App\Models\InboxMessage;
 use App\Models\Plan;
 use App\Models\User;
 use App\Models\Workspace;
@@ -67,6 +68,7 @@ class HandleInertiaRequests extends Middleware
                 'subscriptionPastDue' => $account ? $account->isPastDue() : false,
             ],
             'postingStreak' => fn (): ?array => ShowPostingStreak::forSidebar($user),
+            'inboxAwaiting' => fn (): int => $this->inboxAwaiting($user),
             'channels' => fn (): array => $user?->currentWorkspace
                 ? SidebarChannelResource::collection($user->currentWorkspace)
                 : [],
@@ -191,5 +193,17 @@ class HandleInertiaRequests extends Middleware
             fn (): bool => blank($user->getRawOriginal('referral_source'))
                 && $user->created_at?->lte(now()->subHour()) === true,
         );
+    }
+
+    /** Inbox messages of the current workspace still waiting for a reply, for the sidebar badge. */
+    private function inboxAwaiting(?User $user): int
+    {
+        $workspace = $user?->currentWorkspace;
+
+        if ($workspace === null) {
+            return 0;
+        }
+
+        return InboxMessage::query()->whereBelongsTo($workspace)->awaitingReply()->count();
     }
 }

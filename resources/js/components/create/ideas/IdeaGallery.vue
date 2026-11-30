@@ -2,7 +2,11 @@
 import { InfiniteScroll } from '@inertiajs/vue3';
 
 import IdeaCard from '@/components/create/ideas/IdeaCard.vue';
-import type { IdeaCard as IdeaCardData, IdeaStage, IdeaLabel } from '@/types/idea';
+import type {
+    IdeaCard as IdeaCardData,
+    IdeaLabel,
+    IdeaStage,
+} from '@/types/idea';
 
 defineProps<{
     cards: IdeaCardData[];
@@ -17,12 +21,20 @@ defineProps<{
         class="min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain"
         data-testid="ideas-gallery"
     >
-        <InfiniteScroll data="ideas" items-element="#ideas-gallery-body" preserve-url>
+        <InfiniteScroll
+            data="ideas"
+            items-element="#ideas-gallery-body"
+            preserve-url
+        >
             <div
                 id="ideas-gallery-body"
                 class="flex flex-wrap items-start gap-4 px-4 pt-6 pb-12 md:px-8"
             >
-                <div v-for="card in cards" :key="card.id" class="w-full sm:w-62">
+                <div
+                    v-for="card in cards"
+                    :key="card.id"
+                    class="w-full sm:w-62"
+                >
                     <IdeaCard
                         :card="card"
                         view="gallery"

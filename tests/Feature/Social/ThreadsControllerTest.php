@@ -31,7 +31,7 @@ test('threads connect redirects to oauth', function () {
         ->toStartWith(config('trypost.platforms.threads.oauth_url').'/oauth/authorize');
 
     expect(Uri::of($response->headers->get('Location'))->query()->get('scope'))
-        ->toBe('threads_basic,threads_content_publish,threads_manage_insights,threads_manage_replies');
+        ->toBe('threads_basic,threads_content_publish,threads_manage_insights,threads_manage_replies,threads_read_replies');
 
     expect(PendingConnection::current()?->workspaceId())->toBe($this->workspace->id);
     expect(session('threads_oauth_state'))->not->toBeNull();
@@ -353,5 +353,5 @@ test('threads connect asks for the scopes the install configures', function () {
 
     expect(Uri::of($location)->query()->get('scope'))->toBe($scopes)
         ->and(ThreadReplies::supports(Platform::Threads))->toBeFalse()
-        ->and(ChannelPermissions::disabledFeatures(Platform::Threads))->toBe([GatedFeature::ThreadReplies->value]);
+        ->and(ChannelPermissions::disabledFeatures(Platform::Threads))->toBe([GatedFeature::ThreadReplies->value, GatedFeature::Inbox->value]);
 });

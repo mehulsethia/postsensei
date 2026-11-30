@@ -11,6 +11,7 @@ if (app()->environment(['local', 'testing']) && config('filesystems.default') ==
         ->name('app.media.local-preview');
 }
 
+require __DIR__.'/docs.php';
 require __DIR__.'/webhook.php';
 require __DIR__.'/well-known.php';
 require __DIR__.'/auth.php';

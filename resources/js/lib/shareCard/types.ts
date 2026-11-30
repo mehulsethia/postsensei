@@ -5,9 +5,14 @@ import type { ShareTint } from '@/lib/shareCard/theme';
 import type { SeriesMetric } from '@/types/analytics';
 import type { VerifiedBadge } from '@/types/social-account';
 
-
 /** One line per channel, the channel chart, columns split by channel over time, one bar per channel, the Summary's numbers, or the posting activity grid. */
-export type ShareShape = 'lines' | 'combo' | 'stacked' | 'rows' | 'tiles' | 'heatmap';
+export type ShareShape =
+    | 'lines'
+    | 'combo'
+    | 'stacked'
+    | 'rows'
+    | 'tiles'
+    | 'heatmap';
 
 /** The channel a `rows` bar belongs to, drawn next to its name like the page's chart. */
 export type ShareChannel = {
@@ -68,7 +73,13 @@ export type ShareImages = ReadonlyMap<string, HTMLImageElement>;
 export type ShareTileIcon = { icon: Icon; color: string };
 
 /** One number of the Summary, as its card prints it; `missing` while the metric has no value, which the card draws muted and the post leaves out. */
-export type ShareTile = { label: string; figure: string; missing: boolean; change: MetricDelta | null; icon?: ShareTileIcon };
+export type ShareTile = {
+    label: string;
+    figure: string;
+    missing: boolean;
+    change: MetricDelta | null;
+    icon?: ShareTileIcon;
+};
 
 /**
  * The posting activity grid for `heatmap`: one count per day, oldest first,
@@ -113,7 +124,7 @@ export type ShareCardOptions = Omit<ShareMetricOption, 'caption'> & {
     subject: string;
     /** The period, as the page prints it. */
     range: string;
-    /** The signature: "Made with TryPost", translated. */
+    /** The signature: "Made with PostSensei", translated. */
     mark: string;
 };
 

@@ -10,6 +10,9 @@ use App\Http\Controllers\App\BrandDraftController;
 use App\Http\Controllers\App\BrandEntryController;
 use App\Http\Controllers\App\CanvaController;
 use App\Http\Controllers\App\CarouselController;
+use App\Http\Controllers\App\CarouselDownloadController;
+use App\Http\Controllers\App\CarouselImportController;
+use App\Http\Controllers\App\CarouselPhotoController;
 use App\Http\Controllers\App\CarouselPreviewController;
 use App\Http\Controllers\App\CarouselRenderController;
 use App\Http\Controllers\App\CarouselTemplateController;
@@ -24,9 +27,11 @@ use App\Http\Controllers\App\DiscordController as AppDiscordController;
 use App\Http\Controllers\App\GiphyController;
 use App\Http\Controllers\App\GoogleMediaController;
 use App\Http\Controllers\App\GooglePhotosSessionController;
+use App\Http\Controllers\App\HomeController;
 use App\Http\Controllers\App\IdeaController;
 use App\Http\Controllers\App\IdeaGenerateController;
 use App\Http\Controllers\App\IdeaStageController;
+use App\Http\Controllers\App\InboxController;
 use App\Http\Controllers\App\InsightsController;
 use App\Http\Controllers\App\InstagramAudioController;
 use App\Http\Controllers\App\LibraryTemplateController;
@@ -36,7 +41,9 @@ use App\Http\Controllers\App\McpPromptController;
 use App\Http\Controllers\App\McpSettingsController;
 use App\Http\Controllers\App\MediaAltTextController;
 use App\Http\Controllers\App\MediaFileController;
+use App\Http\Controllers\App\MediaFolderController;
 use App\Http\Controllers\App\MediaImportController;
+use App\Http\Controllers\App\MediaLibraryController;
 use App\Http\Controllers\App\MediaUploadController;
 use App\Http\Controllers\App\PinterestBoardController;
 use App\Http\Controllers\App\PostAiAssistantController;
@@ -62,10 +69,12 @@ use App\Http\Controllers\App\Settings\PasswordController;
 use App\Http\Controllers\App\Settings\PreferencesController;
 use App\Http\Controllers\App\Settings\ProfileController;
 use App\Http\Controllers\App\Settings\SessionController;
+use App\Http\Controllers\App\SharedQueueController;
 use App\Http\Controllers\App\TourController;
 use App\Http\Controllers\App\UnsplashController;
 use App\Http\Controllers\App\WebhookController;
 use App\Http\Controllers\App\WelcomeController;
+use App\Http\Controllers\App\WhatWorksController;
 use App\Http\Controllers\App\WorkspaceController;
 use App\Http\Controllers\App\WorkspaceCreationCheckController;
 use App\Http\Controllers\App\WorkspaceInviteController;
@@ -97,7 +106,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth'])->group(function () {
 
     Route::get('/', function () {
-        return redirect()->route('app.calendar');
+        return redirect()->route('app.dashboard');
     })->name('app.home');
 
     Route::get('subscribe', [BillingController::class, 'subscribe'])->name('app.subscribe');
@@ -244,7 +253,15 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::put('channels/{account}/queue/order', [ChannelQueueController::class, 'reorder'])->name('app.channels.queue.order');
     Route::put('channels/{account}/queue/slot', [ChannelQueueController::class, 'moveToSlot'])->name('app.channels.queue.slot');
 
+    Route::get('home', [HomeController::class, 'index'])->name('app.dashboard');
+
+    Route::get('inbox', [InboxController::class, 'index'])->name('app.inbox.index');
+    Route::post('inbox/sync', [InboxController::class, 'sync'])->middleware('throttle:6,1')->name('app.inbox.sync');
+    Route::patch('inbox/{message}', [InboxController::class, 'update'])->whereUuid('message')->name('app.inbox.update');
+    Route::post('inbox/{message}/reply', [InboxController::class, 'reply'])->whereUuid('message')->middleware('throttle:30,1')->name('app.inbox.reply');
+
     Route::get('insights', [InsightsController::class, 'index'])->name('app.insights');
+    Route::get('insights/what-works', WhatWorksController::class)->name('app.insights.what-works');
     Route::get('insights/download/{format}', [InsightsController::class, 'download'])
         ->whereIn('format', ExportFormat::values())
         ->name('app.insights.download');
@@ -257,6 +274,7 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
         ->where('view', 'days|week|month')
         ->name('app.calendar');
     Route::get('schedule/board', [PostController::class, 'board'])->name('app.posts.board');
+    Route::get('schedule/queue', SharedQueueController::class)->name('app.posts.queue');
 
     Route::get('posts/composer/live', ComposerLiveDataController::class)->name('app.posts.composer.live');
     Route::get('posts/composer/accounts/{account}', [ComposerAccountDataController::class, 'show'])->name('app.posts.composer.account');
@@ -373,7 +391,7 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::post('create/ideas/{idea}/duplicate', [IdeaController::class, 'duplicate'])->whereUuid('idea')->name('app.create.ideas.duplicate');
     Route::put('create/ideas/{idea}/move', [IdeaController::class, 'move'])->whereUuid('idea')->name('app.create.ideas.move');
 
-    // Brand Brain (Personal Brand OS Phase 2). Ids are the Intelligence service's; it scopes
+    // Brand Brain (PostSensei Phase 2). Ids are the Intelligence service's; it scopes
     // every read and write to the current workspace through a signed assertion.
     Route::middleware(EnsureIntelligenceEnabled::class)->group(function (): void {
         Route::get('create/brand', [BrandBrainController::class, 'index'])->name('app.create.brand.index');
@@ -400,9 +418,21 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::post('create/feed-items/{rssFeedItem}/import-image', [RssFeedItemController::class, 'importImage'])->whereUuid('rssFeedItem')->middleware('throttle:30,1')->name('app.create.feed-items.import-image');
     Route::post('create/feed-items/{rssFeedItem}/idea', [RssFeedItemController::class, 'saveAsIdea'])->whereUuid('rssFeedItem')->middleware('throttle:30,1')->name('app.create.feed-items.idea');
 
+    Route::get('create/media', [MediaLibraryController::class, 'index'])->name('app.create.media.index');
+    Route::post('create/media', [MediaLibraryController::class, 'store'])->middleware('throttle:30,1')->name('app.create.media.store');
+    Route::patch('create/media/{media}', [MediaLibraryController::class, 'update'])->whereUuid('media')->name('app.create.media.update');
+    Route::delete('create/media/{media}', [MediaLibraryController::class, 'destroy'])->whereUuid('media')->name('app.create.media.destroy');
+    Route::post('create/media/{media}/use', [MediaLibraryController::class, 'use'])->whereUuid('media')->middleware('throttle:60,1')->name('app.create.media.use');
+    Route::post('create/media-folders', [MediaFolderController::class, 'store'])->name('app.create.media-folders.store');
+    Route::put('create/media-folders/{mediaFolder}', [MediaFolderController::class, 'update'])->whereUuid('mediaFolder')->name('app.create.media-folders.update');
+    Route::delete('create/media-folders/{mediaFolder}', [MediaFolderController::class, 'destroy'])->whereUuid('mediaFolder')->name('app.create.media-folders.destroy');
+
     Route::get('create/carousels', [CarouselController::class, 'index'])->name('app.create.carousels.index');
     Route::post('create/carousels/preview', CarouselPreviewController::class)->middleware('throttle:120,1')->name('app.create.carousels.preview');
     Route::post('create/carousels/render', CarouselRenderController::class)->middleware('throttle:20,1')->name('app.create.carousels.render');
+    Route::post('create/carousels/import', CarouselImportController::class)->middleware('throttle:20,1')->name('app.create.carousels.import');
+    Route::post('create/carousels/photos', [CarouselPhotoController::class, 'store'])->middleware('throttle:60,1')->name('app.create.carousels.photos.store');
+    Route::get('create/carousels/download', CarouselDownloadController::class)->middleware('throttle:30,1')->name('app.create.carousels.download');
     Route::post('create/carousels/templates', [CarouselTemplateController::class, 'store'])->name('app.create.carousels.templates.store');
     Route::put('create/carousels/templates/{carouselTemplate}', [CarouselTemplateController::class, 'update'])->whereUuid('carouselTemplate')->name('app.create.carousels.templates.update');
     Route::delete('create/carousels/templates/{carouselTemplate}', [CarouselTemplateController::class, 'destroy'])->whereUuid('carouselTemplate')->name('app.create.carousels.templates.destroy');

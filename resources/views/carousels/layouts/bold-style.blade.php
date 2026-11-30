@@ -3,6 +3,7 @@
 .bold.cover { justify-content: flex-end; padding-bottom: 150px; }
 .bold.cover::before { content: ''; position: absolute; top: 0; right: 0; width: 46%; height: 34%; background: var(--accent); border-bottom-left-radius: 48px; }
 .bold.cover .heading { position: relative; }
+.bold.cover .photo { margin-top: 0; margin-bottom: 48px; order: -1; }
 .bold .kicker { position: absolute; top: 88px; left: 88px; font-size: 26px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; }
 .bold .number { width: 76px; height: 76px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 34px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 56px; }
 .bold .heading + .body { margin-top: 44px; }

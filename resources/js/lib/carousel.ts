@@ -1,7 +1,9 @@
 import { blank, filled } from '@/lib/helpers';
 import type {
     CarouselDesign,
+    CarouselPhoto,
     CarouselSlide,
+    CarouselSlidePayload,
     CarouselTemplate,
     CarouselTheme,
 } from '@/types/carousel';
@@ -11,10 +13,48 @@ const HEADING_LINE_MAX = 90;
 
 let slideCounter = 0;
 
-export const newSlide = (heading = '', body = ''): CarouselSlide => {
+export const newSlide = (
+    heading = '',
+    body = '',
+    photo: CarouselPhoto | null = null,
+): CarouselSlide => {
     slideCounter += 1;
 
-    return { key: `slide-${slideCounter}-${Date.now()}`, heading, body };
+    return {
+        key: `slide-${slideCounter}-${Date.now()}`,
+        heading,
+        body,
+        image_id: photoId(photo),
+        image_url: photoUrl(photo),
+    };
+};
+
+const photoId = (photo: CarouselPhoto | null): string | null => {
+    if (photo === null) {
+        return null;
+    }
+
+    return photo.id;
+};
+
+const photoUrl = (photo: CarouselPhoto | null): string | null => {
+    if (photo === null) {
+        return null;
+    }
+
+    return photo.url;
+};
+
+/** The photo of an imported slide, when it has one. */
+export const importedPhoto = (slide: {
+    image_id: string | null;
+    image_url: string | null;
+}): CarouselPhoto | null => {
+    if (!filled(slide.image_id) || !filled(slide.image_url)) {
+        return null;
+    }
+
+    return { id: slide.image_id, url: slide.image_url };
 };
 
 const stripMarkdownHeading = (line: string): string =>
@@ -109,10 +149,11 @@ export const designOf = (template: CarouselTemplate): CarouselDesign => {
 /** Slides as the server takes them, without the client-side keys. */
 export const slidePayload = (
     slides: CarouselSlide[],
-): { heading: string; body: string }[] => {
+): CarouselSlidePayload[] => {
     return slides.map((slide) => ({
         heading: slide.heading,
         body: slide.body,
+        image_id: slide.image_id,
     }));
 };
 
@@ -138,6 +179,10 @@ export const SLIDE_WIDTH = 1080;
 export const slideHeight = (design: CarouselDesign): number => {
     if (design.size === 'square') {
         return 1080;
+    }
+
+    if (design.size === 'story') {
+        return 1920;
     }
 
     return 1350;

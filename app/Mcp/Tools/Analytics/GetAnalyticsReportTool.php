@@ -78,7 +78,7 @@ class GetAnalyticsReportTool extends Tool
             'end' => $schema->string()->description('Optional end date in YYYY-MM-DD format.'),
             'channels' => $schema->array()->items($schema->string())->description('Optional social account UUIDs to report on; omitted or empty reports every channel included in analytics.'),
             'labels' => $schema->array()->items($schema->string())->description('Optional workspace label UUIDs; only posts with one of them count in the post metrics (followers stay account-wide). A deleted or unknown label matches nothing.'),
-            'untagged' => $schema->boolean()->description('Optional: include posts without labels (and posts published outside TryPost).'),
+            'untagged' => $schema->boolean()->description('Optional: include posts without labels (and posts published outside PostSensei).'),
         ];
     }
 }

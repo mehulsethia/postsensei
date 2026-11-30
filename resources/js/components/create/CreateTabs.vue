@@ -6,6 +6,7 @@ import { index as brandIndex } from '@/routes/app/create/brand';
 import { index as carouselsIndex } from '@/routes/app/create/carousels';
 import { index as feedsIndex } from '@/routes/app/create/feeds';
 import { index as ideasIndex } from '@/routes/app/create/ideas';
+import { index as mediaIndex } from '@/routes/app/create/media';
 import { index as templatesIndex } from '@/routes/app/create/templates';
 import type { SharedData } from '@/types';
 import type { CreateTab } from '@/types/idea';
@@ -17,7 +18,7 @@ defineProps<{
 interface Tab {
     key: CreateTab;
     href: () => string;
-    /** A fixed English label (Personal Brand OS tabs, DECISIONS.md 017); others are translated. */
+    /** A fixed English label (PostSensei tabs, DECISIONS.md 017); others are translated. */
     label?: string;
 }
 
@@ -35,6 +36,12 @@ const CAROUSELS_TAB: Tab = {
     label: 'Carousels',
 };
 
+const MEDIA_TAB: Tab = {
+    key: 'media',
+    href: () => mediaIndex.url(),
+    label: 'Media',
+};
+
 const BRAND_TAB: Tab = {
     key: 'brand',
     href: () => brandIndex.url(),
@@ -43,10 +50,10 @@ const BRAND_TAB: Tab = {
 
 const tabs = computed((): Tab[] => {
     if (!page.props.brandBrainEnabled) {
-        return [...BASE_TABS, CAROUSELS_TAB];
+        return [...BASE_TABS, CAROUSELS_TAB, MEDIA_TAB];
     }
 
-    return [...BASE_TABS, CAROUSELS_TAB, BRAND_TAB];
+    return [...BASE_TABS, CAROUSELS_TAB, MEDIA_TAB, BRAND_TAB];
 });
 
 const tabLabel = ($t: (key: string) => string, tab: Tab): string => {

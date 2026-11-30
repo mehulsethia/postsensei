@@ -9,8 +9,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Personal Brand OS theme, after the Founder OS design reference
- * (docs/personal-brand-os/founderos.com-DESIGN.md): cream canvas, charcoal ink,
+ * PostSensei theme, after the Founder OS design reference
+ * (docs/postsensei/founderos.com-DESIGN.md): cream canvas, charcoal ink,
  * neon lime for primary actions and brand moments, Helvetica Neue, pill buttons,
  * flat surfaces. primary-strong is ink (readable as text); the default Button
  * fills with the lime primary.

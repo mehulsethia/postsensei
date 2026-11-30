@@ -17,8 +17,8 @@ import {
     columnKey,
     UNASSIGNED,
     type IdeaCard,
-    type IdeaStage,
     type IdeaLabel,
+    type IdeaStage,
 } from '@/types/idea';
 
 const props = defineProps<{
@@ -32,7 +32,11 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-    moveIdea: [ideaId: string, toStageId: string | null, orderedIdeaIds: string[]];
+    moveIdea: [
+        ideaId: string,
+        toStageId: string | null,
+        orderedIdeaIds: string[],
+    ];
     reorderStages: [orderedStageIds: string[]];
     createStage: [name: string];
     renameStage: [stage: IdeaStage, name: string];
@@ -160,7 +164,7 @@ const submitStage = (): void => {
         ref="boardGroup"
         tag="div"
         move-class="transition-transform duration-200 ease-out motion-reduce:transition-none"
-        class="relative flex min-h-0 min-w-0 max-w-full flex-1 gap-4 overflow-x-auto overscroll-x-contain px-4 pt-4 pb-4 md:px-8"
+        class="relative flex min-h-0 max-w-full min-w-0 flex-1 gap-4 overflow-x-auto overscroll-x-contain px-4 pt-4 pb-4 md:px-8"
         data-testid="ideas-board"
     >
         <IdeaColumn
@@ -196,7 +200,9 @@ const submitStage = (): void => {
                     class="pointer-events-none flex h-full flex-col overflow-hidden rounded-lg bg-muted shadow-lg ring-1 ring-border"
                     data-testid="idea-stage-placeholder-preview"
                 >
-                    <div class="flex h-12 shrink-0 items-center gap-1 ps-3 pe-2 pt-2">
+                    <div
+                        class="flex h-12 shrink-0 items-center gap-1 ps-3 pe-2 pt-2"
+                    >
                         <span
                             class="truncate text-sm leading-5 font-emphasis text-foreground"
                             >{{ draggedStage.name }}</span
@@ -208,7 +214,9 @@ const submitStage = (): void => {
                     </div>
                     <div class="flex flex-col gap-2 px-[9px] pt-1 pb-2">
                         <IdeaCardView
-                            v-for="card in columns[columnKey(draggedStage.id)] ?? []"
+                            v-for="card in columns[
+                                columnKey(draggedStage.id)
+                            ] ?? []"
                             :key="card.id"
                             :card="card"
                             view="board"

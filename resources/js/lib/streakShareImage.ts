@@ -2,7 +2,7 @@
  * The image a posting streak shares: the streak popover's band art (violet,
  * a light blob, a darker wedge and white and dark confetti) as the whole
  * background, with translucent tiles over it, the number in the largest one,
- * the unit and a line under it, signed with the TryPost logo. Drawn on a
+ * the unit and a line under it, signed with the PostSensei logo. Drawn on a
  * canvas like the Insights share cards.
  */
 
@@ -16,6 +16,8 @@ import { loadFonts } from '@/lib/shareCard/images';
 import { writeText } from '@/lib/shareCard/text';
 import { heading, sans } from '@/lib/shareCard/theme';
 import type { ShareTileIcon } from '@/lib/shareCard/types';
+
+const APP_NAME = 'PostSensei';
 
 /** A 4:5 portrait, the size feeds show whole. */
 const SIZE = { width: 1080, height: 1350 };
@@ -205,14 +207,14 @@ const paintSignature = (context: CanvasRenderingContext2D): void => {
 
     context.font = font;
 
-    const width = logo + 16 + context.measureText('TryPost').width;
+    const width = logo + 16 + context.measureText(APP_NAME).width;
     const left = (SIZE.width - width) / 2;
     const centre = SIZE.height - 150;
 
     paintLogo(context, { x: left, y: centre - logo / 2 }, logo);
     writeText(
         context,
-        'TryPost',
+        APP_NAME,
         { x: left + logo + 16, y: centre + 2 },
         {
             font,
@@ -222,12 +224,14 @@ const paintSignature = (context: CanvasRenderingContext2D): void => {
     );
 };
 
-/** The streak image as a PNG file, named after the streak: `trypost-streak-20-weeks.png`. */
+/** The streak image as a PNG file, named after the streak: `postsensei-streak-20-weeks.png`. */
 export const streakShareFile = async (
     weeks: number,
     texts: { number: string; unit: string; tagline: string },
 ): Promise<File> => {
-    await loadFonts(`${texts.number} ${texts.unit} ${texts.tagline} TryPost`);
+    await loadFonts(
+        `${texts.number} ${texts.unit} ${texts.tagline} ${APP_NAME}`,
+    );
 
     const canvas = document.createElement('canvas');
 
@@ -248,7 +252,7 @@ export const streakShareFile = async (
 
     return canvasToFile(
         canvas,
-        `trypost-streak-${weeks}-weeks.png`,
+        `postsensei-streak-${weeks}-weeks.png`,
         'image/png',
     );
 };

@@ -1,6 +1,20 @@
+import { filled, isString } from '@/lib/helpers';
 import { Platform, type PlatformValue } from '@/types/platform';
 
-export const DOCS_URL = 'https://docs.trypost.it';
+const DEFAULT_DOCS_URL = 'http://docs.postsensei.test';
+
+/** The product documentation, served by this app on its docs host (config/docs.php). */
+const docsUrl = (): string => {
+    const configured: unknown = import.meta.env.VITE_DOCS_URL;
+
+    if (isString(configured) && filled(configured)) {
+        return configured;
+    }
+
+    return DEFAULT_DOCS_URL;
+};
+
+export const DOCS_URL = docsUrl();
 
 // Anchors of the per-network sections in the media knowledge-base page. The
 // two Instagram and two LinkedIn variants share one section each.
@@ -23,7 +37,8 @@ const MEDIA_LIMITS_ANCHOR: Record<PlatformValue, string> = {
 };
 
 export const mediaLimitsDocsUrl = (platform: string): string => {
-    const anchor: string | undefined = MEDIA_LIMITS_ANCHOR[platform as PlatformValue];
+    const anchor: string | undefined =
+        MEDIA_LIMITS_ANCHOR[platform as PlatformValue];
 
     return `${DOCS_URL}/knowledge-base/media${anchor ? `#${anchor}` : ''}`;
 };

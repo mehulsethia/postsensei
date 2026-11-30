@@ -21,11 +21,20 @@ import { paintRowsCard } from '@/lib/shareCard/rows';
 import { paintStackedCard } from '@/lib/shareCard/stacked';
 import { paintSummary } from '@/lib/shareCard/summary';
 import { SHARE_CARD_SIZE, SHARE_EXPORT_SCALE } from '@/lib/shareCard/theme';
-import type { Box, ShareCardOptions, ShareImages, ShareShape } from '@/lib/shareCard/types';
+import type {
+    Box,
+    ShareCardOptions,
+    ShareImages,
+    ShareShape,
+} from '@/lib/shareCard/types';
 
 export { periodFigure } from '@/lib/shareCard/combo';
 export { prepareShareCard } from '@/lib/shareCard/images';
-export { SHARE_CARD_SIZE, SHARE_TINTS, type ShareTint } from '@/lib/shareCard/theme';
+export {
+    SHARE_CARD_SIZE,
+    SHARE_TINTS,
+    type ShareTint,
+} from '@/lib/shareCard/theme';
 export type {
     ShareCardOptions,
     ShareChannel,
@@ -39,13 +48,25 @@ export type {
 } from '@/lib/shareCard/types';
 
 /** What draws each shape inside the panel. */
-const PAINTERS: Record<ShareShape, (context: CanvasRenderingContext2D, options: ShareCardOptions, images: ShareImages, panel: Box) => void> = {
+const PAINTERS: Record<
+    ShareShape,
+    (
+        context: CanvasRenderingContext2D,
+        options: ShareCardOptions,
+        images: ShareImages,
+        panel: Box,
+    ) => void
+> = {
     lines: paintLinesCard,
     rows: paintRowsCard,
-    stacked: (context, options, _images, panel) => paintStackedCard(context, options, panel),
-    combo: (context, options, _images, panel) => paintCombo(context, options, panel),
-    tiles: (context, options, _images, panel) => paintSummary(context, options, panel),
-    heatmap: (context, options, _images, panel) => paintHeatmapCard(context, options, panel),
+    stacked: (context, options, _images, panel) =>
+        paintStackedCard(context, options, panel),
+    combo: (context, options, _images, panel) =>
+        paintCombo(context, options, panel),
+    tiles: (context, options, _images, panel) =>
+        paintSummary(context, options, panel),
+    heatmap: (context, options, _images, panel) =>
+        paintHeatmapCard(context, options, panel),
 };
 
 /**
@@ -53,16 +74,24 @@ const PAINTERS: Record<ShareShape, (context: CanvasRenderingContext2D, options: 
  * CSS variables, so the theme's colors are resolved once before painting.
  */
 const withResolvedColors = (options: ShareCardOptions): ShareCardOptions => {
-
     return {
         ...options,
         points: options.points.map((point) => ({
             ...point,
             color: point.color && lightColor(point.color),
-            segments: point.segments?.map((segment) => ({ ...segment, color: lightColor(segment.color) })),
+            segments: point.segments?.map((segment) => ({
+                ...segment,
+                color: lightColor(segment.color),
+            })),
         })),
-        lines: options.lines.map((line) => ({ ...line, color: lightColor(line.color) })),
-        series: options.series.map((series) => ({ ...series, color: lightColor(series.color) })),
+        lines: options.lines.map((line) => ({
+            ...line,
+            color: lightColor(line.color),
+        })),
+        series: options.series.map((series) => ({
+            ...series,
+            color: lightColor(series.color),
+        })),
     };
 };
 
@@ -102,14 +131,21 @@ export const drawShareCard = (
 
     const panel = paintPanel(context);
 
-    PAINTERS[options.shape](context, withResolvedColors(options), images, panel);
+    PAINTERS[options.shape](
+        context,
+        withResolvedColors(options),
+        images,
+        panel,
+    );
     paintMark(context, options.mark);
 };
 
-/** The card at download resolution, off screen, as a PNG named after its metric and today: `trypost-followers-2026-10-31.png`. */
-export const shareCardFile = async (options: ShareCardOptions): Promise<File> => {
+/** The card at download resolution, off screen, as a PNG named after its metric and today: `postsensei-followers-2026-10-31.png`. */
+export const shareCardFile = async (
+    options: ShareCardOptions,
+): Promise<File> => {
     const canvas = document.createElement('canvas');
-    const name = `trypost-${options.key.replaceAll('_', '-')}-${date.userNow().format('YYYY-MM-DD')}.png`;
+    const name = `postsensei-${options.key.replaceAll('_', '-')}-${date.userNow().format('YYYY-MM-DD')}.png`;
 
     drawShareCard(canvas, options, await prepareShareCard(options));
 

@@ -20,7 +20,7 @@ return [
         'directories' => 'Direktori (G2, Capterra…)',
         'ai_assistant' => 'ChatGPT / Claude',
         'friend' => 'Teman atau rekan kerja',
-        'founder' => 'Founder TryPost',
+        'founder' => 'Founder PostSensei',
         'blog' => 'Blog / newsletter',
         'other' => 'Hal lain',
     ],

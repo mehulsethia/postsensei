@@ -8,6 +8,8 @@ return [
     'create_workspace' => 'ワークスペースを作成',
     'new' => '新規',
     'unfinished_post' => '完成していない投稿があります',
+    'home' => 'ホーム',
+    'inbox' => '受信箱',
     'create' => '作成',
     'new_menu' => [
         'post' => '投稿',

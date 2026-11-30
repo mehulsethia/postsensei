@@ -65,7 +65,9 @@ const editable = computed(
                     variant="secondary"
                     :data-testid="`${testIdPrefix}-visibility-${id}`"
                 >
-                    {{ $t(`create.templates.visibility.${template.visibility}`) }}
+                    {{
+                        $t(`create.templates.visibility.${template.visibility}`)
+                    }}
                 </Badge>
                 <div
                     :class="

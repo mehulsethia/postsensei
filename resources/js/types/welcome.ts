@@ -1,5 +1,1 @@
-export type WelcomeStep =
-    | 'persona'
-    | 'goals'
-    | 'software'
-    | 'plan';
+export type WelcomeStep = 'persona' | 'goals' | 'software' | 'plan';

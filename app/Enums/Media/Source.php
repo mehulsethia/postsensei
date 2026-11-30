@@ -20,6 +20,9 @@ enum Source: string
     case GooglePhotos = 'google_photos';
     case Canva = 'canva';
 
+    /** Copied from the workspace's media library; source_meta.library_asset_id names the file. */
+    case Library = 'library';
+
     /** @return list<self> */
     public static function pickerSources(): array
     {
@@ -40,7 +43,7 @@ enum Source: string
             self::Canva => (bool) config('trypost.media_sources.canva.enabled')
                 && filled(config('services.canva.client_id'))
                 && filled(config('services.canva.client_secret')),
-            self::Ai => false,
+            self::Ai, self::Library => false,
         };
     }
 
@@ -64,6 +67,7 @@ enum Source: string
             self::GoogleDrive => 'Google Drive',
             self::GooglePhotos => 'Google Photos',
             self::Canva => 'Canva',
+            self::Library => 'Media library',
         };
     }
 

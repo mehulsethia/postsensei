@@ -8,6 +8,8 @@ return [
     'create_workspace' => 'إنشاء مساحة عمل',
     'new' => 'جديد',
     'unfinished_post' => 'لديك منشور لم تُكمله',
+    'home' => 'الرئيسية',
+    'inbox' => 'صندوق الوارد',
     'create' => 'إنشاء',
     'new_menu' => [
         'post' => 'منشور',

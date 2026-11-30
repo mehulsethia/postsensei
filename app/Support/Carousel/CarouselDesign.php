@@ -36,4 +36,40 @@ final readonly class CarouselDesign
             CarouselTheme::fromArray((array) data_get($design, 'theme', [])),
         );
     }
+
+    /**
+     * The design signed by another author, when one is given: an imported thread credits the
+     * person who wrote it. Without a name the design keeps its own author line.
+     */
+    public function withAuthor(?string $name, ?string $handle, ?string $avatarId = null, bool $verified = false): self
+    {
+        if (blank($name)) {
+            return $this;
+        }
+
+        return $this->withTheme($this->theme->withAuthor((string) $name, (string) $handle, (string) $avatarId, $verified));
+    }
+
+    public function withTheme(CarouselTheme $theme): self
+    {
+        return new self($this->layout, $this->size, $theme);
+    }
+
+    /** The design at another size, when one is chosen on the page. */
+    public function withSize(?Size $size): self
+    {
+        if ($size === null) {
+            return $this;
+        }
+
+        return new self($this->layout, $size, $this->theme);
+    }
+
+    /**
+     * @return array{layout: string, size: string, theme: array<string, mixed>}
+     */
+    public function toArray(): array
+    {
+        return ['layout' => $this->layout->value, 'size' => $this->size->value, 'theme' => $this->theme->toArray()];
+    }
 }

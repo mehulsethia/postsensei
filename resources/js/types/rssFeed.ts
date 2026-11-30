@@ -39,7 +39,6 @@ export type RssFeedsScope =
     | { kind: 'feed'; feed: RssFeed }
     | { kind: 'collection'; collection: RssFeedCollection };
 
-
 export interface RssFeedsLimits {
     max_feeds: number;
     feeds_count: number;

@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { IconCopyPlus, IconDots, IconPencil, IconTrash } from '@tabler/icons-vue';
+import {
+    IconCopyPlus,
+    IconDots,
+    IconPencil,
+    IconTrash,
+} from '@tabler/icons-vue';
 
 import { Button } from '@/components/ui/button';
 import {

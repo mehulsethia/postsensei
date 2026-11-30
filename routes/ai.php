@@ -11,6 +11,6 @@ use Laravel\Mcp\Facades\Mcp;
 
 Route::middleware('throttle:mcp-oauth')->group(fn () => Mcp::oauthRoutes());
 
-Mcp::web('/mcp/trypost', TryPostServer::class)
+Mcp::web('/mcp', TryPostServer::class)
     ->middleware([ChallengeChatGptToolCalls::class, AuthenticateMcp::class.':api', LoadMcpWorkspace::class, 'throttle:mcp'])
     ->name('mcp.trypost');

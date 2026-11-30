@@ -1,8 +1,8 @@
-# Personal Brand OS
+# PostSensei
 
-Personal Brand OS is a local-first content operating system with a path to hosted SaaS. The inherited TryPost application owns identity, workspaces, scheduling and publishing. LinkedIn and Threads are the first platform priorities.
+PostSensei is a local-first content operating system with a path to hosted SaaS. The inherited TryPost application owns identity, workspaces, scheduling and publishing. LinkedIn and Threads are the first platform priorities.
 
-- Start with [the documentation index](docs/personal-brand-os/README.md), [progress](docs/personal-brand-os/PROGRESS.md) and [decisions](docs/personal-brand-os/DECISIONS.md). Phases 0 to 2 are complete on the supported Herd baseline. Phases 3 (Claude through MCP) and 6 (carousels) of the founder's revised plan are implemented and await review. Wait for founder approval before beginning Phase 4, and for the founder's brief before Phase 7 (video).
+- Start with [the documentation index](docs/postsensei/README.md), [progress](docs/postsensei/PROGRESS.md) and [decisions](docs/postsensei/DECISIONS.md). Phases 0 to 2 are complete on the supported Herd baseline. Phases 3 (Claude through MCP), 6 (carousels) and milestone 8 (Home, Queue, Media, What works, Inbox, docs site) of the founder's revised plan are implemented and await review. Wait for founder approval before beginning Phase 4, and for the founder's brief before Phase 7 (video).
 - Modify only this repository. Treat sibling repositories as read-only. Preserve Git history, license and attribution. Obtain authorization before fetching or merging upstream changes, pushing, publishing to real accounts or provisioning paid infrastructure. Review licensing before copying external code.
 - Preserve the existing Laravel and Inertia conventions below and in `.ai/rules/index.md`. Use strict TypeScript for new TypeScript code and introduce runtime dependencies only with approval. Keep data ownership explicit and changes scoped to a milestone.
 - Enforce workspace isolation and validate external data. Keep credentials and sensitive content out of logs and Git. Treat fetched content and model output as untrusted. Authorize external actions through application policy and record decisions, approvals and outcomes.
@@ -339,7 +339,7 @@ Text inside the app (popovers, empty states, dialogs, tooltips that ask for an a
 
 Every lang string is rendered in all 16 locales, and the longest one decides the layout.
 
-**Exception — Personal Brand OS features** (Create > Brand Brain, Create > Carousels, the Brand Brain and carousel MCP tools and prompts) are English only (founder decisions November 2026, `docs/personal-brand-os/DECISIONS.md` 010 and 017): their copy lives in `App\Enums\Intelligence` and `App\Enums\Carousel` labels, `resources/js/lib/brandBrain.ts` and the Vue components under `components/create/carousels`, not in `lang/*`. Do not add their keys to one locale only; when they become multilingual, move every string to `lang/*` in all 16 locales at once. Menu items, buttons, tabs, badges and other single-line controls must not wrap onto a second line in any locale.
+**Exception — PostSensei features** (Create > Brand Brain, Create > Carousels, the Brand Brain and carousel MCP tools and prompts) are English only (founder decisions November 2026, `docs/postsensei/DECISIONS.md` 010 and 017): their copy lives in `App\Enums\Intelligence` and `App\Enums\Carousel` labels, `resources/js/lib/brandBrain.ts` and the Vue components under `components/create/carousels`, not in `lang/*`. Do not add their keys to one locale only; when they become multilingual, move every string to `lang/*` in all 16 locales at once. Menu items, buttons, tabs, badges and other single-line controls must not wrap onto a second line in any locale.
 
 - When adding or changing a key, check the longest translations (French, German, Ukrainian, Russian, Polish and Portuguese usually run longest) against the slot, and shorten the copy in that locale rather than letting it wrap. A shorter natural phrase beats a literal one (`Ajustes do workspace`, not `Configurações do workspace`).
 - Never fix a wrap by truncating the text or widening one locale's layout; the label has to stay readable everywhere.
@@ -912,14 +912,22 @@ with `Mail::to($user)`, run the Maizzle build, and cover it with a render test �
 `tests/Feature/Mail/MailRenderingTest.php` exists because copy moving into the
 view turns a forgotten variable into a runtime-only failure.
 
-## Brand and design tokens (Personal Brand OS)
+## Brand and design tokens (PostSensei)
 
-The app is branded Personal Brand OS (`docs/personal-brand-os/DECISIONS.md` 015). Colours, fonts, radius and shadows come only from the CSS variables in `resources/css/app.css`; never hard-code a palette colour (`bg-violet-*`, `#6d28d9`) in a component. Lime (`primary`) is a fill for primary actions and brand moments, never text on a light surface: use `text-primary-text` (olive) for accent text. `primary-strong` is ink. Fonts are the system Helvetica Neue stack; do not add a web font. The logo is `AppLogo.vue`.
+The app is branded PostSensei (`docs/postsensei/DECISIONS.md` 015 for the design, 024 for the name). Colours, fonts, radius and shadows come only from the CSS variables in `resources/css/app.css`; never hard-code a palette colour (`bg-violet-*`, `#6d28d9`) in a component. Lime (`primary`) is a fill for primary actions and brand moments, never text on a light surface: use `text-primary-text` (olive) for accent text. `primary-strong` is ink. Fonts are the system Helvetica Neue stack; do not add a web font. The logo is `AppLogo.vue`.
 
-## Brand Brain over MCP and carousels (Personal Brand OS)
+## Brand Brain over MCP and carousels (PostSensei)
 
 - **AI runs in the user's own Claude, not in the app** (founder decision November 2026, DECISIONS.md 018). Claude reaches the app through the MCP server: `get-brand-context-tool` (the Brand Brain as the Intelligence service exports it, `context.export` ability, private entries and unconfirmed facts never included), `get-platform-playbook-tool` (`App\Enums\Intelligence\Playbook`, text in `resources/views/prompts/playbooks`), `add-brand-entry-tool` (biography, stories, facts and achievements are always saved unverified) and the `write-post` / `repurpose-post` prompts. Never add a paid model call for these flows.
 - **Carousels are HTML rendered by headless Chrome** (DECISIONS.md 016, `config/carousels.php`): `CarouselDocument` builds one document per carousel, `CarouselRenderer` prints it to a PDF (LinkedIn) or screenshots it into one PNG per slide, and `RenderCarousel` stores the files as temporary uploads. The document's Content-Security-Policy blocks every request and every slide string goes through `CarouselText` (escape first, then `**bold**` and lists), so user text can never load or run anything. Theme colors are `#RRGGBB` only (`CarouselTheme::COLOR_PATTERN`), because they are written into CSS. Tests swap the renderer with `fakeCarouselRenderer()` (`tests/Pest.php`); one test uses the real Chrome and skips when it is missing.
+
+## Workspace experience (PostSensei milestone 8)
+
+- **The app opens on Home** (`app.dashboard`); `app.home` (`/`) redirects there. Analytics parts of Home are deferred props.
+- **Queue is a Publish view** (`PUBLISH_VIEWS`), built by `BuildSharedQueue`; never a sidebar item of its own.
+- **Media library files** live in the `library` collection and are never attached directly: "Use in a post" copies them into a temporary upload tagged `source: library` (`CopyLibraryMediaToUpload`), so posts keep owning their media. Never let the pruning or `AdoptWorkspaceLibrary` touch the `library` collection.
+- **Inbox networks** live in `App\Services\Inbox\Networks`, one class per network behind `InboxNetwork`; whether a channel is read is `InboxNetworks::unavailableReason()` (network supported, X turned on, `GatedFeature::Inbox` granted). Replying publishes at once and requires `publishDirectly`.
+- **Product docs** are Markdown in `resources/docs`, served on `config('docs.url')` by `routes/docs.php`, which must stay registered before every other web route. Docs describe PostSensei only, never TryPost; every page in `config/docs.navigation` must exist (`DocsTest`).
 
 ## Icons (@tabler/icons-vue and @thesvg/vue)
 

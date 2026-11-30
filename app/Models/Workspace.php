@@ -107,6 +107,11 @@ class Workspace extends Model
         return $this->hasMany(PostTemplate::class);
     }
 
+    public function mediaFolders(): HasMany
+    {
+        return $this->hasMany(MediaFolder::class);
+    }
+
     public function carouselTemplates(): HasMany
     {
         return $this->hasMany(CarouselTemplate::class);

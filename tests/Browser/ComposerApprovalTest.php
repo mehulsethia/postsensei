@@ -168,7 +168,7 @@ test('a fixture post saved and approved in the composer appears in sent history'
     config(['trypost.local_publish_fixture' => true]);
     [$workspace, , $requester] = composerApprovalSetup();
     $this->artisan('local:social-fixture', ['workspace' => $workspace->id])->assertSuccessful();
-    $channel = $workspace->socialAccounts()->where('platform_user_id', 'pbos-local-fixture:success')->sole();
+    $channel = $workspace->socialAccounts()->where('platform_user_id', 'postsensei-local-fixture:success')->sole();
     $this->actingAs($requester);
 
     $composer = visit(route('app.posts.create'));
@@ -204,7 +204,7 @@ test('a fixture post saved and approved in the composer appears in sent history'
     $this->travelTo($post->scheduled_at->addSecond());
     expect(Artisan::call('posts:process-scheduled'))->toBe(0);
     expect($post->refresh()->status)->toBe(PostStatus::Published)
-        ->and($post->platform_post_id)->toBe("pbos-local-receipt:{$post->id}");
+        ->and($post->platform_post_id)->toBe("postsensei-local-receipt:{$post->id}");
 
     $review->navigate(route('app.posts.index', ['tab' => 'sent']));
     waitFor($review, "@post-open-{$post->id}");

@@ -28,6 +28,9 @@ class Media extends Model
 
     public const string COLLECTION_UPLOADS = 'uploads';
 
+    /** Files kept in the workspace's media library (Create > Media), never owned by a post. */
+    public const string COLLECTION_LIBRARY = 'library';
+
     /**
      * The old workspace library's collection. Read only by `media:adopt-library`
      * and the audit, which must still find those rows on installs that deploy later.
@@ -55,6 +58,8 @@ class Media extends Model
         'order',
         'meta',
         'upload_token',
+        'media_folder_id',
+        'favorited_at',
     ];
 
     protected function casts(): array
@@ -64,6 +69,7 @@ class Media extends Model
             'size' => 'integer',
             'order' => 'integer',
             'meta' => 'array',
+            'favorited_at' => 'immutable_datetime',
         ];
     }
 
@@ -99,6 +105,12 @@ class Media extends Model
         return $this->morphTo();
     }
 
+    /** @return BelongsTo<MediaFolder, $this> */
+    public function folder(): BelongsTo
+    {
+        return $this->belongsTo(MediaFolder::class, 'media_folder_id');
+    }
+
     public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class);
@@ -117,6 +129,12 @@ class Media extends Model
     public function rssFeedItem(): BelongsTo
     {
         return $this->belongsTo(RssFeedItem::class);
+    }
+
+    /** Files of the workspace's media library. */
+    public function scopeLibrary(Builder $query): void
+    {
+        $query->where('collection', self::COLLECTION_LIBRARY);
     }
 
     public function scopeTemporaryUploads(Builder $query): void

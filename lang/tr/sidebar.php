@@ -8,6 +8,8 @@ return [
     'create_workspace' => 'Çalışma alanı oluştur',
     'new' => 'Yeni',
     'unfinished_post' => 'Bitirmediğin bir gönderin var',
+    'home' => 'Ana sayfa',
+    'inbox' => 'Gelen kutusu',
     'create' => 'Oluştur',
     'new_menu' => [
         'post' => 'Gönderi',

@@ -42,7 +42,9 @@ const entries = computed(
 const moveCategory = async (step: number): Promise<void> => {
     const keys = (props.directory ?? []).map((category) => category.key);
     const next =
-        keys[(keys.indexOf(activeKey.value) + step + keys.length) % keys.length];
+        keys[
+            (keys.indexOf(activeKey.value) + step + keys.length) % keys.length
+        ];
 
     activeKey.value = next;
     await nextTick();

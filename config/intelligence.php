@@ -22,8 +22,8 @@ return [
 
     'assertion' => [
         'secret' => env('INTELLIGENCE_ASSERTION_SECRET'),
-        'issuer' => env('INTELLIGENCE_ASSERTION_ISSUER', 'personal-brand-os-laravel'),
-        'audience' => env('INTELLIGENCE_ASSERTION_AUDIENCE', 'personal-brand-os-intelligence'),
+        'issuer' => env('INTELLIGENCE_ASSERTION_ISSUER', 'postsensei-laravel'),
+        'audience' => env('INTELLIGENCE_ASSERTION_AUDIENCE', 'postsensei-intelligence'),
         'ttl' => (int) env('INTELLIGENCE_ASSERTION_TTL', 60),
     ],
 

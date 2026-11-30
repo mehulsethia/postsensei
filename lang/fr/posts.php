@@ -89,8 +89,8 @@ return [
             'edit_in_canva' => 'Modifier :name dans Canva',
             'errors' => [
                 'import_failed' => 'Impossible d\'importer le fichier. Veuillez réessayer.',
-                'popup_blocked' => 'Votre navigateur a bloqué la fenêtre. Autorisez les pop-ups pour TryPost et réessayez.',
-                'scope_not_granted' => 'TryPost a besoin d\'accéder au fichier que vous choisissez. Réessayez et autorisez l\'accès.',
+                'popup_blocked' => 'Votre navigateur a bloqué la fenêtre. Autorisez les pop-ups pour PostSensei et réessayez.',
+                'scope_not_granted' => 'PostSensei a besoin d\'accéder au fichier que vous choisissez. Réessayez et autorisez l\'accès.',
                 'session_expired' => 'Votre session a expiré. Rouvrez la source.',
                 'video_not_ready' => 'Google Photos traite encore cette vidéo. Réessayez dans quelques minutes.',
                 'google_connect_failed' => 'Impossible de se connecter à Google. Veuillez réessayer.',
@@ -400,7 +400,7 @@ return [
                 'play' => 'Écouter',
                 'pause' => 'Pause',
                 'remove' => 'Retirer la musique',
-                'part_hint' => 'Instagram ne permet pas à TryPost de choisir quel passage du morceau est joué.',
+                'part_hint' => 'Instagram ne permet pas à PostSensei de choisir quel passage du morceau est joué.',
                 'volume' => 'Volume',
                 'video_volume' => 'Vidéo',
                 'audio_volume' => 'Musique',
@@ -1143,7 +1143,7 @@ return [
         ],
         'created_by' => 'Créé par :name :when',
         'welcome' => [
-            'title' => 'Bienvenue sur TryPost 👋',
+            'title' => 'Bienvenue sur PostSensei 👋',
             'description' => 'Connectez un canal pour commencer à planifier et publier vos posts.',
             'invite' => 'Inviter votre équipe',
             'connect_more' => 'Connecter d\'autres canaux',

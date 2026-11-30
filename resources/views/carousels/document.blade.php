@@ -15,6 +15,7 @@
     --font: {!! $theme->font->stack() !!};
     --w: {{ $width }}px;
     --h: {{ $height }}px;
+    --photo-h: {{ $photoHeight }}px;
 }
 html, body { background: var(--bg); }
 html.preview, html.preview body { background: #E8E6DF; }
@@ -48,9 +49,14 @@ strong { font-weight: 800; }
     font-weight: 800; font-size: 24px; letter-spacing: 0;
     flex-shrink: 0;
 }
+.avatar.has-photo { background: color-mix(in srgb, var(--fg) 10%, transparent); overflow: hidden; }
+.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.verified { flex-shrink: 0; display: inline-block; vertical-align: -0.12em; margin-left: 0.25em; width: 0.9em; height: 0.9em; }
 .author { display: flex; align-items: center; gap: 18px; font-size: 26px; line-height: 1.2; }
 .author .name { font-weight: 700; }
 .author .handle { opacity: 0.65; }
+.photo { height: var(--photo-h); margin-top: 40px; border-radius: 28px; overflow: hidden; background: color-mix(in srgb, var(--fg) 6%, transparent); flex-shrink: 0; position: relative; }
+.photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 @include("carousels.layouts.{$design->layout->value}-style")
 </style>
 </head>

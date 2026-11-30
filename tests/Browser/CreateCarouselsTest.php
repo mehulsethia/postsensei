@@ -6,6 +6,7 @@ use App\Models\CarouselTemplate;
 use App\Models\SocialAccount;
 use App\Models\User;
 use App\Models\Workspace;
+use Illuminate\Support\Facades\Http;
 
 /**
  * Create > Carousels: pasted text becomes slides, the preview draws them, and the rendered
@@ -92,4 +93,114 @@ test('the Carousels tab sits with the other Create tabs', function () {
 
     waitFor($page, '@carousels-page');
     $page->assertNoJavaScriptErrors();
+});
+
+test('an X thread link becomes slides credited to its author, and the caption links the original', function () {
+    $renderer = fakeCarouselRenderer();
+    $author = ['id' => '745273', 'screen_name' => 'naval', 'name' => 'Naval'];
+    Http::fake([config('trypost.platforms.x.thread_reader').'/2/thread/1002103360646823936' => Http::response([
+        'status' => ['author' => $author],
+        'thread' => [
+            ['text' => 'How to Get Rich (without getting lucky):', 'author' => $author],
+            ['text' => 'Seek wealth, not money or status.', 'author' => $author],
+        ],
+    ])]);
+    $user = carouselsBrowserUser();
+    connectAiTo($user);
+    $this->actingAs($user);
+
+    $page = visit(route('app.create.carousels.index'));
+    waitFor($page, '@carousels-page');
+
+    $page->type('@carousel-thread-url', 'https://x.com/naval/status/1002103360646823936')
+        ->click('@carousel-thread-import-submit');
+
+    waitForCount($page, '[data-testid^="carousel-slide-"][data-testid$="-heading"]', 3);
+    $page->assertValue('@carousel-slide-0-heading', 'How to Get Rich (without getting lucky):')
+        ->assertValue('@carousel-slide-2-heading', 'Follow Naval for more')
+        ->assertSeeIn('@carousel-import-summary', 'Imported 2 posts by @naval on X.')
+        ->assertValue('@carousel-credit', 'author');
+
+    waitForState($page, '@carousel-preview-frame', "element.getAttribute('srcdoc').includes('@naval')");
+
+    $page->click('@carousel-open-composer');
+
+    waitForOpen($page, '@post-composer-dialog');
+    waitFor($page, '@composer-media-item');
+    waitForState($page, '@composer-base-content', "element.value.includes('Original thread by @naval: https://x.com/naval/status/1002103360646823936')");
+    $page->assertNoJavaScriptErrors();
+
+    expect($renderer->calls[0]['design']->theme->authorName)->toBe('Naval');
+});
+
+test('a link that is not a thread says what to paste', function () {
+    $user = carouselsBrowserUser();
+    connectAiTo($user);
+    $this->actingAs($user);
+
+    $page = visit(route('app.create.carousels.index'));
+    waitFor($page, '@carousels-page');
+
+    $page->type('@carousel-thread-url', 'https://example.com/post/1')
+        ->click('@carousel-thread-import-submit');
+
+    waitForText($page, '@carousel-thread-import-error', 'Paste a link to a post on X');
+    $page->assertNoJavaScriptErrors();
+});
+
+test('a black preset at story size previews, and a slide photo shows on the slide', function () {
+    $renderer = fakeCarouselRenderer();
+    $user = carouselsBrowserUser();
+    connectAiTo($user);
+    $this->actingAs($user);
+    $photo = tempnam(sys_get_temp_dir(), 'slide').'.jpg';
+    file_put_contents($photo, carouselTestJpeg(600, 400));
+
+    $page = visit(route('app.create.carousels.index'));
+    waitFor($page, '@carousels-page');
+
+    $page->type('@carousel-source', "First slide\n\nSecond slide")
+        ->click('@carousel-split');
+    waitForCount($page, '[data-testid^="carousel-slide-"][data-testid$="-heading"]', 2);
+
+    $page->select('@carousel-template-select', 'preset:dark')
+        ->select('@carousel-size-select', 'story');
+    waitForState($page, '@carousel-preview-frame', "element.getAttribute('srcdoc').includes('--bg: #000000') && element.getAttribute('srcdoc').includes('--h: 1920px')");
+
+    $page->attach('@carousel-slide-1-photo-input', $photo);
+    waitFor($page, '@carousel-slide-1-photo');
+    waitForState($page, '@carousel-preview-frame', "element.getAttribute('srcdoc').includes('data:image/jpeg;base64,')");
+
+    $page->click('@carousel-open-composer');
+    waitForOpen($page, '@post-composer-dialog');
+    $page->assertNoJavaScriptErrors();
+
+    expect($renderer->calls[0]['design']->theme->background)->toBe('#000000')
+        ->and($renderer->calls[0]['design']->size->value)->toBe('story');
+
+    unlink($photo);
+});
+
+test('the PDF and the images download without opening the composer', function () {
+    $renderer = fakeCarouselRenderer();
+    $user = carouselsBrowserUser();
+    connectAiTo($user);
+    $this->actingAs($user);
+
+    $page = visit(route('app.create.carousels.index'));
+    waitFor($page, '@carousels-page');
+
+    $page->type('@carousel-source', "First slide\n\nSecond slide")
+        ->click('@carousel-split');
+    waitForCount($page, '[data-testid^="carousel-slide-"][data-testid$="-heading"]', 2);
+
+    $page->click('@carousel-download-pdf');
+    waitForState($page, '@carousel-download-pdf', '! element.disabled');
+    $page->click('@carousel-download-images');
+    waitForState($page, '@carousel-download-images', '! element.disabled');
+    waitForText($page, '@carousel-downloads', '.png');
+
+    $page->assertMissing('@post-composer-dialog')->assertNoJavaScriptErrors();
+
+    expect(array_map(fn (array $call): string => $call['format']->value, $renderer->calls))->toBe(['pdf', 'images']);
 });

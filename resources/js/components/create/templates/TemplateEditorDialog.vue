@@ -126,9 +126,11 @@ const save = async (): Promise<void> => {
             </DialogHeader>
 
             <div class="space-y-1.5">
-                <label for="template-editor-title" class="text-sm font-medium">{{
-                    $t('create.templates.editor.title_label')
-                }}</label>
+                <label
+                    for="template-editor-title"
+                    class="text-sm font-medium"
+                    >{{ $t('create.templates.editor.title_label') }}</label
+                >
                 <div class="flex items-center gap-2">
                     <Popover v-model:open="emojiOpen">
                         <PopoverTrigger as-child>
@@ -137,7 +139,9 @@ const save = async (): Promise<void> => {
                                 variant="outline"
                                 size="icon"
                                 class="shrink-0 text-lg"
-                                :aria-label="$t('create.templates.editor.emoji')"
+                                :aria-label="
+                                    $t('create.templates.editor.emoji')
+                                "
                                 data-testid="template-editor-emoji"
                             >
                                 {{ form.emoji || DEFAULT_EMOJI }}
@@ -163,7 +167,9 @@ const save = async (): Promise<void> => {
                 <label
                     for="template-editor-description"
                     class="text-sm font-medium"
-                    >{{ $t('create.templates.editor.description_label') }}</label
+                    >{{
+                        $t('create.templates.editor.description_label')
+                    }}</label
                 >
                 <Input
                     id="template-editor-description"
@@ -184,7 +190,9 @@ const save = async (): Promise<void> => {
                     id="template-editor-body"
                     v-model="form.body"
                     rows="6"
-                    :placeholder="$t('create.templates.editor.body_placeholder')"
+                    :placeholder="
+                        $t('create.templates.editor.body_placeholder')
+                    "
                     class="min-h-32 w-full resize-y rounded-lg border border-input bg-background p-3 text-sm transition-control outline-none placeholder:text-subtle-foreground focus-visible:border-primary-text"
                     data-testid="template-editor-body"
                 />
@@ -196,7 +204,10 @@ const save = async (): Promise<void> => {
                     class="text-sm font-medium"
                     >{{ $t('create.templates.editor.visibility') }}</label
                 >
-                <Select v-model="form.visibility" :disabled="!canChangeVisibility">
+                <Select
+                    v-model="form.visibility"
+                    :disabled="!canChangeVisibility"
+                >
                     <SelectTrigger
                         id="template-editor-visibility"
                         class="w-full"
@@ -236,7 +247,9 @@ const save = async (): Promise<void> => {
                     class="text-xs text-muted-foreground"
                     data-testid="template-editor-visibility-hint"
                 >
-                    {{ $t('create.templates.editor.visibility_owner_only_hint') }}
+                    {{
+                        $t('create.templates.editor.visibility_owner_only_hint')
+                    }}
                 </p>
             </div>
 
