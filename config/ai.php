@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Str;
+
 return [
 
     /*
@@ -20,6 +22,24 @@ return [
     'default_for_transcription' => env('AI_TRANSCRIPTION_PROVIDER', 'openai'),
     'default_for_embeddings' => env('AI_EMBEDDINGS_PROVIDER', 'openai'),
     'default_for_reranking' => env('AI_RERANKING_PROVIDER', 'cohere'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Text Provider Failover
+    |--------------------------------------------------------------------------
+    |
+    | Comma-separated text providers the app's agents try in order, moving on
+    | when one answers 429, 402 or 503 (App\Ai\Concerns\FailsOverTextProviders).
+    | Empty means the single default text provider above.
+    |
+    */
+
+    'text_failover' => Str::of((string) env('AI_TEXT_FAILOVER', ''))
+        ->explode(',')
+        ->map(fn (string $provider): string => trim($provider))
+        ->filter()
+        ->values()
+        ->all(),
 
     /*
     |--------------------------------------------------------------------------

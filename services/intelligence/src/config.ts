@@ -4,6 +4,9 @@ const port = z.coerce.number().int().min(1).max(65535);
 const positiveInt = z.coerce.number().int().min(1);
 const nonNegativeInt = z.coerce.number().int().min(0);
 
+export const AI_PROVIDERS = ['fixture', 'explabs', 'openai'] as const;
+export type AiProviderName = (typeof AI_PROVIDERS)[number];
+
 const schema = z.object({
     INTELLIGENCE_HOST: z.string().min(1).default('127.0.0.1'),
     INTELLIGENCE_PORT: port.default(4100),
@@ -23,7 +26,21 @@ const schema = z.object({
     INTELLIGENCE_ASSERTION_MAX_TTL_SECONDS: positiveInt.max(300).default(120),
     INTELLIGENCE_ASSERTION_CLOCK_SKEW_SECONDS: nonNegativeInt.max(30).default(5),
 
-    INTELLIGENCE_AI_PROVIDER: z.enum(['fixture']).default('fixture'),
+    /** Providers in failover order, comma separated: `fixture`, or any of `explabs`, `openai`. */
+    INTELLIGENCE_AI_PROVIDER: z
+        .string()
+        .default('fixture')
+        .transform((value) =>
+            value
+                .split(',')
+                .map((name) => name.trim())
+                .filter((name) => name !== ''),
+        )
+        .pipe(z.array(z.enum(AI_PROVIDERS)).min(1)),
+    EXPLABS_API_KEY: z.string().default(''),
+    INTELLIGENCE_EXPLABS_URL: z.url().default('https://api.experientiallabs.ai/v1'),
+    OPENAI_API_KEY: z.string().default(''),
+    INTELLIGENCE_OPENAI_URL: z.url().default('https://api.openai.com/v1'),
     INTELLIGENCE_GENERATION_DEADLINE_MS: positiveInt.max(120_000).default(20_000),
     INTELLIGENCE_DEFAULT_MONTHLY_COST_LIMIT_MICROS: nonNegativeInt.default(5_000_000),
     INTELLIGENCE_DEFAULT_MONTHLY_REQUEST_LIMIT: nonNegativeInt.default(500),
@@ -35,7 +52,9 @@ export type Config = {
     database: { host: string; port: number; database: string; user: string; password: string; ssl: boolean; max: number };
     assertion: { secret: string; issuer: string; audience: string; maxTtlSeconds: number; clockSkewSeconds: number };
     gateway: {
-        provider: 'fixture';
+        providers: AiProviderName[];
+        keys: { explabs: string; openai: string };
+        urls: { explabs: string; openai: string };
         deadlineMs: number;
         defaultBudget: { monthlyCostLimitMicros: number; monthlyRequestLimit: number; perMinuteRequestLimit: number };
     };
@@ -56,6 +75,13 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
     }
 
     const e = parsed.data;
+    const missingKeys = e.INTELLIGENCE_AI_PROVIDER.filter(
+        (name) => (name === 'explabs' && e.EXPLABS_API_KEY === '') || (name === 'openai' && e.OPENAI_API_KEY === ''),
+    );
+
+    if (missingKeys.length > 0) {
+        throw new Error(`Invalid Intelligence configuration:\nINTELLIGENCE_AI_PROVIDER: no API key for ${missingKeys.join(', ')}`);
+    }
 
     return {
         server: { host: e.INTELLIGENCE_HOST, port: e.INTELLIGENCE_PORT, logLevel: e.INTELLIGENCE_LOG_LEVEL },
@@ -76,7 +102,9 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
             clockSkewSeconds: e.INTELLIGENCE_ASSERTION_CLOCK_SKEW_SECONDS,
         },
         gateway: {
-            provider: e.INTELLIGENCE_AI_PROVIDER,
+            providers: e.INTELLIGENCE_AI_PROVIDER,
+            keys: { explabs: e.EXPLABS_API_KEY, openai: e.OPENAI_API_KEY },
+            urls: { explabs: e.INTELLIGENCE_EXPLABS_URL.replace(/\/+$/, ''), openai: e.INTELLIGENCE_OPENAI_URL.replace(/\/+$/, '') },
             deadlineMs: e.INTELLIGENCE_GENERATION_DEADLINE_MS,
             defaultBudget: {
                 monthlyCostLimitMicros: e.INTELLIGENCE_DEFAULT_MONTHLY_COST_LIMIT_MICROS,

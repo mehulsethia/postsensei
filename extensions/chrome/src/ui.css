@@ -1,0 +1,109 @@
+:root {
+    color-scheme: light;
+    font:
+        14px/1.45 'Helvetica Neue',
+        Helvetica,
+        Arial,
+        sans-serif;
+    color: #111;
+}
+
+body {
+    margin: 0;
+    padding: 16px;
+}
+body.popup {
+    width: 300px;
+}
+body.options {
+    max-width: 460px;
+    margin: 24px auto;
+}
+h1 {
+    margin: 0 0 8px;
+    font-size: 16px;
+}
+p {
+    margin: 8px 0;
+}
+.hint {
+    color: #666;
+    font-size: 12px;
+}
+label {
+    display: block;
+    margin: 12px 0 4px;
+    font-weight: 600;
+}
+input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font: inherit;
+}
+button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: #d4f34a;
+    color: #111;
+    font: 600 14px/1.2 inherit;
+    cursor: pointer;
+}
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.links {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+a {
+    color: #4b5a00;
+}
+.error {
+    color: #b42318;
+}
+.success {
+    color: #2f6b00;
+}
+button.secondary {
+    background: #fff;
+    border: 1px solid #ccc;
+}
+h2 {
+    margin: 28px 0 4px;
+    font-size: 15px;
+}
+h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+}
+.risk {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid #f0c36d;
+    border-radius: 10px;
+    background: #fffaf0;
+}
+.warning {
+    margin: 0 0 8px;
+    color: #7a4b00;
+    font-size: 13px;
+}
+label.check {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 0;
+    font-weight: 600;
+}
+label.check input {
+    width: auto;
+    margin-top: 3px;
+}

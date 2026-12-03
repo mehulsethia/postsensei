@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>PostSensei settings</title>
+        <link rel="stylesheet" href="ui.css" />
+    </head>
+    <body class="options">
+        <h1>Connect to PostSensei</h1>
+        <form id="settings">
+            <label for="app-url">PostSensei URL</label>
+            <input
+                id="app-url"
+                type="text"
+                placeholder="https://postsensei.test"
+                autocomplete="off"
+            />
+            <label for="api-key">API key</label>
+            <input
+                id="api-key"
+                type="password"
+                placeholder="Paste a key from Settings > API keys"
+                autocomplete="off"
+            />
+            <p class="hint">
+                Create the key in PostSensei under Settings &gt; API keys. It
+                stays in this browser only.
+            </p>
+            <button type="submit">Save and test</button>
+        </form>
+        <p id="result" role="status"></p>
+
+        <h2>Page tools</h2>
+        <p class="hint">
+            Both are off until you turn them on. However you save, the extension
+            sends at most 100 posts per network a day.
+        </p>
+
+        <section class="risk">
+            <h3>Save buttons on posts</h3>
+            <p id="save-buttons-warning" class="warning">
+                Adds a Save button to every post on LinkedIn, X, Instagram and
+                Threads. The networks can see buttons added to their pages, and
+                their terms forbid tools that change or automate their sites.
+                They may warn or restrict your account for it. Without it, save
+                from the toolbar icon instead.
+            </p>
+            <label class="check">
+                <input id="save-buttons" type="checkbox" />
+                I understand the risk. Show Save buttons on posts.
+            </label>
+        </section>
+
+        <section class="risk">
+            <h3>Import all</h3>
+            <p id="import-all-warning" class="warning">
+                Scrolls your Saved or Bookmarks page for you and saves
+                everything it loads. Networks look for automated scrolling, and
+                LinkedIn in particular restricts accounts that use tools like
+                this. It goes at a person's pace and stops at 100 posts per
+                network a day, but the risk remains yours.
+            </p>
+            <label class="check">
+                <input id="import-all" type="checkbox" />
+                I understand the risk. Turn on Import all.
+            </label>
+        </section>
+
+        <p class="hint">
+            You are responsible for following the terms of each network you save
+            from. Read the
+            <a id="privacy-link" href="#" target="_blank" rel="noopener"
+                >privacy policy</a
+            >
+            and
+            <a id="terms-link" href="#" target="_blank" rel="noopener">terms</a
+            >.
+        </p>
+        <script src="options.js"></script>
+    </body>
+</html>

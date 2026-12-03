@@ -25,8 +25,8 @@ declare module 'fastify' {
 export type AppDependencies = {
     config: Config;
     pool: Pool;
-    /** Defaults to the provider named in config. Tests inject a scripted fixture. */
-    provider?: Provider;
+    /** Providers in failover order. Defaults to the offline fixture; tests inject scripted ones. */
+    providers?: [Provider, ...Provider[]];
     now?: () => Date;
     logger?: boolean;
 };
@@ -58,7 +58,7 @@ export const buildApp = (dependencies: AppDependencies): FastifyInstance => {
     const context: AppContext = {
         config: dependencies.config,
         pool: dependencies.pool,
-        provider: dependencies.provider ?? createFixtureProvider(),
+        providers: dependencies.providers ?? [createFixtureProvider()],
         now: dependencies.now ?? (() => new Date()),
     };
 

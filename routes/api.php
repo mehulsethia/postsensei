@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\PostNoteMentionableController;
 use App\Http\Controllers\Api\PostNoteReactionController;
 use App\Http\Controllers\Api\PostRecurrenceController;
 use App\Http\Controllers\Api\RepurposeController;
+use App\Http\Controllers\Api\SavedItemController;
 use App\Http\Controllers\Api\SignatureController;
 use App\Http\Controllers\Api\SocialAccountController;
 use App\Http\Controllers\Api\TikTokCreatorInfoController;
@@ -74,6 +75,9 @@ Route::middleware(['auth:api', 'workspace.token', 'throttle:api'])->group(functi
     Route::post('/signatures', [SignatureController::class, 'store'])->name('api.signatures.store');
     Route::put('/signatures/{signature}', [SignatureController::class, 'update'])->name('api.signatures.update');
     Route::delete('/signatures/{signature}', [SignatureController::class, 'destroy'])->name('api.signatures.destroy');
+
+    Route::get('/saved-items', [SavedItemController::class, 'index'])->name('api.saved-items.index');
+    Route::post('/saved-items', [SavedItemController::class, 'store'])->name('api.saved-items.store');
 
     Route::get('/ideas', [IdeaController::class, 'index'])->name('api.ideas.index');
     Route::post('/ideas', [IdeaController::class, 'store'])->name('api.ideas.store');

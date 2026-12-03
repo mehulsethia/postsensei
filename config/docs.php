@@ -29,6 +29,8 @@ return [
         ],
         'Create' => [
             'ideas-and-templates' => 'Ideas, templates and feeds',
+            'saved' => 'Saved',
+            'remix' => 'Remix',
             'carousels' => 'Carousels',
             'media-library' => 'Media library',
         ],
@@ -56,6 +58,10 @@ return [
             'platforms/mastodon' => 'Mastodon',
             'platforms/discord' => 'Discord',
             'platforms/telegram' => 'Telegram',
+        ],
+        'Legal' => [
+            'legal/extension-privacy' => 'Extension privacy policy',
+            'legal/extension-terms' => 'Extension terms of use',
         ],
     ],
 

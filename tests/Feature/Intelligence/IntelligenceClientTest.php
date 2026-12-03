@@ -118,6 +118,35 @@ describe('request bodies match the contract fixtures', function () {
             && intelligenceWireBody($request) === intelligenceFixture('generate_draft'));
     });
 
+    test('generate a draft from a source post, with a framework and the user\'s take', function () {
+        $this->client->generateDraft($this->admin, $this->workspace, $this->brandId, [
+            'request_key' => '0193a4b2-0000-7000-8000-0000000000ab',
+            'objective' => 'educate',
+            'pillar_entry_id' => null,
+            'topic' => '',
+            'instructions' => '',
+            'platform' => 'linkedin',
+            'length' => 'short',
+            'framework' => 'pas',
+            'mode' => 'own_take',
+            'take' => 'Frameworks help, but only after you have something to say.',
+            'source' => intelligenceFixture('generate_draft.remix')['source'],
+        ]);
+
+        Http::assertSent(fn (HttpClientRequest $request) => intelligenceWireBody($request) === intelligenceFixture('generate_draft.remix'));
+    });
+
+    test('suggest angles on a source post', function () {
+        $this->client->suggestAngles($this->admin, $this->workspace, $this->brandId, [
+            'request_key' => '0193a4b2-0000-7000-8000-0000000000ac',
+            'platform' => 'linkedin',
+            'source' => intelligenceFixture('suggest_angles')['source'],
+        ]);
+
+        Http::assertSent(fn (HttpClientRequest $request) => $request->url() === intelligenceUrl('/v1/angles')
+            && intelligenceWireBody($request) === intelligenceFixture('suggest_angles'));
+    });
+
     test('update budget', function () {
         $this->client->updateBudget($this->admin, $this->workspace, [
             'monthly_cost_limit_micros' => 5_000_000,

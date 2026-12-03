@@ -19,6 +19,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Channel Avatar Disk
+    |--------------------------------------------------------------------------
+    |
+    | Channel profile photos are public on their network and are linked with a
+    | plain URL, so they need a disk that serves files without a signature.
+    | Defaults to the default disk; a private local disk sets this to public.
+    |
+    */
+
+    'avatars' => env('AVATARS_DISK', env('FILESYSTEM_DISK', 'public')),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |

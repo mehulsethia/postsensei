@@ -102,6 +102,11 @@ class Workspace extends Model
         return $this->hasMany(Idea::class);
     }
 
+    public function savedItems(): HasMany
+    {
+        return $this->hasMany(SavedItem::class);
+    }
+
     public function postTemplates(): HasMany
     {
         return $this->hasMany(PostTemplate::class);

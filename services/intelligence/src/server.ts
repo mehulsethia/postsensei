@@ -1,10 +1,11 @@
 import { loadConfig } from './config.ts';
 import { createPool } from './db/pool.ts';
+import { providersFrom } from './gateway/providers/index.ts';
 import { buildApp } from './http/app.ts';
 
 const config = loadConfig();
 const pool = createPool(config.database);
-const app = buildApp({ config, pool });
+const app = buildApp({ config, pool, providers: providersFrom(config.gateway) });
 
 const shutdown = async (signal: string): Promise<void> => {
     app.log.info({ signal }, 'shutting down');

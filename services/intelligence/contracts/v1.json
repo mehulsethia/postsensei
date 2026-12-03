@@ -68,6 +68,156 @@
         "medium",
         "long"
     ],
+    "frameworks": [
+        {
+            "key": "aida",
+            "name": "AIDA",
+            "steps": [
+                "Attention",
+                "Interest",
+                "Desire",
+                "Action"
+            ],
+            "best_for": "Moving the reader to act on something."
+        },
+        {
+            "key": "pas",
+            "name": "PAS",
+            "steps": [
+                "Problem",
+                "Agitate",
+                "Solution"
+            ],
+            "best_for": "A pain your audience feels, and the way out."
+        },
+        {
+            "key": "bab",
+            "name": "Before-After-Bridge",
+            "steps": [
+                "Before",
+                "After",
+                "Bridge"
+            ],
+            "best_for": "Showing a transformation and how to get there."
+        },
+        {
+            "key": "star",
+            "name": "STAR",
+            "steps": [
+                "Situation",
+                "Task",
+                "Action",
+                "Result"
+            ],
+            "best_for": "A story of something you did and how it turned out."
+        },
+        {
+            "key": "fab",
+            "name": "FAB",
+            "steps": [
+                "Features",
+                "Advantages",
+                "Benefits"
+            ],
+            "best_for": "Explaining a product, tool or offer."
+        },
+        {
+            "key": "hero",
+            "name": "HERO",
+            "steps": [
+                "Hook",
+                "Explanation",
+                "Result",
+                "Offer"
+            ],
+            "best_for": "Teaching something and ending with an offer."
+        },
+        {
+            "key": "scqa",
+            "name": "SCQA",
+            "steps": [
+                "Situation",
+                "Complication",
+                "Question",
+                "Answer"
+            ],
+            "best_for": "Explaining a problem and its answer clearly."
+        },
+        {
+            "key": "hear",
+            "name": "HEAR",
+            "steps": [
+                "Hook",
+                "Example",
+                "Analysis",
+                "Recommendation"
+            ],
+            "best_for": "Breaking down an example and what to learn from it."
+        },
+        {
+            "key": "prep",
+            "name": "PREP",
+            "steps": [
+                "Point",
+                "Reason",
+                "Example",
+                "Point"
+            ],
+            "best_for": "Making one argument stick."
+        },
+        {
+            "key": "cars",
+            "name": "CARS",
+            "steps": [
+                "Context",
+                "Action",
+                "Result",
+                "Significance"
+            ],
+            "best_for": "Sharing a result and why it matters."
+        },
+        {
+            "key": "quest",
+            "name": "QUEST",
+            "steps": [
+                "Qualify",
+                "Understand",
+                "Educate",
+                "Stimulate",
+                "Transition"
+            ],
+            "best_for": "Speaking to one audience and moving them to a next step."
+        },
+        {
+            "key": "sds",
+            "name": "SDS",
+            "steps": [
+                "Situation",
+                "Diagnosis",
+                "Solution"
+            ],
+            "best_for": "Diagnosing a common mistake and fixing it."
+        }
+    ],
+    "source_networks": [
+        "x",
+        "linkedin",
+        "instagram",
+        "threads",
+        "facebook",
+        "tiktok",
+        "youtube",
+        "bluesky",
+        "mastodon",
+        "pinterest",
+        "web",
+        "manual"
+    ],
+    "remix_modes": [
+        "replicate",
+        "own_take",
+        "angle"
+    ],
     "error_codes": [
         "unauthenticated",
         "forbidden",
@@ -396,8 +546,8 @@
                     ]
                 },
                 "topic": {
+                    "default": "",
                     "type": "string",
-                    "minLength": 1,
                     "maxLength": 2000
                 },
                 "instructions": {
@@ -422,13 +572,221 @@
                         "medium",
                         "long"
                     ]
+                },
+                "framework": {
+                    "default": null,
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "enum": [
+                                "aida",
+                                "pas",
+                                "bab",
+                                "star",
+                                "fab",
+                                "hero",
+                                "scqa",
+                                "hear",
+                                "prep",
+                                "cars",
+                                "quest",
+                                "sds"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "source": {
+                    "default": null,
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "network": {
+                                    "type": "string",
+                                    "enum": [
+                                        "x",
+                                        "linkedin",
+                                        "instagram",
+                                        "threads",
+                                        "facebook",
+                                        "tiktok",
+                                        "youtube",
+                                        "bluesky",
+                                        "mastodon",
+                                        "pinterest",
+                                        "web",
+                                        "manual"
+                                    ]
+                                },
+                                "url": {
+                                    "default": null,
+                                    "anyOf": [
+                                        {
+                                            "type": "string",
+                                            "maxLength": 2000,
+                                            "format": "uri"
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "author_name": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 200
+                                },
+                                "author_handle": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 200
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 10000
+                                },
+                                "media_notes": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 2000
+                                }
+                            },
+                            "required": [
+                                "network",
+                                "text"
+                            ],
+                            "additionalProperties": false
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "mode": {
+                    "default": null,
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "enum": [
+                                "replicate",
+                                "own_take",
+                                "angle"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "take": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "angle": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 1000
                 }
             },
             "required": [
                 "brand_id",
                 "idempotency_key",
-                "objective",
-                "topic"
+                "objective"
+            ],
+            "additionalProperties": false
+        },
+        "suggest_angles": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+                "brand_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "idempotency_key": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{8,100}$"
+                },
+                "source": {
+                    "type": "object",
+                    "properties": {
+                        "network": {
+                            "type": "string",
+                            "enum": [
+                                "x",
+                                "linkedin",
+                                "instagram",
+                                "threads",
+                                "facebook",
+                                "tiktok",
+                                "youtube",
+                                "bluesky",
+                                "mastodon",
+                                "pinterest",
+                                "web",
+                                "manual"
+                            ]
+                        },
+                        "url": {
+                            "default": null,
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "format": "uri"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "author_name": {
+                            "default": "",
+                            "type": "string",
+                            "maxLength": 200
+                        },
+                        "author_handle": {
+                            "default": "",
+                            "type": "string",
+                            "maxLength": 200
+                        },
+                        "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 10000
+                        },
+                        "media_notes": {
+                            "default": "",
+                            "type": "string",
+                            "maxLength": 2000
+                        }
+                    },
+                    "required": [
+                        "network",
+                        "text"
+                    ],
+                    "additionalProperties": false
+                },
+                "platform": {
+                    "default": "generic",
+                    "type": "string",
+                    "enum": [
+                        "generic",
+                        "linkedin",
+                        "threads"
+                    ]
+                }
+            },
+            "required": [
+                "brand_id",
+                "idempotency_key",
+                "source"
             ],
             "additionalProperties": false
         },
@@ -1030,6 +1388,184 @@
                 "latency_ms",
                 "error_code",
                 "created_at",
+                "replayed"
+            ],
+            "additionalProperties": false
+        },
+        "angle_suggestion": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "brand_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "task": {
+                    "type": "string"
+                },
+                "task_version": {
+                    "type": "string"
+                },
+                "provider": {
+                    "type": "string"
+                },
+                "model": {
+                    "type": "string"
+                },
+                "output": {
+                    "type": "object",
+                    "properties": {
+                        "why_it_works": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 800
+                        },
+                        "angles": {
+                            "minItems": 3,
+                            "maxItems": 5,
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 80
+                                    },
+                                    "angle": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 500
+                                    },
+                                    "hook": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                    },
+                                    "framework": {
+                                        "anyOf": [
+                                            {
+                                                "type": "string",
+                                                "enum": [
+                                                    "aida",
+                                                    "pas",
+                                                    "bab",
+                                                    "star",
+                                                    "fab",
+                                                    "hero",
+                                                    "scqa",
+                                                    "hear",
+                                                    "prep",
+                                                    "cars",
+                                                    "quest",
+                                                    "sds"
+                                                ]
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "title",
+                                    "angle",
+                                    "hook",
+                                    "framework"
+                                ],
+                                "additionalProperties": false
+                            }
+                        }
+                    },
+                    "required": [
+                        "why_it_works",
+                        "angles"
+                    ],
+                    "additionalProperties": false
+                },
+                "usage": {
+                    "type": "object",
+                    "properties": {
+                        "input_tokens": {
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "output_tokens": {
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "estimated_cost_micros": {
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "actual_cost_micros": {
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "price_version": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "input_tokens",
+                        "output_tokens",
+                        "estimated_cost_micros",
+                        "actual_cost_micros",
+                        "price_version"
+                    ],
+                    "additionalProperties": false
+                },
+                "replayed": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "brand_id",
+                "task",
+                "task_version",
+                "provider",
+                "model",
+                "output",
+                "usage",
                 "replayed"
             ],
             "additionalProperties": false

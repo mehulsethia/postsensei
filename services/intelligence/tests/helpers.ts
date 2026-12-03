@@ -26,8 +26,8 @@ export type Harness = {
     pool: Pool;
     provider: FixtureProvider;
     app: FastifyInstance;
-    /** Rebuilds the app with a scripted provider and/or config changes. */
-    rebuild: (options?: { script?: FixtureBehaviour[]; config?: Partial<Config['gateway']> }) => Promise<void>;
+    /** Rebuilds the app with a scripted provider (or a scripted failover chain) and/or config changes. */
+    rebuild: (options?: { script?: FixtureBehaviour[]; chain?: FixtureProvider[]; config?: Partial<Config['gateway']> }) => Promise<void>;
 };
 
 /** Registers per-file setup: one pool, migrations, a clean schema before every test. */
@@ -47,10 +47,11 @@ export const useHarness = (): Harness => {
         harness.rebuild = async (options = {}) => {
             await harness.app?.close();
             harness.provider = createFixtureProvider(options.script ?? []);
+            const [first = harness.provider, ...rest] = options.chain ?? [];
             harness.app = buildApp({
                 config: { ...harness.config, gateway: { ...harness.config.gateway, ...options.config } },
                 pool: harness.pool,
-                provider: harness.provider,
+                providers: [first, ...rest],
                 logger: false,
             });
             await harness.app.ready();

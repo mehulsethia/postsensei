@@ -17,17 +17,19 @@ export type RunUsage = {
     actualCostMicros: number | null;
 };
 
+/** One provider the run may use, with the model and price it runs at. */
+export type Route = { provider: Provider; model: string; price: Price };
+
 export type RunResult<T> =
-    | { ok: true; output: T; attempts: number; usage: RunUsage }
-    | { ok: false; errorCode: string; errorMessage: string; attempts: number; usage: RunUsage };
+    | { ok: true; output: T; attempts: number; usage: RunUsage; route: Route }
+    | { ok: false; errorCode: string; errorMessage: string; attempts: number; usage: RunUsage; route: Route };
 
 export type RunSpec<T> = {
     runId: string;
     workspaceId: string;
     requestId: string;
-    provider: Provider;
-    model: string;
-    price: Price;
+    /** Providers in order: the first is tried, and each failover error moves to the next. */
+    routes: [Route, ...Route[]];
     system: string;
     messages: ProviderMessage[];
     responseSchema: { name: string; schema: Record<string, unknown> };
@@ -80,15 +82,20 @@ const parseOutput = <T>(text: string, spec: RunSpec<T>): Parsed<T> => {
  * Calls the provider until it returns a valid output, the attempts run out or the deadline
  * passes. Transient provider errors and invalid outputs are retried with jittered backoff;
  * an invalid output is retried once more with the problems spelled out. Non-retriable
- * errors stop at once. Every attempt is written to generation_attempts.
+ * errors stop at once. A failover error (free allowance spent, rate limited, no credits)
+ * moves to the next route at once without using up a retry. Every attempt is written to
+ * generation_attempts with the provider and model that ran it.
  */
 export const runWithRetries = async <T>(pool: Pool, spec: RunSpec<T>): Promise<RunResult<T>> => {
     const usage: RunUsage = { inputTokens: 0, outputTokens: 0, estimatedCostMicros: 0, actualCostMicros: 0 };
     let messages = spec.messages;
     let lastError = { code: 'generation_failed', message: 'The draft could not be generated.' };
     let attempt = 0;
+    let failovers = 0;
+    let routeIndex = 0;
+    let route = spec.routes[0];
 
-    while (attempt < spec.maxAttempts) {
+    while (attempt < spec.maxAttempts + failovers) {
         const remaining = spec.deadline - spec.now();
 
         if (remaining <= 0) {
@@ -105,11 +112,12 @@ export const runWithRetries = async <T>(pool: Pool, spec: RunSpec<T>): Promise<R
         let reportedCost: number | null = null;
         let providerRequestId: string | null = null;
         let retriable = true;
+        let failover = false;
         let result: Parsed<T> | null = null;
 
         try {
-            const response = await spec.provider.generate({
-                model: spec.model,
+            const response = await route.provider.generate({
+                model: route.model,
                 system: spec.system,
                 messages,
                 responseSchema: spec.responseSchema,
@@ -142,6 +150,7 @@ export const runWithRetries = async <T>(pool: Pool, spec: RunSpec<T>): Promise<R
                 outcome = error.code === 'timeout' ? 'timeout' : 'provider_error';
                 errorCode = error.code;
                 retriable = error.retriable;
+                failover = error.failover;
                 lastError = { code: `provider_${error.code}`, message: error.message };
             } else if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
                 outcome = 'timeout';
@@ -152,7 +161,7 @@ export const runWithRetries = async <T>(pool: Pool, spec: RunSpec<T>): Promise<R
             }
         }
 
-        const attemptCost = estimateCostMicros(spec.price, inputTokens ?? 0, outputTokens ?? 0);
+        const attemptCost = estimateCostMicros(route.price, inputTokens ?? 0, outputTokens ?? 0);
         usage.inputTokens += inputTokens ?? 0;
         usage.outputTokens += outputTokens ?? 0;
         usage.estimatedCostMicros += attemptCost;
@@ -167,8 +176,8 @@ export const runWithRetries = async <T>(pool: Pool, spec: RunSpec<T>): Promise<R
                 spec.workspaceId,
                 spec.runId,
                 attempt,
-                spec.provider.name,
-                spec.model,
+                route.provider.name,
+                route.model,
                 outcome,
                 errorCode,
                 inputTokens,
@@ -181,7 +190,16 @@ export const runWithRetries = async <T>(pool: Pool, spec: RunSpec<T>): Promise<R
         );
 
         if (result?.ok === true) {
-            return { ok: true, output: result.output, attempts: attempt, usage };
+            return { ok: true, output: result.output, attempts: attempt, usage, route };
+        }
+
+        const next = spec.routes[routeIndex + 1];
+
+        if (failover && next !== undefined) {
+            routeIndex++;
+            route = next;
+            failovers++;
+            continue;
         }
 
         if (!retriable) {
@@ -199,5 +217,5 @@ export const runWithRetries = async <T>(pool: Pool, spec: RunSpec<T>): Promise<R
         }
     }
 
-    return { ok: false, errorCode: lastError.code, errorMessage: lastError.message.slice(0, 1000), attempts: attempt, usage };
+    return { ok: false, errorCode: lastError.code, errorMessage: lastError.message.slice(0, 1000), attempts: attempt, usage, route };
 };

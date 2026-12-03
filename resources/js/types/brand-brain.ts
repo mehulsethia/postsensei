@@ -164,11 +164,18 @@ export interface Option<T extends string = string> {
     label: string;
 }
 
+/** A content framework a draft can follow (App\Enums\Intelligence\Framework). */
+export interface FrameworkOption extends Option {
+    steps: string[];
+    best_for: string;
+}
+
 export interface BrandBrainOptions {
     kinds: KindOption[];
     objectives: Option[];
     platforms: Option<TargetPlatform>[];
     lengths: Option[];
+    frameworks: FrameworkOption[];
 }
 
 export interface BrandBrainPageProps {

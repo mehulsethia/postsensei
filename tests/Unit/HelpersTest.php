@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\SocialAccount;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
@@ -127,4 +128,20 @@ test('uploadFromUrl requests the image uncompressed', function () {
     uploadFromUrl('https://example.com/image.jpg');
 
     Http::assertSent(fn ($request) => $request->hasHeader('Accept-Encoding', 'identity'));
+});
+
+test('uploadFromUrl stores avatars on the avatar disk, which the account links to', function () {
+    Storage::fake();
+    Storage::fake('public');
+    config(['filesystems.avatars' => 'public']);
+
+    Http::fake([
+        '*' => Http::response('fake-image-content', 200, ['Content-Type' => 'image/jpeg']),
+    ]);
+
+    $path = uploadFromUrl('https://example.com/avatar.jpg');
+
+    Storage::disk('public')->assertExists($path);
+    Storage::assertMissing($path);
+    expect((new SocialAccount(['avatar_url' => $path]))->avatar_url)->toBe(Storage::disk('public')->url($path));
 });

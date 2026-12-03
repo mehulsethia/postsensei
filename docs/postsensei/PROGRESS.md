@@ -1,6 +1,6 @@
 # Progress
 
-Last updated November 30, 2026. The founder accepted Phases 0 and 1 and authorized Phase 2. Phase 1 is committed locally as `3d689bf0`, Phase 2 as `ab6af653`, and the design pass as `0f8a5f1` on `feat/postsensei-design`. Nothing is pushed. The product vision was widened to the full PostSensei (Eden + Founder OS + TryPost); see [Vision](PRODUCT_VISION.md).
+Last updated December 2, 2026. The founder accepted Phases 0 and 1 and authorized Phase 2. Phase 1 is committed locally as `3d689bf0`, Phase 2 as `ab6af653`, and the design pass as `0f8a5f1` on `feat/postsensei-design`. Nothing is pushed. The product vision was widened to the full PostSensei (Eden + Founder OS + TryPost); see [Vision](PRODUCT_VISION.md).
 
 | Milestone | Status |
 | --- | --- |
@@ -11,6 +11,38 @@ Last updated November 30, 2026. The founder accepted Phases 0 and 1 and authoriz
 | 0.8–0.10 Gaps, architecture and phases | Gap matrix, data boundaries, gateway, autonomy policy, migration and exit criteria prepared. |
 
 Recent changes are documentation, shared agent entry points and a scoped ignore exception for the documentation directory. Phase 1 carries forward those records. [Founder handoff](USER_HANDOFF.md)
+
+## AI through the Experiential Labs gateway, with paid fallback (December 2, 2026)
+
+Free tokens first, paid APIs after (decision 025). App AI features try the Experiential Labs gateway (`gpt-6-luna`), then OpenAI, then Claude, moving on at a 429, 402 or 503; the agents' `#[Temperature]` was removed because OpenAI and Claude refuse it. Brand Brain Generate now calls real models through a new OpenAI-compatible adapter in the Intelligence service, gateway first and OpenAI after, with per-attempt provider records. `./dev status` no longer reports a running service as unreachable.
+
+Validation: a live Generate on the demo brand ran on `explabs / gpt-6-luna` with an actual cost of $0.00; live agent calls succeeded on the gateway, OpenAI and Claude, and a simulated `free_limit_reached` moved the shortener to OpenAI. Laravel: `tests/Feature/Ai`, `Repurpose`, the idea tests and `Intelligence` passed (307 and 106), including a new failover test that fails without the change. Service: typecheck clean, 119 tests passed (11 new: adapter and failover, the failover ones checked to fail without the change). Pint clean. Full suites not rerun.
+
+## Create > Saved and the Chrome extension (December 3, 2026)
+
+Posts liked on LinkedIn, X, Instagram and Threads can be saved to **Create > Saved** with a Chrome extension (a Save button on each post, or import a Saved or Bookmarks page) or by pasting a link, then remixed or kept as ideas (decision 027). Claude reads them with `list-saved-items-tool`. Reddit was dropped by the founder.
+
+Validation (guarded test environment): Saved, Remix, API and MCP tests 120 + 54, MCP authorization parity, annotations and pagination 606, docs 16, Create Saved browser 3 (the text-as-text test fails when the card renders HTML). Extension: 9 Playwright tests (readers on fixtures of each network, and the built extension saving and importing against a faked app). The readers were also run on live logged-out pages of Threads, X and Instagram, which caught a date and a quoted post leaking into Threads text and X's new layout, both fixed test-first. LinkedIn was checked on fixtures only. Pint, Prettier, `vue-tsc` and the build clean. The full suites were not rerun.
+
+The guarded test command now also unsets `FILESYSTEM_DISK` and `R2_*`, since local `.env` uses Cloudflare R2 for media (public media for Meta publishing).
+
+Founder actions: create an API key, load `extensions/chrome/dist` unpacked in Chrome, and connect it in the extension's settings.
+
+Follow-up the same day: saving a post again changes it only when its text, author or images changed (image links compared without their signed query), and the API, popup and panel report new, updated and unchanged. For account safety, Save buttons and Import all are opt-in behind warnings, and the extension sends at most 100 posts per network a day (decision 027). Drafts of the extension's privacy policy and terms are on the docs site under Legal. Validation: Saved, API and MCP tests 36, docs 16, extension 17 (Playwright: opt-ins off by default and followed live, Import all refused when off, the limit holding posts back, refusing at 100, a new day resetting it, Import all stopping at the limit without scrolling, and the settings page). The full suites were not rerun.
+
+Follow-up: **View original** on a saved post opens the network's official embed in a dialog (X, LinkedIn, Instagram, Threads, YouTube; `SavedEmbed`, hosts in `trypost.saved.embeds`), so reels play and images show as they are without being copied; the frame loads only when opened. TikTok's embed player stayed blank in testing and is left out. Each embed format was checked in Chrome against real posts. Validation: Saved unit and feature 56, Create Saved browser 4. The full suites were not rerun.
+
+Founder actions before releasing the extension: fill in the bracketed details of the two legal pages and have a lawyer review them, set the public docs address in `extensions/chrome/src/links.ts`, and use the privacy policy URL in the Chrome Web Store listing.
+
+## Create > Remix and content frameworks (December 2, 2026)
+
+Founder-requested (decision 026). **Frameworks:** twelve content frameworks in the Intelligence contract and `App\Enums\Intelligence\Framework`, in Brand Brain Generate, Remix and Claude (`list-content-frameworks-tool`, `write-post`'s `framework`). **Remix:** paste a link (X, Bluesky, Mastodon, YouTube, TikTok, own Threads, public LinkedIn, Facebook, Instagram, Pinterest and web pages), paste text or add a screenshot; see the post with its media; draft it as the same idea in your voice, your own take, or an AI-suggested angle with why the source works; open the draft in the composer with the media you tick. Service: `draft.generate` 2.0.0 (source, mode, take, angle, framework, copy check) and `angles.suggest` 1.0.0, sharing a new `recordAndRun` ledger path; draft history lists drafts only. Claude gets `read-source-post-tool`.
+
+Validation: service typecheck clean, 130 tests. Laravel: Remix 32 (readers per network with faked responses, media import incl. WebP→JPEG and non-image refusal, screenshot agent, angles and drafts, validation, permissions), MCP and authorization parity 1,116, MCP Remix 5, Intelligence client 18, docs 16, browser 9 (paste → angles → draft → composer, tab order, Brand Brain unchanged). Live on the demo brand, free model, $0.00: a real X post read; angles with frameworks; a PAS draft built on a take; a real Bluesky 2400 × 2400 WebP imported as JPEG and a Bluesky video's poster. Pint, Prettier, ESLint and `vue-tsc` clean. Full suites not rerun. TikTok's oEmbed did not answer from this machine, so only its faked path is verified.
+
+## LinkedIn connect and channel avatars (December 2, 2026)
+
+LinkedIn profile connection works: the connect asked for company-page scopes the founder's LinkedIn app does not have (Community Management API), so LinkedIn returned `unauthorized_scope_error`; `LINKEDIN_PAGE_ENABLED=false` in `.env` until that product is approved. Channel avatars were saved on the private local disk but linked with plain `/storage` URLs, which that disk refuses without a signature: a new `filesystems.avatars` disk (`AVATARS_DISK`, default the default disk, `public` locally) now holds them, used by `uploadFromUrl`, `SocialAccount::avatar_url`, `Post::display_avatar` and the carousel avatar copy. `AgentProviderResolutionTest` now asserts agents take providers only from the failover chain. The guarded test command unsets these local-only overrides. Social, Carousel, AI and the Unit suite passed (2,940), plus a new avatar disk test checked to fail without the change.
 
 ## Phase 1 complete
 

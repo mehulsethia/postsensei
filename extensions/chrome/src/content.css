@@ -1,0 +1,69 @@
+.postsensei-save {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 2;
+    padding: 2px 10px;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 999px;
+    background: #d4f34a;
+    color: #111;
+    font:
+        600 12px/20px 'Helvetica Neue',
+        Helvetica,
+        Arial,
+        sans-serif;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 120ms ease;
+}
+
+[data-postsensei]:hover > .postsensei-save,
+.postsensei-save:focus-visible,
+.postsensei-save:disabled {
+    opacity: 1;
+}
+
+.postsensei-save:disabled {
+    cursor: default;
+}
+
+#postsensei-import-panel {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 360px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #111;
+    color: #fff;
+    font:
+        13px/1.4 'Helvetica Neue',
+        Helvetica,
+        Arial,
+        sans-serif;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+
+#postsensei-import-panel p {
+    margin: 0;
+}
+
+#postsensei-import-panel button {
+    flex: none;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: #d4f34a;
+    color: #111;
+    font:
+        600 12px/20px 'Helvetica Neue',
+        Helvetica,
+        Arial,
+        sans-serif;
+    cursor: pointer;
+}

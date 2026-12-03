@@ -19,6 +19,7 @@ export type FixtureBehaviour =
     | 'forbidden_term'
     | 'transient_error'
     | 'fatal_error'
+    | 'quota_exhausted'
     | 'timeout';
 
 export type FixtureProvider = Provider & { calls: ProviderRequest[] };
@@ -136,6 +137,16 @@ const buildDraft = (context: BrandContext, request: RequestData, maxChars: numbe
     };
 };
 
+/** The angles.suggest answer: three plain angles named after the brand, always valid. */
+const buildAngles = (context: BrandContext): Record<string, unknown> => ({
+    why_it_works: 'Fixture analysis: a clear hook, a simple list structure and one practical takeaway.',
+    angles: [
+        { title: 'What I learned doing it', angle: `${context.brand.name} shares a first-hand lesson on the same idea.`, hook: 'Here is what changed when I tried it.', framework: 'star' },
+        { title: 'Where I disagree', angle: `${context.brand.name} pushes back on one part of the idea.`, hook: 'Most advice on this misses one thing.', framework: 'prep' },
+        { title: 'A checklist for my audience', angle: `${context.brand.name} turns the idea into steps for its audience.`, hook: 'Three steps you can take this week.', framework: 'pas' },
+    ],
+});
+
 const waitForAbort = (signal: AbortSignal): Promise<never> =>
     new Promise((_resolve, reject) => {
         const fail = (): void => reject(new ProviderError('timeout', 'The fixture provider timed out.', true));
@@ -149,7 +160,8 @@ const waitForAbort = (signal: AbortSignal): Promise<never> =>
         signal.addEventListener('abort', fail, { once: true });
     });
 
-export const createFixtureProvider = (script: FixtureBehaviour[] = []): FixtureProvider => {
+/** `name` lets tests stand a fixture in for a real provider, to exercise failover offline. */
+export const createFixtureProvider = (script: FixtureBehaviour[] = [], name = 'fixture'): FixtureProvider => {
     const queue = [...script];
     const calls: ProviderRequest[] = [];
 
@@ -166,6 +178,10 @@ export const createFixtureProvider = (script: FixtureBehaviour[] = []): FixtureP
 
         if (behaviour === 'transient_error') {
             throw new ProviderError('overloaded', 'The fixture provider is temporarily overloaded.', true);
+        }
+
+        if (behaviour === 'quota_exhausted') {
+            throw new ProviderError('free_limit_reached', 'The fixture provider\'s free allowance is spent.', false, true);
         }
 
         if (behaviour === 'fatal_error') {
@@ -185,6 +201,11 @@ export const createFixtureProvider = (script: FixtureBehaviour[] = []): FixtureP
         }
 
         const context = JSON.parse(between(prompt, '<brand_context>', '</brand_context>')) as BrandContext;
+
+        if (!prompt.includes('<request>')) {
+            return respond(JSON.stringify(buildAngles(context)));
+        }
+
         const data = JSON.parse(between(prompt, '<request>', '</request>')) as RequestData;
         const maxChars = Number(/at most (\d+) characters/.exec(prompt)?.[1] ?? 3000);
         const draft = buildDraft(context, data, maxChars);
@@ -206,5 +227,5 @@ export const createFixtureProvider = (script: FixtureBehaviour[] = []): FixtureP
         return respond(JSON.stringify(draft));
     };
 
-    return { name: 'fixture', capabilities: new Set(['text', 'structured_output']), generate, calls };
+    return { name, capabilities: new Set(['text', 'structured_output']), generate, calls };
 };

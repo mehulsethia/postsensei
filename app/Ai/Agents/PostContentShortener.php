@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Ai\Agents;
 
-use Laravel\Ai\Attributes\Temperature;
+use App\Ai\Concerns\FailsOverTextProviders;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Promptable;
 
-#[Temperature(0.2)]
 class PostContentShortener implements Agent
 {
-    use Promptable;
+    use FailsOverTextProviders, Promptable;
 
     public function __construct(
         public string $platformLabel,

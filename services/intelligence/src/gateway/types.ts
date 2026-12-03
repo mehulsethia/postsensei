@@ -34,15 +34,21 @@ export type Provider = {
     generate: (request: ProviderRequest) => Promise<ProviderResponse>;
 };
 
-/** A failed provider call. `retriable` says whether trying again could help. */
+/**
+ * A failed provider call. `retriable` says whether trying the same provider again could help;
+ * `failover` says the next provider in the chain should take over (a spent free allowance, a
+ * rate limit or no credits), which happens without using up the run's retries.
+ */
 export class ProviderError extends Error {
     readonly code: string;
     readonly retriable: boolean;
+    readonly failover: boolean;
 
-    constructor(code: string, message: string, retriable: boolean) {
+    constructor(code: string, message: string, retriable: boolean, failover = false) {
         super(message);
         this.name = 'ProviderError';
         this.code = code;
         this.retriable = retriable;
+        this.failover = failover;
     }
 }

@@ -130,6 +130,11 @@ function mcpExpectedToolAnnotations(): array
         'get-brand-context-tool' => [true, false, false],
         'add-brand-entry-tool' => [false, false, false],
         'get-platform-playbook-tool' => [true, false, false],
+        'list-content-frameworks-tool' => [true, false, false],
+
+        // Remix (PostSensei): reads any public link, so open world.
+        'read-source-post-tool' => [true, false, true],
+        'list-saved-items-tool' => [true, false, false],
 
         // Carousels (PostSensei)
         'list-carousel-templates-tool' => [true, false, false],

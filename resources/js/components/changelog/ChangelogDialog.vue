@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { useChangelogDialog } from '@/composables/useChangelogDialog';
 import date from '@/date';
+import { filled } from '@/lib/helpers';
 import type { ChangelogEntry, ChangelogReaction } from '@/types/changelog';
 
 const page = usePage();
@@ -42,6 +43,22 @@ const openedIds = ref(new Set<string>());
 const reactions = ref<Record<string, ChangelogReaction | null>>({});
 
 const entries = computed(() => page.props.changelogEntries?.data ?? null);
+
+let lastList: HTMLElement | null = null;
+
+/**
+ * The list, or the one just unmounted: Inertia saves the scroll position a
+ * moment after a scroll, and fails when the list closed in between.
+ */
+const listElement = (): HTMLElement | null => {
+    const list = document.getElementById('changelog-list');
+
+    if (filled(list)) {
+        lastList = list;
+    }
+
+    return lastList;
+};
 
 const isUnseen = (entry: ChangelogEntry): boolean =>
     !entry.seen && !openedIds.value.has(entry.id);
@@ -279,7 +296,7 @@ watch(activeEntry, (entry) => {
                 <InfiniteScroll
                     v-else
                     data="changelogEntries"
-                    items-element="#changelog-list"
+                    :items-element="listElement"
                     only-next
                     preserve-url
                 >

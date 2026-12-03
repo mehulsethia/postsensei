@@ -6,6 +6,7 @@ namespace App\Actions\BrandBrain;
 
 use App\Enums\Intelligence\DraftLength;
 use App\Enums\Intelligence\EntryKind;
+use App\Enums\Intelligence\Framework;
 use App\Enums\Intelligence\Objective;
 use App\Enums\Intelligence\TargetPlatform;
 use App\Exceptions\Intelligence\IntelligenceException;
@@ -119,7 +120,7 @@ class BuildBrandBrainPageProps
     /**
      * @return array<string, list<array<string, mixed>>>
      */
-    private static function options(): array
+    public static function options(): array
     {
         return [
             'kinds' => array_map(fn (EntryKind $kind): array => [
@@ -132,6 +133,7 @@ class BuildBrandBrainPageProps
             'objectives' => array_map(fn (Objective $objective): array => ['value' => $objective->value, 'label' => $objective->label()], Objective::cases()),
             'platforms' => array_map(fn (TargetPlatform $platform): array => ['value' => $platform->value, 'label' => $platform->label()], TargetPlatform::cases()),
             'lengths' => array_map(fn (DraftLength $length): array => ['value' => $length->value, 'label' => $length->label()], DraftLength::cases()),
+            'frameworks' => array_map(fn (Framework $framework): array => $framework->toOption(), Framework::cases()),
         ];
     }
 }

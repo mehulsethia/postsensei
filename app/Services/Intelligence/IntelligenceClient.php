@@ -143,7 +143,51 @@ class IntelligenceClient
             'instructions' => (string) data_get($data, 'instructions', ''),
             'platform' => data_get($data, 'platform'),
             'length' => data_get($data, 'length'),
+            'framework' => data_get($data, 'framework'),
+            'source' => self::sourcePost(data_get($data, 'source')),
+            'mode' => data_get($data, 'mode'),
+            'take' => (string) data_get($data, 'take', ''),
+            'angle' => (string) data_get($data, 'angle', ''),
         ]);
+    }
+
+    /**
+     * Why a source post works and 3 to 5 angles the brand could take on it (Create > Remix).
+     * Recorded and budgeted by the service like a draft.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public function suggestAngles(User $user, Workspace $workspace, string $brandId, array $data): array
+    {
+        return $this->send('POST', '/v1/angles', Ability::DraftGenerate, $user, $workspace, [
+            'brand_id' => $brandId,
+            'idempotency_key' => data_get($data, 'request_key'),
+            'source' => self::sourcePost(data_get($data, 'source')),
+            'platform' => data_get($data, 'platform'),
+        ]);
+    }
+
+    /**
+     * The source post as the service's contract takes it, or null without one.
+     *
+     * @param  array<string, mixed>|null  $source
+     * @return array<string, mixed>|null
+     */
+    private static function sourcePost(?array $source): ?array
+    {
+        if (blank($source)) {
+            return null;
+        }
+
+        return [
+            'network' => data_get($source, 'network'),
+            'url' => data_get($source, 'url'),
+            'author_name' => (string) data_get($source, 'author_name', ''),
+            'author_handle' => (string) data_get($source, 'author_handle', ''),
+            'text' => data_get($source, 'text'),
+            'media_notes' => (string) data_get($source, 'media_notes', ''),
+        ];
     }
 
     /**

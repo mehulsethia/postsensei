@@ -384,7 +384,7 @@ class SocialAccount extends Model
     protected function avatarUrl(): Attribute
     {
         return Attribute::make(
-            get: fn (?string $value) => $value ? Storage::url($value) : null,
+            get: fn (?string $value) => $value ? Storage::disk(config('filesystems.avatars'))->url($value) : null,
         );
     }
 

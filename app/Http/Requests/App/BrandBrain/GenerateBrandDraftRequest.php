@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\App\BrandBrain;
 
 use App\Enums\Intelligence\DraftLength;
+use App\Enums\Intelligence\Framework;
 use App\Enums\Intelligence\Objective;
 use App\Enums\Intelligence\TargetPlatform;
 use Illuminate\Foundation\Http\FormRequest;
@@ -33,6 +34,7 @@ class GenerateBrandDraftRequest extends FormRequest
             'instructions' => ['nullable', 'string', 'max:2000'],
             'platform' => ['required', Rule::enum(TargetPlatform::class)],
             'length' => ['required', Rule::enum(DraftLength::class)],
+            'framework' => ['nullable', Rule::enum(Framework::class)],
         ];
     }
 }

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>PostSensei</title>
+        <link rel="stylesheet" href="ui.css" />
+    </head>
+    <body class="popup">
+        <h1>PostSensei</h1>
+        <p id="status">Checking this page…</p>
+        <button id="import" type="button" disabled>
+            Import saved posts on this page
+        </button>
+        <button id="import-all" class="secondary" type="button" disabled>
+            Import all (scrolls the page)
+        </button>
+        <p id="import-all-off" class="hint">
+            Import all is off. Turn it on in Settings, after reading its
+            warning.
+        </p>
+        <p class="hint">
+            The first sends the posts loaded on this page. Import all scrolls
+            the page for you, at a person's pace: click Stop on the page to end
+            early. Posts already saved are updated, not added twice. At most 100
+            posts per network a day.
+        </p>
+        <p id="result" role="status"></p>
+        <div class="links">
+            <a id="open-saved" href="#">Open Saved in PostSensei</a>
+            <a id="open-settings" href="#">Settings</a>
+        </div>
+        <script src="popup.js"></script>
+    </body>
+</html>

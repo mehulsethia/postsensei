@@ -543,7 +543,7 @@ class Post extends Model
     {
         return Attribute::make(
             get: fn (): ?string => $this->socialAccount?->avatar_url
-                ?: ($this->platform_avatar ? Storage::url($this->platform_avatar) : null),
+                ?: ($this->platform_avatar ? Storage::disk(config('filesystems.avatars'))->url($this->platform_avatar) : null),
         );
     }
 

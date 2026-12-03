@@ -19,6 +19,7 @@ use App\Mcp\Tools\BrandBrain\AddBrandEntryTool;
 use App\Mcp\Tools\BrandBrain\GetBrandContextTool;
 use App\Mcp\Tools\BrandBrain\GetPlatformPlaybookTool;
 use App\Mcp\Tools\BrandBrain\ListBrandsTool;
+use App\Mcp\Tools\BrandBrain\ListContentFrameworksTool;
 use App\Mcp\Tools\Carousel\CreateCarouselTool;
 use App\Mcp\Tools\Carousel\ImportThreadTool;
 use App\Mcp\Tools\Carousel\ListCarouselTemplatesTool;
@@ -65,6 +66,7 @@ use App\Mcp\Tools\Post\RequestMediaUploadTool;
 use App\Mcp\Tools\Post\SetPostRecurrenceTool;
 use App\Mcp\Tools\Post\UpdatePostNoteTool;
 use App\Mcp\Tools\Post\UpdatePostTool;
+use App\Mcp\Tools\Remix\ReadSourcePostTool;
 use App\Mcp\Tools\Repurpose\ActivateRepurposeTool;
 use App\Mcp\Tools\Repurpose\CreateRepurposeTool;
 use App\Mcp\Tools\Repurpose\DeleteRepurposeTool;
@@ -76,6 +78,7 @@ use App\Mcp\Tools\Repurpose\ListRepurposesTool;
 use App\Mcp\Tools\Repurpose\PauseRepurposeTool;
 use App\Mcp\Tools\Repurpose\ResumeRepurposeTool;
 use App\Mcp\Tools\Repurpose\UpdateRepurposeTool;
+use App\Mcp\Tools\Saved\ListSavedItemsTool;
 use App\Mcp\Tools\Signature\CreateSignatureTool;
 use App\Mcp\Tools\Signature\DeleteSignatureTool;
 use App\Mcp\Tools\Signature\ListSignaturesTool;
@@ -346,6 +349,9 @@ function mcpAuthParityTools(): array
         'get-brand-context-tool' => [GetBrandContextTool::class, $everyMember, fn (TestCase $t, array $f) => $t->postJson(route('app.create.brand.drafts.store', MCP_PARITY_BRAND_ID)), fn (array $f) => ['topic' => 'Hiring']],
         'add-brand-entry-tool' => [AddBrandEntryTool::class, $admins, fn (TestCase $t, array $f) => $t->post(route('app.create.brand.entries.store', MCP_PARITY_BRAND_ID), ['kind' => 'voice', 'title' => 'Plain words', 'verification' => 'confirmed', 'sensitivity' => 'normal']), fn (array $f) => ['kind' => 'voice', 'title' => 'Plain words']],
         'get-platform-playbook-tool' => [GetPlatformPlaybookTool::class, $everyMember, fn (TestCase $t, array $f) => $t->getJson(route('app.posts.composer.live')), fn (array $f) => ['platform' => 'linkedin']],
+        'list-content-frameworks-tool' => [ListContentFrameworksTool::class, $everyMember, fn (TestCase $t, array $f) => $t->getJson(route('app.posts.composer.live')), fn (array $f) => []],
+        'read-source-post-tool' => [ReadSourcePostTool::class, $everyMember, fn (TestCase $t, array $f) => $t->postJson(route('app.create.remix.source'), ['url' => 'https://x.com/jack/status/20']), fn (array $f) => ['url' => 'https://x.com/jack/status/20']],
+        'list-saved-items-tool' => [ListSavedItemsTool::class, $everyMember, fn (TestCase $t, array $f) => $t->get(route('app.create.saved.index')), fn (array $f) => []],
         'list-carousel-templates-tool' => [ListCarouselTemplatesTool::class, $everyMember, fn (TestCase $t, array $f) => $t->get(route('app.create.carousels.index')), fn (array $f) => []],
         'create-carousel-tool' => [CreateCarouselTool::class, $everyMember, fn (TestCase $t, array $f) => $t->postJson(route('app.create.carousels.render'), ['format' => 'images', 'slides' => carouselSlides(2)]), fn (array $f) => ['format' => 'images', 'slides' => carouselSlides(2)]],
         'import-thread-tool' => [ImportThreadTool::class, $everyMember, fn (TestCase $t, array $f) => $t->postJson(route('app.create.carousels.import'), ['url' => 'https://x.com/jack/status/20']), fn (array $f) => ['url' => 'https://x.com/jack/status/20']],
@@ -365,6 +371,7 @@ beforeEach(function () {
     Storage::fake();
     Http::fake([
         config('trypost.platforms.x.thread_reader').'/2/thread/*' => Http::response(['status' => ['author' => ['id' => '12', 'screen_name' => 'jack', 'name' => 'jack']], 'thread' => [['text' => 'just setting up my twttr', 'author' => ['id' => '12']]]]),
+        config('trypost.platforms.x.thread_reader').'/2/status/*' => Http::response(['status' => ['id' => '20', 'text' => 'just setting up my twttr', 'author' => ['screen_name' => 'jack', 'name' => 'jack']]]),
         intelligenceUrl('/v1/brands') => Http::response(['data' => [['id' => MCP_PARITY_BRAND_ID, 'name' => 'Brand', 'description' => '', 'status' => 'active', 'entry_count' => 0]]]),
         '*' => Http::response(),
     ]);

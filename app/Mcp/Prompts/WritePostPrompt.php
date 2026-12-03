@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Prompts;
 
+use App\Enums\Intelligence\Framework;
 use App\Enums\Intelligence\Playbook;
 use App\Services\Intelligence\IntelligenceClient;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,7 @@ class WritePostPrompt extends Prompt
         $validated = $request->validate([
             'topic' => ['required', 'string', 'max:2000'],
             'platform' => ['nullable', Rule::enum(Playbook::class)],
+            'framework' => ['nullable', Rule::enum(Framework::class)],
         ]);
 
         $playbook = Playbook::tryFrom((string) data_get($validated, 'platform', ''));
@@ -34,6 +36,7 @@ class WritePostPrompt extends Prompt
             'topic' => data_get($validated, 'topic'),
             'platform' => $playbook?->value,
             'platformLabel' => $playbook?->label() ?? 'social',
+            'framework' => Framework::tryFrom((string) data_get($validated, 'framework', '')),
         ])->render());
     }
 
@@ -45,6 +48,7 @@ class WritePostPrompt extends Prompt
         return [
             new Argument('topic', 'What the post is about.', required: true),
             new Argument('platform', 'linkedin, threads or x.'),
+            new Argument('framework', 'A content framework to follow: '.implode(', ', array_column(Framework::cases(), 'value')).'.'),
         ];
     }
 }

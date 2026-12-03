@@ -27,6 +27,10 @@ Open it from **Create > Brand Brain**.
 
 Every change keeps the previous version. **History** shows who changed what and when, and every draft records exactly which entries it used, so you can always see where a sentence came from.
 
+## Generate
+
+**Generate** writes a draft from a topic, with your goal, network, length and, if you like, a content [framework](remix#frameworks) such as PAS or Before-After-Bridge. To start from someone else's post instead, use [Remix](remix).
+
 ## Several brands
 
 A workspace can hold more than one brand, for example you and your company. Pick the brand when you write.

@@ -33,6 +33,7 @@ use App\Models\RepurposeItem;
 use App\Models\RssFeed;
 use App\Models\RssFeedCollection;
 use App\Models\RssFeedItem;
+use App\Models\SavedItem;
 use App\Models\SocialAccount;
 use App\Models\Subscription;
 use App\Models\SubscriptionItem;
@@ -151,6 +152,7 @@ class AppServiceProvider extends ServiceProvider
             'rssFeed' => RssFeed::class,
             'rssFeedCollection' => RssFeedCollection::class,
             'rssFeedItem' => RssFeedItem::class,
+            'savedItem' => SavedItem::class,
             'postComment' => PostNote::class,
             'postNoteReaction' => PostNoteReaction::class,
             'postTemplate' => PostTemplate::class,

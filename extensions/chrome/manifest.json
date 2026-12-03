@@ -1,0 +1,40 @@
+{
+    "manifest_version": 3,
+    "name": "PostSensei",
+    "short_name": "PostSensei",
+    "version": "0.1.0",
+    "description": "Save posts you like on LinkedIn, X, Instagram and Threads to PostSensei, to remix in your own voice.",
+    "action": {
+        "default_title": "PostSensei",
+        "default_popup": "popup.html"
+    },
+    "options_page": "options.html",
+    "background": {
+        "service_worker": "background.js"
+    },
+    "permissions": ["storage"],
+    "host_permissions": [
+        "https://*.linkedin.com/*",
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://*.instagram.com/*",
+        "https://*.threads.com/*",
+        "https://*.threads.net/*"
+    ],
+    "optional_host_permissions": ["https://*/*", "http://localhost/*"],
+    "content_scripts": [
+        {
+            "matches": [
+                "https://*.linkedin.com/*",
+                "https://x.com/*",
+                "https://twitter.com/*",
+                "https://*.instagram.com/*",
+                "https://*.threads.com/*",
+                "https://*.threads.net/*"
+            ],
+            "js": ["content.js"],
+            "css": ["content.css"],
+            "run_at": "document_idle"
+        }
+    ]
+}

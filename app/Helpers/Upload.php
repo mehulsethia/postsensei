@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 if (! function_exists('uploadFromUrl')) {
     /**
-     * Download an image from URL and upload to storage.
+     * Download an image from URL and upload it to the avatar disk.
      *
      * @param  string|null  $url  The URL to download from
      * @param  string  $directory  The directory to store the file in
@@ -50,7 +50,7 @@ if (! function_exists('uploadFromUrl')) {
                 $extension
             );
 
-            Storage::put($filename, $response->body(), 'public');
+            Storage::disk(config('filesystems.avatars'))->put($filename, $response->body(), 'public');
 
             return $filename;
         } catch (Exception $e) {

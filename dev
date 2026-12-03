@@ -72,7 +72,7 @@ case "${1:-}" in
     status)
         herd php artisan horizon:status --no-interaction
         herd php artisan schedule:list --no-interaction
-        intelligence_url=$(herd php artisan config:show intelligence.url --no-ansi --no-interaction 2>/dev/null | awk '{print $NF}')
+        intelligence_url=$(herd php artisan config:show intelligence.url --no-ansi --no-interaction 2>/dev/null | awk 'NF {print $NF}')
         if curl -fsS "${intelligence_url:-http://127.0.0.1:4100}/ready" >/dev/null 2>&1; then
             echo 'Intelligence service: ready'
         else

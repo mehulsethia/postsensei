@@ -8,7 +8,9 @@ export type CreateTab =
     | 'feeds'
     | 'brand'
     | 'carousels'
-    | 'media';
+    | 'media'
+    | 'remix'
+    | 'saved';
 
 export interface IdeaStage {
     id: string;

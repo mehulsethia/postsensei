@@ -378,6 +378,20 @@ return [
     |
     */
 
+    /*
+    | Create > Saved: where each network serves its official embed of a public post
+    | ("View original"). The post loads from the network itself; nothing is copied.
+    */
+    'saved' => [
+        'embeds' => [
+            'x' => ConfigEnvironment::baseUrl('SAVED_EMBED_X_URL', 'https://platform.twitter.com'),
+            'linkedin' => ConfigEnvironment::baseUrl('SAVED_EMBED_LINKEDIN_URL', 'https://www.linkedin.com'),
+            'instagram' => ConfigEnvironment::baseUrl('SAVED_EMBED_INSTAGRAM_URL', 'https://www.instagram.com'),
+            'threads' => ConfigEnvironment::baseUrl('SAVED_EMBED_THREADS_URL', 'https://www.threads.com'),
+            'youtube' => ConfigEnvironment::baseUrl('SAVED_EMBED_YOUTUBE_URL', 'https://www.youtube-nocookie.com'),
+        ],
+    ],
+
     'rss_feeds' => [
         'poll_interval_minutes' => (int) env('RSS_FEEDS_POLL_INTERVAL_MINUTES', 480),
         'max_backoff_minutes' => (int) env('RSS_FEEDS_MAX_BACKOFF_MINUTES', 1440),
@@ -585,6 +599,8 @@ return [
                 'post_history' => ['scopes' => ['video.list']],
             ],
             'api' => ConfigEnvironment::baseUrl('TIKTOK_API', 'https://open.tiktokapis.com/v2'),
+            // Public oEmbed (caption, author, cover of any public video), read by Create > Remix.
+            'oembed' => ConfigEnvironment::baseUrl('TIKTOK_OEMBED', 'https://www.tiktok.com'),
             // OAuth scopes to request. Trim when the TikTok app lacks a product
             // (e.g. no Display API => drop user.info.profile, user.info.stats,
             // video.list; analytics degrade gracefully, username stays empty).
@@ -603,6 +619,8 @@ return [
                 'post_history' => ['scopes' => [YouTubeScopes::READ]],
             ],
             'data_api' => ConfigEnvironment::baseUrl('YOUTUBE_DATA_API', 'https://www.googleapis.com/youtube/v3'),
+            // Public oEmbed (title, channel, thumbnail of any public video), read by Create > Remix.
+            'oembed' => ConfigEnvironment::baseUrl('YOUTUBE_OEMBED', 'https://www.youtube.com'),
             'analytics_api' => ConfigEnvironment::baseUrl('YOUTUBE_ANALYTICS_API', 'https://youtubeanalytics.googleapis.com/v2'),
             'oauth_api' => ConfigEnvironment::baseUrl('YOUTUBE_OAUTH_API', 'https://oauth2.googleapis.com'),
         ],

@@ -14,6 +14,7 @@ const SCHEMAS: Record<string, { safeParse: (value: unknown) => { success: boolea
     revise_entry: v1.reviseEntryRequest,
     change_entry_status: v1.changeEntryStatusRequest,
     generate_draft: v1.generateDraftRequest,
+    suggest_angles: v1.suggestAnglesRequest,
     update_budget: v1.updateBudgetRequest,
     brand_context: v1.brandContextRequest,
 };

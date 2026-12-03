@@ -209,6 +209,8 @@ test('after saving a post edited from the calendar, a channel drafts tab or the 
     $page->script('new Promise((resolve) => setTimeout(resolve, 500))');
     waitForPath($page, $listPath);
     waitForCondition($page, "!location.search.includes('edit=')");
+    $listQuery = json_encode((string) parse_url($list, PHP_URL_QUERY));
+    waitForCondition($page, "[...new URLSearchParams({$listQuery})].every(([key, value]) => new URLSearchParams(location.search).get(key) === value)");
     $page->assertPathIs($listPath)->assertMissing('@unsaved-changes-dialog');
 
     $page->back();

@@ -19,6 +19,7 @@ use App\Mcp\Tools\BrandBrain\AddBrandEntryTool;
 use App\Mcp\Tools\BrandBrain\GetBrandContextTool;
 use App\Mcp\Tools\BrandBrain\GetPlatformPlaybookTool;
 use App\Mcp\Tools\BrandBrain\ListBrandsTool;
+use App\Mcp\Tools\BrandBrain\ListContentFrameworksTool;
 use App\Mcp\Tools\Carousel\CreateCarouselTool;
 use App\Mcp\Tools\Carousel\ImportThreadTool;
 use App\Mcp\Tools\Carousel\ListCarouselTemplatesTool;
@@ -65,6 +66,7 @@ use App\Mcp\Tools\Post\RequestMediaUploadTool;
 use App\Mcp\Tools\Post\SetPostRecurrenceTool;
 use App\Mcp\Tools\Post\UpdatePostNoteTool;
 use App\Mcp\Tools\Post\UpdatePostTool;
+use App\Mcp\Tools\Remix\ReadSourcePostTool;
 use App\Mcp\Tools\Repurpose\ActivateRepurposeTool;
 use App\Mcp\Tools\Repurpose\CreateRepurposeTool;
 use App\Mcp\Tools\Repurpose\DeleteRepurposeTool;
@@ -76,6 +78,7 @@ use App\Mcp\Tools\Repurpose\ListRepurposesTool;
 use App\Mcp\Tools\Repurpose\PauseRepurposeTool;
 use App\Mcp\Tools\Repurpose\ResumeRepurposeTool;
 use App\Mcp\Tools\Repurpose\UpdateRepurposeTool;
+use App\Mcp\Tools\Saved\ListSavedItemsTool;
 use App\Mcp\Tools\Signature\CreateSignatureTool;
 use App\Mcp\Tools\Signature\DeleteSignatureTool;
 use App\Mcp\Tools\Signature\ListSignaturesTool;
@@ -222,6 +225,9 @@ class TryPostServer extends Server
         GetBrandContextTool::class,
         AddBrandEntryTool::class,
         GetPlatformPlaybookTool::class,
+        ListContentFrameworksTool::class,
+        ReadSourcePostTool::class,
+        ListSavedItemsTool::class,
 
         ListCarouselTemplatesTool::class,
         CreateCarouselTool::class,

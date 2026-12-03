@@ -44,6 +44,7 @@ const http = useHttp({
     instructions: '',
     platform: 'linkedin',
     length: 'medium',
+    framework: '' as string,
 });
 
 const generation = ref<Generation | null>(null);
@@ -62,6 +63,22 @@ const generateDisabled = computed((): boolean => {
     }
 
     return brandArchived.value;
+});
+
+const selectedFramework = computed(() =>
+    props.options.frameworks.find(
+        (framework) => framework.value === http.framework,
+    ),
+);
+
+const frameworkHint = computed((): string => {
+    const framework = selectedFramework.value;
+
+    if (framework === undefined) {
+        return 'The draft takes whatever shape fits the goal.';
+    }
+
+    return `${framework.steps.join(' → ')}. ${framework.best_for}`;
 });
 
 const generateLabel = computed((): string => {
@@ -204,6 +221,32 @@ const openInComposer = (): void => {
                             {{ length.label }}
                         </NativeSelectOption>
                     </NativeSelect>
+                </div>
+                <div class="space-y-2 sm:col-span-2">
+                    <Label for="brand-generate-framework">Framework</Label>
+                    <NativeSelect
+                        id="brand-generate-framework"
+                        v-model="http.framework"
+                        class="w-full"
+                        data-testid="brand-generate-framework"
+                    >
+                        <NativeSelectOption value=""
+                            >No framework</NativeSelectOption
+                        >
+                        <NativeSelectOption
+                            v-for="framework in options.frameworks"
+                            :key="framework.value"
+                            :value="framework.value"
+                        >
+                            {{ framework.label }}
+                        </NativeSelectOption>
+                    </NativeSelect>
+                    <p
+                        class="text-sm text-muted-foreground"
+                        data-testid="brand-generate-framework-hint"
+                    >
+                        {{ frameworkHint }}
+                    </p>
                 </div>
             </div>
 

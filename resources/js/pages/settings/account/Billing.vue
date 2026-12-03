@@ -151,15 +151,28 @@ const tab = ref<BillingTab>(
     ),
 );
 
+const tabUrl = (selected: BillingTab): string => {
+    if (selected === 'plan') {
+        return index.url();
+    }
+
+    return index.url({ query: { tab: selected } });
+};
+
+/**
+ * Shows the tab once its URL is written: the invoices list requests its next
+ * page as soon as it mounts, and Inertia drops a URL change made meanwhile.
+ */
 const selectTab = (value: string | number): void => {
-    tab.value = billingTab(value);
+    const selected = billingTab(value);
 
     router.replace({
-        url: index({
-            query: tab.value === 'plan' ? {} : { tab: tab.value },
-        }).url,
+        url: tabUrl(selected),
         preserveScroll: true,
         preserveState: true,
+        onFinish: () => {
+            tab.value = selected;
+        },
     });
 };
 

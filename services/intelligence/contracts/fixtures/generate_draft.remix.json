@@ -1,0 +1,22 @@
+{
+    "brand_id": "0193a4b2-0000-7000-8000-000000000001",
+    "idempotency_key": "0193a4b2-0000-7000-8000-0000000000ab",
+    "objective": "educate",
+    "pillar_entry_id": null,
+    "topic": "",
+    "instructions": "",
+    "platform": "linkedin",
+    "length": "short",
+    "framework": "pas",
+    "source": {
+        "network": "threads",
+        "url": "https://www.threads.com/@chasehunterdimond/post/DAbc123",
+        "author_name": "Chase Dimond",
+        "author_handle": "chasehunterdimond",
+        "text": "The best social media content frameworks for building authority: AIDA, STAR, FAB, HERO.",
+        "media_notes": "1 image"
+    },
+    "mode": "own_take",
+    "take": "Frameworks help, but only after you have something to say.",
+    "angle": ""
+}

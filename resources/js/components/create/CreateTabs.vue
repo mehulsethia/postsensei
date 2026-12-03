@@ -7,6 +7,8 @@ import { index as carouselsIndex } from '@/routes/app/create/carousels';
 import { index as feedsIndex } from '@/routes/app/create/feeds';
 import { index as ideasIndex } from '@/routes/app/create/ideas';
 import { index as mediaIndex } from '@/routes/app/create/media';
+import { index as remixIndex } from '@/routes/app/create/remix';
+import { index as savedIndex } from '@/routes/app/create/saved';
 import { index as templatesIndex } from '@/routes/app/create/templates';
 import type { SharedData } from '@/types';
 import type { CreateTab } from '@/types/idea';
@@ -28,6 +30,7 @@ const BASE_TABS: Tab[] = [
     { key: 'ideas', href: () => ideasIndex.url() },
     { key: 'templates', href: () => templatesIndex.url() },
     { key: 'feeds', href: () => feedsIndex.url() },
+    { key: 'saved', href: () => savedIndex.url(), label: 'Saved' },
 ];
 
 const CAROUSELS_TAB: Tab = {
@@ -42,6 +45,12 @@ const MEDIA_TAB: Tab = {
     label: 'Media',
 };
 
+const REMIX_TAB: Tab = {
+    key: 'remix',
+    href: () => remixIndex.url(),
+    label: 'Remix',
+};
+
 const BRAND_TAB: Tab = {
     key: 'brand',
     href: () => brandIndex.url(),
@@ -53,7 +62,7 @@ const tabs = computed((): Tab[] => {
         return [...BASE_TABS, CAROUSELS_TAB, MEDIA_TAB];
     }
 
-    return [...BASE_TABS, CAROUSELS_TAB, MEDIA_TAB, BRAND_TAB];
+    return [...BASE_TABS, REMIX_TAB, CAROUSELS_TAB, MEDIA_TAB, BRAND_TAB];
 });
 
 const tabLabel = ($t: (key: string) => string, tab: Tab): string => {

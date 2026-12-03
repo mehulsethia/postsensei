@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+    </head>
+    <body>
+        <main id="timeline" style="min-height: 100vh"></main>
+        <script>
+            // Loads three more bookmarks each time the reader scrolls near the end, nine in all.
+            let loaded = 0;
+            const add = () => {
+                for (let i = 0; i < 3 && loaded < 9; i++, loaded++) {
+                    const article = document.createElement('article');
+                    article.style.height = '400px';
+                    article.innerHTML = `<a href="/author${loaded}"><span>Author ${loaded}</span></a><a href="/author${loaded}/status/${1000 + loaded}">1h</a><div lang="en">Bookmark number ${loaded}</div>`;
+                    document.getElementById('timeline').appendChild(article);
+                }
+            };
+            add();
+            window.addEventListener('scroll', () => {
+                if (
+                    window.innerHeight + window.scrollY >=
+                    document.body.scrollHeight - 200
+                ) {
+                    add();
+                }
+            });
+        </script>
+    </body>
+</html>

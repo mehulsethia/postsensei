@@ -115,7 +115,7 @@ class CarouselPhotos
     public function copyFromStorage(Workspace $workspace, string $path, string $name): ?Media
     {
         try {
-            $bytes = Storage::get($path);
+            $bytes = Storage::disk(config('filesystems.avatars'))->get($path);
         } catch (Throwable) {
             return null;
         }

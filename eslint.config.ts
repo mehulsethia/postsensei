@@ -21,6 +21,8 @@ export default defineConfigWithVueTs(
             'resources/js/routes/**',
             // The Intelligence service is its own TypeScript project with its own checks.
             'services/**',
+            // The Chrome extension is its own TypeScript project (extensions/chrome/tsconfig.json), checked by npm run extension:test.
+            'extensions/**',
         ],
     },
     {

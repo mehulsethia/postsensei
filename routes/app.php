@@ -59,10 +59,12 @@ use App\Http\Controllers\App\PostScheduleController;
 use App\Http\Controllers\App\PostTemplateController;
 use App\Http\Controllers\App\PostTemplatePickerController;
 use App\Http\Controllers\App\ReferralSourceController;
+use App\Http\Controllers\App\RemixController;
 use App\Http\Controllers\App\RepurposeController;
 use App\Http\Controllers\App\RssFeedCollectionController;
 use App\Http\Controllers\App\RssFeedController;
 use App\Http\Controllers\App\RssFeedItemController;
+use App\Http\Controllers\App\SavedItemController;
 use App\Http\Controllers\App\Settings\ConnectedAccountController;
 use App\Http\Controllers\App\Settings\NotificationPreferenceController;
 use App\Http\Controllers\App\Settings\PasswordController;
@@ -391,6 +393,12 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::post('create/ideas/{idea}/duplicate', [IdeaController::class, 'duplicate'])->whereUuid('idea')->name('app.create.ideas.duplicate');
     Route::put('create/ideas/{idea}/move', [IdeaController::class, 'move'])->whereUuid('idea')->name('app.create.ideas.move');
 
+    Route::get('create/saved', [SavedItemController::class, 'index'])->name('app.create.saved.index');
+    Route::post('create/saved', [SavedItemController::class, 'store'])->middleware('throttle:30,1')->name('app.create.saved.store');
+    Route::delete('create/saved/{savedItem}', [SavedItemController::class, 'destroy'])->whereUuid('savedItem')->name('app.create.saved.destroy');
+    Route::post('create/saved/{savedItem}/idea', [SavedItemController::class, 'idea'])->whereUuid('savedItem')->name('app.create.saved.idea');
+    Route::post('create/saved/{savedItem}/remix', [SavedItemController::class, 'remix'])->whereUuid('savedItem')->middleware('throttle:30,1')->name('app.create.saved.remix');
+
     // Brand Brain (PostSensei Phase 2). Ids are the Intelligence service's; it scopes
     // every read and write to the current workspace through a signed assertion.
     Route::middleware(EnsureIntelligenceEnabled::class)->group(function (): void {
@@ -403,6 +411,13 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
         Route::post('create/brand/{brand}/entries/{entry}/status', [BrandEntryController::class, 'status'])->whereUuid(['brand', 'entry'])->name('app.create.brand.entries.status');
         Route::get('create/brand/{brand}/entries/{entry}/history', [BrandEntryController::class, 'history'])->whereUuid(['brand', 'entry'])->name('app.create.brand.entries.history');
         Route::post('create/brand/{brand}/drafts', BrandDraftController::class)->whereUuid('brand')->middleware('throttle:20,1')->name('app.create.brand.drafts.store');
+
+        // Create > Remix: a post someone published, drafted again in the brand's voice.
+        Route::get('create/remix', [RemixController::class, 'index'])->name('app.create.remix.index');
+        Route::post('create/remix/source', [RemixController::class, 'source'])->middleware('throttle:30,1')->name('app.create.remix.source');
+        Route::post('create/remix/screenshot', [RemixController::class, 'screenshot'])->middleware('throttle:20,1')->name('app.create.remix.screenshot');
+        Route::post('create/remix/{brand}/angles', [RemixController::class, 'angles'])->whereUuid('brand')->middleware('throttle:20,1')->name('app.create.remix.angles');
+        Route::post('create/remix/{brand}/drafts', [RemixController::class, 'drafts'])->whereUuid('brand')->middleware('throttle:20,1')->name('app.create.remix.drafts');
     });
 
     Route::get('create/feeds', [RssFeedController::class, 'index'])->name('app.create.feeds.index');

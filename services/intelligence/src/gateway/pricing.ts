@@ -22,6 +22,23 @@ const PRICES: Record<string, Price> = {
         outputMicrosPerMillion: 4_000_000,
         synthetic: true,
     },
+    // gpt-6-luna as listed by the Experiential Labs model catalog (GET /v1/models) on
+    // December 2, 2026. Calls inside the gateway's free daily allowance report a cost of 0, which
+    // is recorded as the actual cost; the estimate only sizes the budget reservation.
+    'explabs:gpt-6-luna': {
+        version: 'explabs-catalog-2026-12-02',
+        inputMicrosPerMillion: 100_000,
+        outputMicrosPerMillion: 500_000,
+        synthetic: false,
+    },
+    // The same model billed by OpenAI directly once the free allowance is spent. Taken from the
+    // gateway's catalog, which passes OpenAI's price through; confirm on openai.com/api/pricing.
+    'openai:gpt-6-luna': {
+        version: 'explabs-catalog-2026-12-02',
+        inputMicrosPerMillion: 100_000,
+        outputMicrosPerMillion: 500_000,
+        synthetic: false,
+    },
 };
 
 export const priceFor = (provider: string, model: string): Price => {
