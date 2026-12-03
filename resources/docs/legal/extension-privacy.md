@@ -49,7 +49,7 @@ The API key is only ever sent to your PostSensei address. None of these settings
 
 The extension sends the posts you save to the PostSensei address you entered in its settings, over HTTPS, with your API key.
 
-- **PostSensei hosted by us:** saved posts are stored in our database, hosted by [hosting provider] in [region]. Image copies are stored by [storage provider, for example Cloudflare R2] in [region]. We copy images when a post is saved because networks' image links expire.
+- **PostSensei hosted by us:** saved posts are stored in our database, hosted by [hosting provider] in [region]. A small preview copy of each saved post's first image is stored by [storage provider, for example Cloudflare R2] in [region]. We copy it because networks' image links expire.
 - **PostSensei run by you or your organisation:** the posts go to that server, and whoever runs it controls them. We receive nothing.
 
 ## How saved posts are used

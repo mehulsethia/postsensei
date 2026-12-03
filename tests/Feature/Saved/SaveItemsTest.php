@@ -128,26 +128,71 @@ test('each new item queues the copy of its images', function () {
     Queue::assertPushed(CopySavedItemImages::class, 2);
 });
 
-test('the image copy stores each reachable image and skips the rest', function () {
+test('only the card\'s image is copied, as a JPEG preview at most 600 pixels wide', function () {
     Queue::fake();
-    $jpeg = UploadedFile::fake()->image('photo.jpg', 40, 40)->getContent();
+    $large = UploadedFile::fake()->image('photo.png', 1600, 900)->getContent();
     Http::fake([
-        'https://pbs.twimg.com/media/ok.jpg' => Http::response($jpeg, 200, ['Content-Type' => 'image/jpeg']),
-        'https://pbs.twimg.com/media/gone.jpg' => Http::response('', 404),
+        'https://pbs.twimg.com/media/first.png' => Http::response($large, 200, ['Content-Type' => 'image/png']),
+        'https://pbs.twimg.com/media/second.jpg' => Http::response($large, 200, ['Content-Type' => 'image/png']),
     ]);
 
     $item = SaveItems::execute($this->workspace, $this->user, CaptureSource::Extension, [[...$this->post, 'media' => [
-        ['type' => 'image', 'url' => 'https://pbs.twimg.com/media/ok.jpg', 'poster_url' => null, 'alt' => ''],
-        ['type' => 'image', 'url' => 'https://pbs.twimg.com/media/gone.jpg', 'poster_url' => null, 'alt' => ''],
+        ['type' => 'image', 'url' => 'https://pbs.twimg.com/media/first.png', 'poster_url' => null, 'alt' => ''],
+        ['type' => 'image', 'url' => 'https://pbs.twimg.com/media/second.jpg', 'poster_url' => null, 'alt' => ''],
     ]]])['created'][0];
 
     (new CopySavedItemImages($item))->handle();
 
     $media = $item->fresh()->media;
+    $size = getimagesizefromstring(Storage::get($media[0]['stored_path']));
 
-    expect($media[0]['stored_path'])->toStartWith("saved/{$this->workspace->id}/{$item->id}/")
+    expect($media[0]['stored_path'])->toBe("saved/{$this->workspace->id}/{$item->id}/1.jpg")
+        ->and($size[0])->toBe(600)
+        ->and($size[1])->toBe(338)
+        ->and($size['mime'])->toBe('image/jpeg')
         ->and($media[1]['stored_path'])->toBeNull();
-    Storage::assertExists($media[0]['stored_path']);
+    Http::assertSentCount(1);
+});
+
+test('a small image is copied without being enlarged', function () {
+    Queue::fake();
+    Http::fake(['https://pbs.twimg.com/media/ok.jpg' => Http::response(UploadedFile::fake()->image('photo.jpg', 40, 40)->getContent(), 200, ['Content-Type' => 'image/jpeg'])]);
+
+    $item = SaveItems::execute($this->workspace, $this->user, CaptureSource::Extension, [[...$this->post, 'media' => [
+        ['type' => 'image', 'url' => 'https://pbs.twimg.com/media/ok.jpg', 'poster_url' => null, 'alt' => ''],
+    ]]])['created'][0];
+
+    (new CopySavedItemImages($item))->handle();
+
+    expect(getimagesizefromstring(Storage::get($item->fresh()->media[0]['stored_path']))[0])->toBe(40);
+});
+
+test('an image that cannot be fetched keeps its link and no copy', function () {
+    Queue::fake();
+    Http::fake(['https://pbs.twimg.com/media/gone.jpg' => Http::response('', 404)]);
+
+    $item = SaveItems::execute($this->workspace, $this->user, CaptureSource::Extension, [[...$this->post, 'media' => [
+        ['type' => 'image', 'url' => 'https://pbs.twimg.com/media/gone.jpg', 'poster_url' => null, 'alt' => ''],
+    ]]])['created'][0];
+
+    (new CopySavedItemImages($item))->handle();
+
+    expect($item->fresh()->media[0])->toMatchArray(['url' => 'https://pbs.twimg.com/media/gone.jpg', 'stored_path' => null]);
+});
+
+test('a post that leads with a video copies no image', function () {
+    Queue::fake();
+    Http::fake();
+
+    $item = SaveItems::execute($this->workspace, $this->user, CaptureSource::Extension, [[...$this->post, 'media' => [
+        ['type' => 'video', 'url' => 'https://video.example/v.mp4', 'poster_url' => 'https://pbs.twimg.com/media/poster.jpg', 'alt' => ''],
+        ['type' => 'image', 'url' => 'https://pbs.twimg.com/media/later.jpg', 'poster_url' => null, 'alt' => ''],
+    ]]])['created'][0];
+
+    (new CopySavedItemImages($item))->handle();
+
+    expect($item->fresh()->media[1]['stored_path'])->toBeNull();
+    Http::assertNothingSent();
 });
 
 test('deleting an item deletes its stored images', function () {

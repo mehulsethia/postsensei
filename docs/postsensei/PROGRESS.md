@@ -32,6 +32,8 @@ Follow-up the same day: saving a post again changes it only when its text, autho
 
 Follow-up: **View original** on a saved post opens the network's official embed in a dialog (X, LinkedIn, Instagram, Threads, YouTube; `SavedEmbed`, hosts in `trypost.saved.embeds`), so reels play and images show as they are without being copied; the frame loads only when opened. TikTok's embed player stayed blank in testing and is left out. Each embed format was checked in Chrome against real posts. Validation: Saved unit and feature 56, Create Saved browser 4. The full suites were not rerun.
 
+Follow-up: to keep storage small, a saved post now copies only its card's image (the first, when the post leads with one) as a JPEG at most 600 px wide, about 50 KB instead of up to four full images. Items saved before keep their copies. Validation: Saved, API, MCP and Remix tests 101. The full suites were not rerun.
+
 Founder actions before releasing the extension: fill in the bracketed details of the two legal pages and have a lawyer review them, set the public docs address in `extensions/chrome/src/links.ts`, and use the privacy policy URL in the Chrome Web Store listing.
 
 ## Create > Remix and content frameworks (December 2, 2026)

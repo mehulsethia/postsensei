@@ -34,7 +34,7 @@ The extension acts only when you click. It reads the posts on your screen and se
 
 Search by words in the post or the author, or filter by network.
 
-Images are copied when a post is saved, because networks' image links expire after a few days. They still belong to their creators: use them only with permission, or credit them.
+A small preview of a post's first image is copied when it is saved, because networks' image links expire after a few days; **View original** shows the rest. They still belong to their creators: use them only with permission, or credit them.
 
 Claude can read your saved posts too (`list-saved-items-tool`) and draft from them.
 
