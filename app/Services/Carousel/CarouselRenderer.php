@@ -101,6 +101,7 @@ class CarouselRenderer
             '--mute-audio',
             '--force-device-scale-factor=1',
             "--user-data-dir={$directory}/profile",
+            ...$this->sandboxArguments(),
             ...$arguments,
         ]);
 
@@ -113,5 +114,21 @@ class CarouselRenderer
         }
 
         throw CarouselRenderException::failed(trim($result->errorOutput()));
+    }
+
+    /**
+     * Chrome refuses to start as root with its sandbox on, which is how the queue workers run in
+     * the Docker image. An install turns the sandbox off there (`CAROUSEL_CHROME_NO_SANDBOX`);
+     * the container stays the isolation, and the document can load nothing (see the class).
+     *
+     * @return list<string>
+     */
+    private function sandboxArguments(): array
+    {
+        if (config('carousels.no_sandbox')) {
+            return ['--no-sandbox'];
+        }
+
+        return [];
     }
 }

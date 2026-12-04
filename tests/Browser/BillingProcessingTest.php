@@ -39,7 +39,7 @@ test('a subscription started from billing returns to billing, not the onboarding
     config(['trypost.self_hosted' => false]);
 
     $user = billingProcessingSubscriber();
-    Plan::query()->whereKey($user->account->plan_id)->update(['stripe_monthly_price_id' => 'price_123']);
+    Plan::query()->whereKey($user->account->plan_id)->update(['dodo_monthly_product_id' => 'pdt_month']);
     $this->actingAs($user->fresh());
 
     $billingPath = route('app.billing.index', absolute: false);

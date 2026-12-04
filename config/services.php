@@ -61,6 +61,12 @@ return [
         'redirect' => env('TIKTOK_CLIENT_REDIRECT'),
     ],
 
+    // Dodo Payments (billing). The host is trypost.dodo.api.
+    'dodo' => [
+        'api_key' => env('DODO_PAYMENTS_API_KEY'),
+        'webhook_secret' => env('DODO_PAYMENTS_WEBHOOK_KEY'),
+    ],
+
     // Google OAuth (used for YouTube)
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),

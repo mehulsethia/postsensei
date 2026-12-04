@@ -104,7 +104,8 @@ FROM composer-deps AS asset-build
 # Node 22 for Vite + npm scripts.
 RUN apk add --no-cache nodejs npm
 
-ARG VITE_APP_NAME=TryPost
+ARG VITE_APP_NAME=PostSensei
+ARG VITE_DOCS_URL=
 ARG VITE_REVERB_APP_KEY=
 ARG VITE_REVERB_HOST=localhost
 ARG VITE_REVERB_PORT=8080
@@ -119,6 +120,7 @@ ENV APP_KEY=base64:c3R1Yi13YXlmaW5kZXItZ2VuLWtleS1mb3ItYnVpbGRpbmctYXNzZXRzMA== 
     APP_DEBUG=false \
     APP_URL=http://localhost \
     VITE_APP_NAME=${VITE_APP_NAME} \
+    VITE_DOCS_URL=${VITE_DOCS_URL} \
     VITE_REVERB_APP_KEY=${VITE_REVERB_APP_KEY} \
     VITE_REVERB_HOST=${VITE_REVERB_HOST} \
     VITE_REVERB_PORT=${VITE_REVERB_PORT} \
@@ -180,6 +182,13 @@ ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 # Stage 7: production — self-contained image for self-hosters
 # ----------------------------------------------------------------------------
 FROM system-base AS production
+
+# Headless Chromium draws carousels (config/carousels.php). Liberation stands in for
+# Helvetica and Arial, Noto covers other scripts and emoji. Point CAROUSEL_CHROME_BINARY
+# at /usr/bin/chromium-browser and set CAROUSEL_CHROME_NO_SANDBOX=true, since the queue
+# workers run as root in this image.
+RUN apk add --no-cache chromium font-liberation font-noto font-noto-emoji \
+    && rm -rf /var/cache/apk/*
 
 # php-fpm runs as www-data (Alpine default pool config) — that's the user
 # storage and bootstrap/cache must be owned by, so Laravel can write logs,

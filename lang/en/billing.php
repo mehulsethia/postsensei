@@ -80,10 +80,10 @@ return [
     'subscription' => [
         'title' => 'Payment methods',
         'default' => 'Default',
-        'description' => 'Update your card or billing details on Stripe.',
+        'description' => 'Update your card or billing details in the billing portal.',
         'no_payment_method' => 'No payment method on file yet.',
         'expires_on' => 'Expires :month/:year',
-        'manage_stripe' => 'Manage on Stripe',
+        'manage_billing' => 'Manage billing',
     ],
 
     'tabs' => [
@@ -105,6 +105,7 @@ return [
 
     'flash' => [
         'plan_changed' => 'You are now on the :plan plan.',
+        'plan_change_failed' => 'Couldn\'t change your plan: the payment didn\'t go through. Update your card in Manage billing and try again.',
         'cannot_manage' => 'Only the account owner can manage billing.',
         'too_many_workspaces' => 'You have :count workspaces. This plan includes :limit — delete the extras before switching.',
         'subscription_required' => 'An active subscription is required to use AI features.',

@@ -80,10 +80,10 @@ return [
     'subscription' => [
         'title' => 'طرق الدفع',
         'default' => 'افتراضية',
-        'description' => 'حدّث بطاقتك أو بيانات الفوترة على Stripe.',
+        'description' => 'حدّث بطاقتك أو بيانات الفوترة في بوابة الفوترة.',
         'no_payment_method' => 'لا توجد طريقة دفع مسجّلة بعد.',
         'expires_on' => 'تنتهي في :month/:year',
-        'manage_stripe' => 'الإدارة عبر Stripe',
+        'manage_billing' => 'إدارة الفوترة',
     ],
 
     'tabs' => [
@@ -105,6 +105,7 @@ return [
 
     'flash' => [
         'plan_changed' => 'أنت الآن على خطة :plan.',
+        'plan_change_failed' => 'تعذّر تغيير خطتك: لم تنجح عملية الدفع. حدّث بطاقتك من «إدارة الفوترة» وحاول مجددًا.',
         'cannot_manage' => 'يمكن لمالك الحساب فقط إدارة الفوترة.',
         'too_many_workspaces' => 'لديك :count من مساحات العمل. تتضمن هذه الخطة :limit — احذف الزائدة قبل التبديل.',
         'subscription_required' => 'يلزم وجود اشتراك نشط لاستخدام ميزات الذكاء الاصطناعي.',

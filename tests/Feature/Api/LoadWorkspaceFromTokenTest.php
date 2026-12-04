@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Models\AccessToken;
-use App\Models\Account;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Support\Facades\DB;
@@ -54,7 +53,7 @@ test('rejects a personal access token after its stored expiration', function () 
 test('allows personal access tokens without a subscription in self-hosted mode', function () {
     config(['trypost.self_hosted' => true]);
 
-    expect($this->user->account->subscribed(Account::SUBSCRIPTION_NAME))->toBeFalse();
+    expect($this->user->account->subscribed())->toBeFalse();
 
     $this->withHeaders(['Authorization' => 'Bearer '.$this->plainToken])
         ->getJson(route('api.workspace.show'))
@@ -504,7 +503,7 @@ test('allows api requests during a trial without a card', function () {
     ]);
 
     expect($this->user->account->fresh()->hasAppAccess())->toBeTrue()
-        ->and($this->user->account->fresh()->subscribed(Account::SUBSCRIPTION_NAME))->toBeFalse();
+        ->and($this->user->account->fresh()->subscribed())->toBeFalse();
 
     $this->withHeaders(['Authorization' => 'Bearer '.$this->plainToken])
         ->getJson(route('api.workspace.show'))

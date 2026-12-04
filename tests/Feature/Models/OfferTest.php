@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Enums\Billing\SubscriptionStatus;
 use App\Models\Account;
 use App\Models\Offer;
+use App\Models\Subscription;
 
 test('an offer that started and has no end is available', function () {
     $offer = Offer::factory()->create();
@@ -87,11 +89,10 @@ test('an offer the account redeemed is no longer available to it, only to others
 test('a first-subscription offer is not available to an account that was billed before', function () {
     $offer = Offer::factory()->firstSubscriptionOnly()->create();
     $account = Account::factory()->create();
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_former',
-        'stripe_status' => 'canceled',
-        'stripe_price' => 'price_monthly_test',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_former',
+        'status' => SubscriptionStatus::Cancelled,
+        'dodo_product_id' => 'pdt_monthly_test',
     ]);
 
     expect(Offer::availableTo($account)->whereKey($offer->id)->exists())->toBeFalse()

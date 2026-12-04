@@ -20,5 +20,5 @@ test('new signup does not create a trial before checkout', function () {
 
     expect($user->account->plan_id)->toBeNull();
     expect($user->account->trial_ends_at)->toBeNull();
-    expect($user->account->stripe_id)->toBeNull();
+    expect($user->account->dodo_customer_id)->toBeNull();
 });

@@ -16,10 +16,7 @@ import {
     takenSlots as composerTakenSlots,
 } from '@/routes/app/posts/composer';
 import type { PinterestBoardsPayload, SharedData } from '@/types';
-import type {
-    ChannelTikTokCreatorInfo,
-    SidebarChannel,
-} from '@/types/channel';
+import type { ChannelTikTokCreatorInfo, SidebarChannel } from '@/types/channel';
 import {
     Platform,
     type PlatformConfig,
@@ -60,11 +57,14 @@ interface ComposerLiveState {
     /** Whether a Pinterest or TikTok channel's own data has arrived. */
     accountLoaded: (accountId: string) => boolean;
     /** The instants already held on a channel between two UTC instants. */
-    takenSlots: (accountId: string, from: string, to: string) => Promise<string[]>;
+    takenSlots: (
+        accountId: string,
+        from: string,
+        to: string,
+    ) => Promise<string[]>;
 }
 
-const composerLiveKey: InjectionKey<ComposerLiveState> =
-    Symbol('composerLive');
+const composerLiveKey: InjectionKey<ComposerLiveState> = Symbol('composerLive');
 
 /**
  * The per-open data: the bundle check, each Pinterest and TikTok channel's
@@ -100,9 +100,7 @@ const refreshedBundle = shallowRef<{
 export const useComposerData = () => {
     const page = usePage<SharedData>();
     const http = useHttp<Record<string, never>, ComposerLiveData>({});
-    const accountHttp = useHttp<Record<string, never>, ComposerAccountData>(
-        {},
-    );
+    const accountHttp = useHttp<Record<string, never>, ComposerAccountData>({});
     const slotsHttp = useHttp<Record<string, never>, { takenSlots: string[] }>(
         {},
     );

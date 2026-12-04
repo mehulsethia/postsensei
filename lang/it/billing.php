@@ -80,10 +80,10 @@ return [
     'subscription' => [
         'title' => 'Metodi di pagamento',
         'default' => 'Predefinito',
-        'description' => 'Aggiorna la carta o i dati di fatturazione su Stripe.',
+        'description' => 'Aggiorna la carta o i dati di fatturazione nel portale di fatturazione.',
         'no_payment_method' => 'Nessun metodo di pagamento ancora registrato.',
         'expires_on' => 'Scade il :month/:year',
-        'manage_stripe' => 'Gestisci su Stripe',
+        'manage_billing' => 'Gestisci fatturazione',
     ],
 
     'tabs' => [
@@ -105,6 +105,7 @@ return [
 
     'flash' => [
         'plan_changed' => 'Ora sei sul piano :plan.',
+        'plan_change_failed' => 'Impossibile cambiare piano: il pagamento non è andato a buon fine. Aggiorna la carta in «Gestisci fatturazione» e riprova.',
         'cannot_manage' => 'Solo il proprietario dell\'account può gestire la fatturazione.',
         'too_many_workspaces' => 'Hai :count workspace. Questo piano ne include :limit — elimina quelli extra prima di cambiare.',
         'subscription_required' => 'È richiesto un abbonamento attivo per usare le funzioni IA.',

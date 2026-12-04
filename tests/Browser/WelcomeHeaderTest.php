@@ -45,7 +45,7 @@ test('the software step goes back to goals, the step right before it', function 
         ->assertNoJavaScriptErrors();
 });
 
-test('the software step shows each competitor by its logo and the other options by an icon', function () {
+test('the software step shows each competitor by its initial and the other options by an icon', function () {
     config(['trypost.self_hosted' => false]);
 
     $this->actingAs(welcomeHeaderOwner());
@@ -57,12 +57,13 @@ test('the software step shows each competitor by its logo and the other options 
             continue;
         }
 
-        waitForState($page, "@welcome-software-{$software->value}-logo", 'element.complete && element.naturalWidth > 0');
-        $page->assertScript("document.querySelector('[data-testid=\"welcome-software-{$software->value}-logo\"]').naturalWidth > 0");
+        $initial = mb_substr((string) $software->brandName(), 0, 1);
+        waitForText($page, "@welcome-software-{$software->value}-monogram", $initial);
+        $page->assertMissing("@welcome-software-{$software->value}-logo");
     }
 
-    $page->assertMissing('@welcome-software-none-logo')
-        ->assertMissing('@welcome-software-other-logo')
+    $page->assertMissing('@welcome-software-none-monogram')
+        ->assertMissing('@welcome-software-other-monogram')
         ->assertVisible('@welcome-software-none-icon')
         ->assertVisible('@welcome-software-other-icon')
         ->assertNoJavaScriptErrors();

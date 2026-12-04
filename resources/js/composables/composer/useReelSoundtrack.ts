@@ -82,8 +82,7 @@ export const providePreviewSoundtrack = (
 ): void => {
     provide(PREVIEW_SOUNDTRACK, {
         playing: computed(
-            () =>
-                Boolean(audio()?.id) && playingAudioId.value === audio()?.id,
+            () => Boolean(audio()?.id) && playingAudioId.value === audio()?.id,
         ),
         videoVolume: computed(() => (audio()?.video_volume ?? 100) / 100),
         start: () => {

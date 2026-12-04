@@ -8,9 +8,8 @@ import SettingsSection from '@/components/settings/SettingsSection.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-    browserIconUrl,
-    isMonochromeOsIcon,
-    osIconUrl,
+    browserIcon,
+    osIcon,
     parseBrowserName,
     parseOsName,
 } from '@/lib/userAgent';
@@ -62,12 +61,16 @@ const openLogoutDialog = (): void => {
                 data-test="session-row"
             >
                 <template #media>
-                    <img
-                        :src="browserIconUrl(session.user_agent)"
-                        :alt="parseBrowserName(session.user_agent)"
-                        class="size-9 shrink-0 object-contain"
-                        :data-testid="`session-browser-icon-${session.id}`"
-                    />
+                    <span
+                        class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground"
+                    >
+                        <component
+                            :is="browserIcon(session.user_agent)"
+                            class="size-5"
+                            :aria-label="parseBrowserName(session.user_agent)"
+                            :data-testid="`session-browser-icon-${session.id}`"
+                        />
+                    </span>
                 </template>
                 <p
                     class="flex min-w-0 items-center gap-1.5 text-sm leading-tight text-foreground"
@@ -79,15 +82,10 @@ const openLogoutDialog = (): void => {
                         <span class="text-muted-foreground">
                             {{ $t('settings.profile.sessions.on') }}
                         </span>
-                        <img
-                            :src="osIconUrl(session.user_agent)"
-                            alt=""
-                            class="size-4 shrink-0 object-contain"
-                            :class="{
-                                'dark:invert': isMonochromeOsIcon(
-                                    session.user_agent,
-                                ),
-                            }"
+                        <component
+                            :is="osIcon(session.user_agent)"
+                            class="size-4 shrink-0 text-muted-foreground"
+                            aria-hidden="true"
                             :data-testid="`session-os-icon-${session.id}`"
                         />
                         <span class="truncate text-muted-foreground">

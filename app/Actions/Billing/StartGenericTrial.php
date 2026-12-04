@@ -19,9 +19,9 @@ use Illuminate\Support\Facades\DB;
 class StartGenericTrial
 {
     /**
-     * Starts an offer's trial without a card: Cashier's generic trial on
-     * `accounts.trial_ends_at`, with nothing created in Stripe. The account
-     * has app access until it ends, and subscribes through Checkout from
+     * Starts an offer's trial without a card: the app's own trial on
+     * `accounts.trial_ends_at`, with nothing created at Dodo. The account
+     * has app access until it ends, and subscribes through checkout from
      * billing to keep it. A second submit while it runs starts nothing.
      */
     public static function execute(User $user, Plan $plan, Offer $offer): void
@@ -29,7 +29,7 @@ class StartGenericTrial
         $account = DB::transaction(function () use ($user, $plan, $offer): ?Account {
             $account = Account::query()->lockForUpdate()->find($user->account_id);
 
-            if ($account->onGenericTrial() || $account->subscribed(Account::SUBSCRIPTION_NAME)) {
+            if ($account->onGenericTrial() || $account->subscribed()) {
                 return null;
             }
 

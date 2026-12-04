@@ -7,6 +7,7 @@ use App\Actions\Analytics\ResolveAnalyticsAccountKey;
 use App\Dto\Analytics\TryPostPublicationIdentity;
 use App\Enums\Analytics\SyncCollector;
 use App\Enums\Analytics\SyncStatus;
+use App\Enums\Billing\SubscriptionStatus;
 use App\Enums\PostPlatform\ContentType;
 use App\Enums\SocialAccount\Platform;
 use App\Jobs\Analytics\BackfillAccountPublications;
@@ -16,12 +17,12 @@ use App\Jobs\Analytics\CollectPublicationMetrics;
 use App\Jobs\Analytics\DiscoverAccountPublications;
 use App\Jobs\Analytics\FinalizeAccountDailySnapshot;
 use App\Jobs\Analytics\SyncTryPostPublication;
-use App\Models\Account;
 use App\Models\AnalyticsAccountDailySnapshot;
 use App\Models\AnalyticsPublication;
 use App\Models\AnalyticsSyncState;
 use App\Models\Post;
 use App\Models\SocialAccount;
+use App\Models\Subscription;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
@@ -94,12 +95,12 @@ test('publication discovery skips accounts without app access', function () {
 
 test('a canceled subscription still in its paid period keeps analytics', function () {
     $account = analyticsAccount(false);
-    $account->workspace->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_grace',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account->workspace->account)->create([
+        'dodo_subscription_id' => 'sub_grace',
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
         'ends_at' => now()->addDays(5),
+        'cancel_at_next_billing_date' => true,
     ]);
     Bus::fake([CollectAccountDailySnapshot::class]);
 

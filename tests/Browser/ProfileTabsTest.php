@@ -72,9 +72,9 @@ test('each session shows its browser and system icons under the log out button',
     $page = visit(route('app.profile.edit', ['tab' => 'sessions']));
     waitFor($page, '@session-browser-icon-firefox-on-windows');
 
-    $page->assertAttribute('@session-browser-icon-firefox-on-windows', 'src', '/images/browsers/firefox.svg')
-        ->assertAttribute('@session-os-icon-firefox-on-windows', 'src', '/images/os/windows.png')
-        ->assertSeeIn('@session-last-activity-firefox-on-windows', 'Last activity 1 hour ago');
+    waitForState($page, '@session-browser-icon-firefox-on-windows', "element.classList.contains('tabler-icon-brand-firefox')");
+    waitForState($page, '@session-os-icon-firefox-on-windows', "element.classList.contains('tabler-icon-brand-windows')");
+    $page->assertSeeIn('@session-last-activity-firefox-on-windows', 'Last activity 1 hour ago');
 
     expect($page->script(<<<'JS'
         (() => {
@@ -86,7 +86,7 @@ test('each session shows its browser and system icons under the log out button',
     $page->assertNoJavaScriptErrors();
 });
 
-test('the apple logo of a mac session turns light on the dark theme', function () {
+test('the apple icon of a mac session is drawn in the light text color on the dark theme', function () {
     config(['session.driver' => 'database']);
     $user = User::factory()->create(['theme' => Theme::Dark]);
     DB::table(config('session.table', 'sessions'))->insert([
@@ -102,7 +102,14 @@ test('the apple logo of a mac session turns light on the dark theme', function (
     $page = visit(route('app.profile.edit', ['tab' => 'sessions']));
     waitFor($page, '@session-os-icon-safari-on-mac');
 
-    expect($page->script('getComputedStyle(document.querySelector(\'[data-testid="session-os-icon-safari-on-mac"]\')).filter'))->toBe('invert(1)');
+    waitForState($page, '@session-os-icon-safari-on-mac', "element.classList.contains('tabler-icon-brand-apple')");
+    expect($page->script(<<<'JS'
+        (() => {
+            const [red, green, blue] = getComputedStyle(document.querySelector('[data-testid="session-os-icon-safari-on-mac"]')).color.match(/[\d.]+/g).map(Number);
+
+            return (red + green + blue) / 3 > 128;
+        })()
+    JS))->toBeTrue();
     $page->assertNoJavaScriptErrors();
 });
 

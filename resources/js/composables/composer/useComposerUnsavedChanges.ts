@@ -23,7 +23,9 @@ interface ComposerUnsavedChangesOptions {
  * volumes only. Its name, cover and preview come with the id, and the composer
  * fills them in or renews them on its own, so they never count as a change.
  */
-const withoutTrackDetails = (meta: Record<string, any>): Record<string, any> => {
+const withoutTrackDetails = (
+    meta: Record<string, any>,
+): Record<string, any> => {
     const audio = meta.audio as InstagramAudio | null | undefined;
 
     if (!audio) return meta;

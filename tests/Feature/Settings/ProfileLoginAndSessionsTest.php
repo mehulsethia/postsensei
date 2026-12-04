@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Models\Workspace;
 use App\Support\Auth\PasswordRequirements;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -36,6 +37,45 @@ test('password can be updated', function () {
         ->assertRedirect(route('app.profile.edit', ['tab' => 'login']));
 
     expect(Hash::check(strongPassword(), $user->refresh()->password))->toBeTrue();
+});
+
+test('requests to other rate-limited routes never use up the password change limit', function () {
+    $user = User::factory()->create();
+    $workspace = Workspace::factory()->create(['account_id' => $user->account_id, 'user_id' => $user->id]);
+    $workspace->members()->attach($user->id, membershipPivot('admin'));
+    $user->update(['current_workspace_id' => $workspace->id]);
+    subscribeAccount($user->account);
+
+    foreach (range(1, 6) as $attempt) {
+        $this->actingAs($user)
+            ->postJson(route('app.tours.store'), ['tour' => 'publish.views', 'outcome' => 'completed', 'step' => 1, 'steps' => 1])
+            ->assertSuccessful();
+    }
+
+    $this->actingAs($user)
+        ->from(route('app.profile.edit', ['tab' => 'login']))
+        ->put(route('app.profile.password.update'), [
+            'current_password' => 'password',
+            'password' => strongPassword(),
+            'password_confirmation' => strongPassword(),
+        ])
+        ->assertRedirect(route('app.profile.edit', ['tab' => 'login']));
+
+    expect(Hash::check(strongPassword(), $user->refresh()->password))->toBeTrue();
+});
+
+test('the password change keeps its own limit of six a minute', function () {
+    $user = User::factory()->create();
+
+    foreach (range(1, 6) as $attempt) {
+        $this->actingAs($user)
+            ->put(route('app.profile.password.update'), ['current_password' => 'wrong'])
+            ->assertRedirect();
+    }
+
+    $this->actingAs($user)
+        ->put(route('app.profile.password.update'), ['current_password' => 'wrong'])
+        ->assertTooManyRequests();
 });
 
 test('password cannot be updated to a weak or compromised password', function (string $password) {

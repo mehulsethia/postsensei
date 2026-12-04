@@ -1,3 +1,6 @@
+import { attachClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/attach-closest-edge';
+import { extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/extract-closest-edge';
+import { getReorderDestinationIndex } from '@atlaskit/pragmatic-drag-and-drop-hitbox/util/get-reorder-destination-index';
 import { combine } from '@atlaskit/pragmatic-drag-and-drop/combine';
 import {
     draggable,
@@ -5,9 +8,6 @@ import {
     monitorForElements,
 } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
 import { reorder } from '@atlaskit/pragmatic-drag-and-drop/reorder';
-import { attachClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/attach-closest-edge';
-import { extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/extract-closest-edge';
-import { getReorderDestinationIndex } from '@atlaskit/pragmatic-drag-and-drop-hitbox/util/get-reorder-destination-index';
 import { onBeforeUnmount, ref, type Ref } from 'vue';
 
 export interface SortableQueueItem {
@@ -131,11 +131,17 @@ export const useSortableQueue = (options: {
 
         dropIndicator.value =
             edge && isQueueItem(sourceData) && sourceData.postId !== item.postId
-                ? { postId: item.postId, edge: edge === 'bottom' ? 'bottom' : 'top' }
+                ? {
+                      postId: item.postId,
+                      edge: edge === 'bottom' ? 'bottom' : 'top',
+                  }
                 : null;
     };
 
-    const register = (el: HTMLElement, item: SortableQueueItem): (() => void) => {
+    const register = (
+        el: HTMLElement,
+        item: SortableQueueItem,
+    ): (() => void) => {
         elements.set(el, item);
 
         const cleanup = combine(

@@ -101,9 +101,7 @@ export const startMediaImport = async (
     payload: MediaImportRequest,
     url: string = store.url(),
 ): Promise<string[]> => {
-    const http = useHttp<MediaImportRequest, { import_ids: string[] }>(
-        payload,
-    );
+    const http = useHttp<MediaImportRequest, { import_ids: string[] }>(payload);
 
     try {
         const response = await http.post(url);

@@ -59,7 +59,10 @@ export const useCalendarAnnouncer = (
                 return trans('calendar.no_date');
             case 'day':
                 return describeAt(
-                    date.wallClockToUtc(`${target.dayKey}T00:00`, timezone.value),
+                    date.wallClockToUtc(
+                        `${target.dayKey}T00:00`,
+                        timezone.value,
+                    ),
                     true,
                 );
             default:

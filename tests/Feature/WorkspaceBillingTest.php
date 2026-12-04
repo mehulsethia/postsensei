@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Enums\Billing\SubscriptionStatus;
 use App\Enums\Plan\Slug as PlanSlug;
 use App\Models\Account;
 use App\Models\Plan;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
 
@@ -62,11 +64,10 @@ test('ensure subscribed middleware redirects without subscription in saas mode',
 test('billing page is accessible by account owner', function () {
     config(['trypost.self_hosted' => false]);
 
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $response = $this->actingAs($this->user)->get(route('app.billing.index'));
@@ -83,11 +84,10 @@ test('billing page is not accessible by non-owner member', function () {
     $this->workspace->members()->attach($member->id, membershipPivot('member'));
     $member->update(['current_workspace_id' => $this->workspace->id]);
 
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $response = $this->actingAs($member)->get(route('app.billing.index'));
@@ -101,14 +101,6 @@ test('subscribe redirects to welcome', function () {
     $response = $this->actingAs($this->user)->get(route('app.subscribe'));
 
     $response->assertRedirect(route('app.welcome.plan'));
-});
-
-test('stripe email returns account owner email', function () {
-    expect($this->account->stripeEmail())->toBe($this->user->email);
-});
-
-test('stripe name returns account owner name', function () {
-    expect($this->account->stripeName())->toBe($this->user->name);
 });
 
 test('creating an additional workspace redirects to billing without an active subscription', function () {
@@ -127,11 +119,10 @@ test('creating an additional workspace is allowed with an active subscription', 
         'plan_id' => Plan::where('slug', PlanSlug::Workspaces)->value('id'),
     ]);
 
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $response = $this->actingAs($this->user->fresh())->get(route('app.workspaces.create'));

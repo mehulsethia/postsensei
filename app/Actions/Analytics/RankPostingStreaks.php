@@ -34,7 +34,7 @@ final class RankPostingStreaks
         $since = $thisWeek->subWeeks(BuildPostingStreak::WEEKS - 1);
 
         $streaks = Workspace::query()
-            ->with('account.subscriptions')
+            ->with('account.latestSubscription')
             ->lazyById(self::CHUNK)
             ->filter(fn (Workspace $workspace): bool => $workspace->account?->hasAppAccess() === true)
             ->chunk(self::CHUNK)

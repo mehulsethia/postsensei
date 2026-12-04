@@ -67,9 +67,35 @@ return [
     |
     */
 
+    /*
+    | The public landing page at `/` for guests (signed-in users go to Home). Off on an
+    | install that only wants the login page. `source_code_url` is where the program's
+    | source is offered (AGPL-3.0 section 13), linked from the landing page.
+    */
+    'landing' => [
+        'enabled' => (bool) env('LANDING_ENABLED', true),
+    ],
+
+    'source_code_url' => ConfigEnvironment::baseUrl('SOURCE_CODE_URL', 'https://github.com/mehulsethia/postsensei'),
+
     'legal' => [
         'terms_url' => ConfigEnvironment::baseUrl('LEGAL_TERMS_URL', ''),
         'privacy_url' => ConfigEnvironment::baseUrl('LEGAL_PRIVACY_URL', ''),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Billing (Dodo Payments)
+    |--------------------------------------------------------------------------
+    |
+    | Dodo Payments is the merchant of record (DECISIONS.md 030). A test-mode key
+    | (dodo_test_…) only works on the test host, a live key on the live host.
+    | The API key and the webhook secret live in config/services.php.
+    |
+    */
+
+    'dodo' => [
+        'api' => ConfigEnvironment::baseUrl('DODO_PAYMENTS_API_URL', 'https://test.dodopayments.com'),
     ],
 
     /*

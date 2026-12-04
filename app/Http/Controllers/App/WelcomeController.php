@@ -170,9 +170,7 @@ class WelcomeController extends Controller
 
         $user = $request->user();
         $plan = Plan::active()->where('slug', Slug::Socials)->firstOrFail();
-        $priceId = Interval::Monthly->priceIdFor($plan);
-
-        abort_if(blank($priceId), Response::HTTP_INTERNAL_SERVER_ERROR, 'Price is not configured.');
+        abort_if(blank(Interval::Monthly->productIdFor($plan)), Response::HTTP_INTERNAL_SERVER_ERROR, 'The plan has no Dodo product.');
 
         $offer = $user->account->currentOffer();
 
@@ -182,7 +180,7 @@ class WelcomeController extends Controller
             return redirect()->route('app.billing.processing', ['from' => CheckoutOrigin::Welcome->value]);
         }
 
-        return $checkout->redirect($user->account, $priceId, route('app.welcome.plan'), $plan, $offer);
+        return $checkout->redirect($user->account, $plan, Interval::Monthly, route('app.welcome.plan'), $offer);
     }
 
     public function subscriptionRequired(Request $request): InertiaResponse|RedirectResponse
@@ -233,7 +231,7 @@ class WelcomeController extends Controller
         $user = $request->user();
 
         // Match EnsureAccountReady — generic-trial (no-card) users already have
-        // app access and must not be sent through Stripe checkout again.
+        // app access and must not be sent through checkout again.
         // Self-hosted always has app access, so welcome/checkout is skipped too.
         if ($user->account?->hasAppAccess()) {
             return redirect()->route('app.calendar');

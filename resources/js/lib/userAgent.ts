@@ -1,3 +1,21 @@
+import {
+    IconBrandAndroid,
+    IconBrandApple,
+    IconBrandChrome,
+    IconBrandEdge,
+    IconBrandFirefox,
+    IconBrandOpera,
+    IconBrandSafari,
+    IconBrandUbuntu,
+    IconBrandVivaldi,
+    IconBrandWindows,
+    IconBrandYandex,
+    IconDeviceDesktop,
+    IconTerminal2,
+    IconWorld,
+} from '@tabler/icons-vue';
+import type { Component } from 'vue';
+
 /**
  * Best-effort browser/OS detection from a user-agent string.
  *
@@ -157,57 +175,53 @@ export const parseOsName = (userAgent: string | null): string | null => {
     return null;
 };
 
-const BROWSER_ICONS: Record<string, string> = {
-    Chrome: 'chrome.svg',
-    Chromium: 'chromium.svg',
-    curl: 'curl.svg',
-    DuckDuckGo: 'duckduckgo.svg',
-    Ecosia: 'ecosia.png',
-    Edge: 'edge.svg',
-    Firefox: 'firefox.svg',
-    'Huawei Browser': 'huawei.png',
-    Opera: 'opera.svg',
-    'QQ Browser': 'qq.png',
-    Safari: 'safari.png',
-    'Samsung Internet': 'samsung-internet.svg',
-    'UC Browser': 'uc.svg',
-    Vivaldi: 'vivaldi.svg',
-    'Vivo Browser': 'vivo.png',
-    Yandex: 'yandex.png',
+/** Browsers drawn with their Tabler brand icon; any other browser gets a globe. */
+const BROWSER_ICONS: Record<string, Component> = {
+    Chrome: IconBrandChrome,
+    Chromium: IconBrandChrome,
+    curl: IconTerminal2,
+    Edge: IconBrandEdge,
+    Firefox: IconBrandFirefox,
+    Opera: IconBrandOpera,
+    Safari: IconBrandSafari,
+    Vivaldi: IconBrandVivaldi,
+    Yandex: IconBrandYandex,
 };
 
-const OS_ICONS: Record<string, string> = {
-    Android: 'android.png',
-    BSD: 'freebsd.png',
-    ChromeOS: 'chrome_os.png',
-    Fedora: 'fedora.png',
-    'Fire OS': 'fire_os.png',
-    HarmonyOS: 'harmony_os.png',
-    iOS: 'ios.png',
-    iPadOS: 'ipad_os.png',
-    KaiOS: 'kai_os.png',
-    Linux: 'gnu_linux.png',
-    macOS: 'mac.png',
-    PlayStation: 'playstation.png',
-    Tizen: 'tizen.png',
-    Ubuntu: 'ubuntu.png',
-    Windows: 'windows.png',
-    'Windows Phone': 'windows.png',
+/** Systems drawn with their Tabler brand icon; any other system gets a monitor. */
+const OS_ICONS: Record<string, Component> = {
+    Android: IconBrandAndroid,
+    ChromeOS: IconBrandChrome,
+    iOS: IconBrandApple,
+    iPadOS: IconBrandApple,
+    macOS: IconBrandApple,
+    Ubuntu: IconBrandUbuntu,
+    Windows: IconBrandWindows,
+    'Windows Phone': IconBrandWindows,
 };
 
-export const browserIconUrl = (userAgent: string | null): string =>
-    `/images/browsers/${BROWSER_ICONS[parseBrowserName(userAgent)] ?? 'fallback.svg'}`;
+export const browserIcon = (userAgent: string | null): Component => {
+    const icon = BROWSER_ICONS[parseBrowserName(userAgent)];
 
-const MONOCHROME_OS = new Set(['macOS', 'iPadOS', 'PlayStation']);
+    if (icon === undefined) {
+        return IconWorld;
+    }
 
-export const osIconUrl = (userAgent: string | null): string => {
+    return icon;
+};
+
+export const osIcon = (userAgent: string | null): Component => {
     const os = parseOsName(userAgent);
 
-    return `/images/os/${(os && OS_ICONS[os]) || 'fallback.svg'}`;
-};
+    if (os === null) {
+        return IconDeviceDesktop;
+    }
 
-/**
- * Black, single-colour logos that would vanish on the dark theme.
- */
-export const isMonochromeOsIcon = (userAgent: string | null): boolean =>
-    MONOCHROME_OS.has(parseOsName(userAgent) ?? '');
+    const icon = OS_ICONS[os];
+
+    if (icon === undefined) {
+        return IconDeviceDesktop;
+    }
+
+    return icon;
+};

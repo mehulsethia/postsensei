@@ -43,13 +43,12 @@ const select = (): void => {
             ]"
             aria-hidden="true"
         >
-            <img
-                v-if="art.logo"
-                :src="art.logo"
-                alt=""
-                class="size-5"
-                :data-testid="`${testid}-logo`"
-            />
+            <span
+                v-if="art.monogram"
+                class="text-sm font-semibold text-foreground"
+                :data-testid="`${testid}-monogram`"
+                >{{ art.monogram }}</span
+            >
             <component
                 :is="art.icon"
                 v-else-if="art.icon"

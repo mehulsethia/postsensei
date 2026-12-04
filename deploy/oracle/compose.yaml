@@ -1,0 +1,127 @@
+# PostSensei Cloud on one server (Oracle Cloud Always Free, ARM). See README.md here.
+#
+# Lives at /opt/postsensei/compose.yaml next to:
+#   .env               the app's settings and secrets (also read for the build args below)
+#   intelligence.env   the Intelligence service's settings
+#   src/               the source tree the images are built from
+#
+# Nothing listens on a public port: Cloudflare Tunnel (cloudflared) carries the traffic in,
+# and the app is reachable on the server itself at 127.0.0.1:8000 for checks.
+
+name: postsensei
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 20m
+    max-file: "5"
+
+services:
+  app:
+    build:
+      context: ./src
+      dockerfile: docker/Dockerfile
+      target: production
+      args:
+        PHP_VERSION: "8.4"
+        VITE_APP_NAME: PostSensei
+        VITE_DOCS_URL: ${DOCS_URL}
+        VITE_REVERB_APP_KEY: ${REVERB_APP_KEY}
+        VITE_REVERB_HOST: ${VITE_REVERB_HOST}
+        VITE_REVERB_PORT: ${VITE_REVERB_PORT}
+        VITE_REVERB_SCHEME: ${VITE_REVERB_SCHEME}
+        VITE_POSTHOG_ENABLED: "false"
+    image: postsensei-app:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TRYPOST_TARGET: production
+    ports:
+      - "127.0.0.1:8000:80"
+    volumes:
+      - storage:/var/www/html/storage/app
+    depends_on:
+      pgsql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 6g
+    logging: *logging
+    networks: [internal]
+
+  intelligence:
+    build:
+      context: ./src/services/intelligence
+    image: postsensei-intelligence:latest
+    restart: unless-stopped
+    env_file: intelligence.env
+    depends_on:
+      pgsql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4100/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    mem_limit: 768m
+    logging: *logging
+    networks: [internal]
+
+  pgsql:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    mem_limit: 2g
+    logging: *logging
+    networks: [internal]
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    mem_limit: 512m
+    logging: *logging
+    networks: [internal]
+
+  # Starts once a tunnel token is in .env (CLOUDFLARE_TUNNEL_TOKEN):
+  #   docker compose --profile tunnel up -d
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    profiles: [tunnel]
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - app
+    mem_limit: 256m
+    logging: *logging
+    networks: [internal]
+
+networks:
+  internal:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  pgdata:
+  redisdata:
+  storage:

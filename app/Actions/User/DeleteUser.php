@@ -18,16 +18,16 @@ class DeleteUser
 {
     /**
      * Permanently delete the authenticated user and, when they own the
-     * account, the shared account (after Stripe cancel).
+     * account, the shared account (after billing cancel).
      *
-     * @return bool false when Stripe cancel failed — nothing local was deleted
+     * @return bool false when billing cancel failed — nothing local was deleted
      */
     public static function execute(User $user, Request $request): bool
     {
         $account = $user->account;
         $isOwner = $user->isAccountOwner();
 
-        // Stripe cancel must succeed before any local teardown. Members own no
+        // billing cancel must succeed before any local teardown. Members own no
         // account (closed-account model), so only the owner's account matters.
         if ($isOwner && $account && ! CancelAccountSubscription::execute($account)) {
             return false;

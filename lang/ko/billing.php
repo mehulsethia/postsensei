@@ -80,10 +80,10 @@ return [
     'subscription' => [
         'title' => '결제 수단',
         'default' => '기본',
-        'description' => '카드나 청구 정보는 Stripe에서 업데이트하세요.',
+        'description' => '카드나 청구 정보는 결제 포털에서 업데이트하세요.',
         'no_payment_method' => '아직 등록된 결제 수단이 없습니다.',
         'expires_on' => ':month/:year 만료',
-        'manage_stripe' => 'Stripe에서 관리',
+        'manage_billing' => '결제 관리',
     ],
 
     'tabs' => [
@@ -105,6 +105,7 @@ return [
 
     'flash' => [
         'plan_changed' => '이제 :plan 요금제를 사용 중입니다.',
+        'plan_change_failed' => '요금제를 변경하지 못했습니다. 결제가 처리되지 않았습니다. 결제 관리에서 카드를 업데이트한 후 다시 시도하세요.',
         'cannot_manage' => '계정 소유자만 결제를 관리할 수 있습니다.',
         'too_many_workspaces' => '워크스페이스가 :count개 있습니다. 이 요금제는 :limit개까지입니다. 전환하기 전에 나머지를 삭제하세요.',
         'subscription_required' => 'AI 기능을 사용하려면 활성 구독이 필요합니다.',

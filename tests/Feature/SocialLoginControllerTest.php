@@ -436,6 +436,29 @@ test('google registration 404s in self-hosted mode without an invite param', fun
     expect(User::where('email', 'no-invite@example.com')->exists())->toBeFalse();
 });
 
+test('self-hosted google and github signup follow the same local opt-in as the email form', function (string $driver, string $callback) {
+    config(['trypost.self_hosted' => true, 'trypost.local_registration' => true]);
+
+    $socialiteUser = new SocialiteUser;
+    $socialiteUser->map(['id' => "{$driver}-local", 'name' => 'Local Founder', 'email' => "{$driver}-local@example.com"]);
+
+    Socialite::shouldReceive('driver')
+        ->with($driver)
+        ->andReturn($oauthDriver = Mockery::mock());
+    $oauthDriver->shouldReceive('user')->andReturn($socialiteUser);
+
+    $this->get(route($callback))->assertNotFound();
+    expect(User::where('email', "{$driver}-local@example.com")->exists())->toBeFalse();
+
+    $this->app->instance('env', 'local');
+
+    $this->get(route($callback))->assertRedirect(route('app.welcome'));
+    expect(User::where('email', "{$driver}-local@example.com")->exists())->toBeTrue();
+})->with([
+    'google' => ['google-auth', 'auth.google.callback'],
+    'github' => ['github', 'auth.github.callback'],
+]);
+
 test('google registration succeeds in self-hosted mode with an invite param', function () {
     config()->set('trypost.self_hosted', true);
 

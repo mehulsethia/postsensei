@@ -4,38 +4,56 @@ declare(strict_types=1);
 
 use App\Enums\Plan\Slug;
 use App\Enums\User\Locale;
-use App\Models\Account;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Gate;
-use Laravel\Cashier\Cashier;
-use Laravel\Cashier\Exceptions\IncompletePayment;
-use Laravel\Cashier\Payment;
-use Stripe\PaymentIntent as StripePaymentIntent;
+use Illuminate\Support\Facades\Http;
 
 beforeEach(function () {
     config(['trypost.self_hosted' => false]);
 
     $this->socials = Plan::where('slug', Slug::Socials)->firstOrFail();
     $this->socials->update([
-        'stripe_monthly_price_id' => 'price_socials_monthly',
-        'stripe_yearly_price_id' => 'price_socials_yearly',
+        'dodo_monthly_product_id' => 'pdt_socials_monthly',
+        'dodo_yearly_product_id' => 'pdt_socials_yearly',
     ]);
 
     $this->workspaces = Plan::where('slug', Slug::Workspaces)->firstOrFail();
     $this->workspaces->update([
-        'stripe_monthly_price_id' => 'price_workspaces_monthly',
-        'stripe_yearly_price_id' => 'price_workspaces_yearly',
+        'dodo_monthly_product_id' => 'pdt_workspaces_monthly',
+        'dodo_yearly_product_id' => 'pdt_workspaces_yearly',
     ]);
 });
 
-afterEach(function () {
-    RecordingSwapSubscription::$swappedPrices = [];
-    RecordingSwapSubscription::$swapOptions = [];
-    Cashier::useSubscriptionModel(Subscription::class);
-});
+/**
+ * An owner with a workspace and a Dodo subscription `sub_plan` on the given product, and Dodo
+ * answering its change-plan and its read with the subscription now on `$after` in `$status`.
+ */
+function ownerChangingPlan(Closure $withWorkspace, string $product, string $after, string $status = 'active', int $changeStatus = 200): User
+{
+    config(['services.dodo.api_key' => 'dodo_test_fake']);
+    $user = User::factory()->create();
+    $withWorkspace($user);
+    $user->account->forceFill(['dodo_customer_id' => 'cus_plan'])->save();
+    Subscription::factory()->for($user->account)->create(['dodo_subscription_id' => 'sub_plan', 'dodo_product_id' => $product]);
+
+    $api = config('trypost.dodo.api');
+
+    Http::fake([
+        "{$api}/subscriptions/sub_plan/change-plan" => Http::response(['code' => $changeStatus === 200 ? null : 'PAYMENT_FAILED', 'message' => 'Card declined'], $changeStatus),
+        "{$api}/subscriptions/sub_plan" => Http::response(dodoSubscription('sub_plan', 'cus_plan', ['product_id' => $after, 'status' => $status])),
+    ]);
+
+    return $user->fresh();
+}
+
+function changePlanRequest(): ?Request
+{
+    return collect(Http::recorded())->map(fn (array $pair): Request => $pair[0])->first(fn (Request $request): bool => str_ends_with($request->url(), '/change-plan'));
+}
 
 $withWorkspace = function (User $user): Workspace {
     $workspace = Workspace::factory()->create([
@@ -201,352 +219,75 @@ test('cloud requests share plans for the workspace upgrade paywall', function ()
         );
 });
 
-test('change-plan swaps the price and writes plan_id', function () use ($withWorkspace) {
-    Cashier::useSubscriptionModel(RecordingSwapSubscription::class);
+test('change-plan moves the subscription to the product at Dodo and writes plan_id', function () use ($withWorkspace) {
+    $user = ownerChangingPlan($withWorkspace, 'pdt_socials_monthly', 'pdt_workspaces_monthly');
 
-    $user = User::factory()->create();
-    $account = $user->account;
-    $account->update(['plan_id' => $this->socials->id]);
-    $withWorkspace($user);
-
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_socials_monthly',
-    ]);
-
-    $this->actingAs($user->fresh())
-        ->post(route('app.billing.change-plan'), [
-            'plan_id' => $this->workspaces->id,
-            'interval' => 'monthly',
-        ])
+    $this->actingAs($user)
+        ->post(route('app.billing.change-plan'), ['plan_id' => $this->workspaces->id, 'interval' => 'monthly'])
         ->assertRedirect(route('app.billing.index'))
-        ->assertSessionHas('flash.success', __('billing.flash.plan_changed', [
-            'plan' => $this->workspaces->name,
-        ]));
+        ->assertSessionHas('flash.success');
 
-    expect($account->fresh()->plan_id)->toBe($this->workspaces->id)
-        ->and(RecordingSwapSubscription::$swappedPrices)->toBe(['price_workspaces_monthly']);
+    expect(changePlanRequest()->data())->toMatchArray([
+        'product_id' => 'pdt_workspaces_monthly',
+        'quantity' => 1,
+        'proration_billing_mode' => 'prorated_immediately',
+        'on_payment_failure' => 'prevent_change',
+    ])
+        ->and($user->account->fresh()->plan_id)->toBe($this->workspaces->id)
+        ->and($user->account->subscription()->dodo_product_id)->toBe('pdt_workspaces_monthly');
 });
 
-test('change-plan swaps to the yearly price', function () use ($withWorkspace) {
-    Cashier::useSubscriptionModel(RecordingSwapSubscription::class);
+test('a change to a yearly product removes the discount, so an offer never discounts a whole year', function () use ($withWorkspace) {
+    $user = ownerChangingPlan($withWorkspace, 'pdt_socials_monthly', 'pdt_socials_yearly');
 
-    $user = User::factory()->create();
-    $account = $user->account;
-    $account->update(['plan_id' => $this->socials->id]);
-    $withWorkspace($user);
+    $this->actingAs($user)->post(route('app.billing.change-plan'), ['plan_id' => $this->socials->id, 'interval' => 'yearly']);
 
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_socials_monthly',
-    ]);
-
-    $this->actingAs($user->fresh())
-        ->post(route('app.billing.change-plan'), [
-            'plan_id' => $this->workspaces->id,
-            'interval' => 'yearly',
-        ])
-        ->assertRedirect(route('app.billing.index'))
-        ->assertSessionHas('flash.success', __('billing.flash.plan_changed', [
-            'plan' => $this->workspaces->name,
-        ]));
-
-    expect($account->fresh()->plan_id)->toBe($this->workspaces->id)
-        ->and(RecordingSwapSubscription::$swappedPrices)->toBe(['price_workspaces_yearly']);
+    expect(changePlanRequest()->data())->toMatchArray(['product_id' => 'pdt_socials_yearly', 'discount_codes' => []]);
 });
 
-test('a swap to a yearly price removes the discount, so an offer never discounts a whole year', function () use ($withWorkspace) {
-    Cashier::useSubscriptionModel(RecordingSwapSubscription::class);
+test('a change to a monthly product keeps the discount the owner still has', function () use ($withWorkspace) {
+    $user = ownerChangingPlan($withWorkspace, 'pdt_socials_monthly', 'pdt_workspaces_monthly');
 
-    $user = User::factory()->create();
-    $account = $user->account;
-    $account->update(['plan_id' => $this->socials->id]);
-    $withWorkspace($user);
+    $this->actingAs($user)->post(route('app.billing.change-plan'), ['plan_id' => $this->workspaces->id, 'interval' => 'monthly']);
 
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_socials_monthly',
-    ]);
+    expect(changePlanRequest()->data())->not->toHaveKey('discount_codes');
+});
 
-    $this->actingAs($user->fresh())
-        ->post(route('app.billing.change-plan'), [
-            'plan_id' => $this->socials->id,
-            'interval' => 'yearly',
-        ])
+test('change-plan downgrades Workspaces to Socials', function () use ($withWorkspace) {
+    $user = ownerChangingPlan($withWorkspace, 'pdt_workspaces_monthly', 'pdt_socials_monthly');
+    $user->account->update(['plan_id' => $this->workspaces->id]);
+
+    $this->actingAs($user)->post(route('app.billing.change-plan'), ['plan_id' => $this->socials->id, 'interval' => 'monthly']);
+
+    expect($user->account->fresh()->plan_id)->toBe($this->socials->id);
+});
+
+test('change-plan writes plan_id without calling Dodo when the subscription is already on that product', function () use ($withWorkspace) {
+    $user = ownerChangingPlan($withWorkspace, 'pdt_workspaces_monthly', 'pdt_workspaces_monthly');
+
+    $this->actingAs($user)->post(route('app.billing.change-plan'), ['plan_id' => $this->workspaces->id, 'interval' => 'monthly']);
+
+    expect(changePlanRequest())->toBeNull()
+        ->and($user->account->fresh()->plan_id)->toBe($this->workspaces->id);
+});
+
+test('change-plan does not write plan_id while the subscription is past due', function () use ($withWorkspace) {
+    $user = ownerChangingPlan($withWorkspace, 'pdt_socials_monthly', 'pdt_workspaces_monthly', 'past_due');
+
+    $this->actingAs($user)->post(route('app.billing.change-plan'), ['plan_id' => $this->workspaces->id, 'interval' => 'monthly'])
         ->assertRedirect(route('app.billing.index'));
 
-    expect(RecordingSwapSubscription::$swappedPrices)->toBe(['price_socials_yearly'])
-        ->and(RecordingSwapSubscription::$swapOptions)->toBe([['discounts' => '']]);
+    expect($user->account->fresh()->plan_id)->not->toBe($this->workspaces->id);
 });
 
-test('a swap to a monthly price keeps the discount the owner still has', function () use ($withWorkspace) {
-    Cashier::useSubscriptionModel(RecordingSwapSubscription::class);
+test('a change Dodo refuses (the charge failed) keeps the plan and says why', function () use ($withWorkspace) {
+    $user = ownerChangingPlan($withWorkspace, 'pdt_socials_monthly', 'pdt_socials_monthly', changeStatus: 422);
+    $user->account->update(['plan_id' => $this->socials->id]);
 
-    $user = User::factory()->create();
-    $account = $user->account;
-    $account->update(['plan_id' => $this->socials->id]);
-    $withWorkspace($user);
-
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_socials_monthly',
-    ]);
-
-    $this->actingAs($user->fresh())
-        ->post(route('app.billing.change-plan'), [
-            'plan_id' => $this->workspaces->id,
-            'interval' => 'monthly',
-        ])
-        ->assertRedirect(route('app.billing.index'));
-
-    expect(RecordingSwapSubscription::$swappedPrices)->toBe(['price_workspaces_monthly'])
-        ->and(RecordingSwapSubscription::$swapOptions)->toBe([[]]);
-});
-
-test('change-plan downgrades workspaces to socials', function () use ($withWorkspace) {
-    Cashier::useSubscriptionModel(RecordingSwapSubscription::class);
-
-    $user = User::factory()->create();
-    $account = $user->account;
-    $account->update(['plan_id' => $this->workspaces->id]);
-    $withWorkspace($user);
-
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_workspaces_monthly',
-    ]);
-
-    $this->actingAs($user->fresh())
-        ->post(route('app.billing.change-plan'), [
-            'plan_id' => $this->socials->id,
-            'interval' => 'monthly',
-        ])
+    $this->actingAs($user)
+        ->post(route('app.billing.change-plan'), ['plan_id' => $this->workspaces->id, 'interval' => 'monthly'])
         ->assertRedirect(route('app.billing.index'))
-        ->assertSessionHas('flash.success', __('billing.flash.plan_changed', [
-            'plan' => $this->socials->name,
-        ]));
+        ->assertSessionHas('flash.error', __('billing.flash.plan_change_failed'));
 
-    expect($account->fresh()->plan_id)->toBe($this->socials->id)
-        ->and(RecordingSwapSubscription::$swappedPrices)->toBe(['price_socials_monthly']);
+    expect($user->account->fresh()->plan_id)->toBe($this->socials->id);
 });
-
-test('change-plan writes plan_id when the subscription is already on that price', function () use ($withWorkspace) {
-    $user = User::factory()->create();
-    $account = $user->account;
-    $account->update(['plan_id' => $this->socials->id]);
-    $withWorkspace($user);
-
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_workspaces_monthly',
-    ]);
-
-    $this->actingAs($user->fresh())
-        ->post(route('app.billing.change-plan'), [
-            'plan_id' => $this->workspaces->id,
-            'interval' => 'monthly',
-        ])
-        ->assertRedirect(route('app.billing.index'))
-        ->assertSessionHas('flash.success', __('billing.flash.plan_changed', [
-            'plan' => $this->workspaces->name,
-        ]));
-
-    expect($account->fresh()->plan_id)->toBe($this->workspaces->id);
-});
-
-test('change-plan writes plan_id while the subscription is still trialing', function () use ($withWorkspace) {
-    $user = User::factory()->create();
-    $account = $user->account;
-    $account->update(['plan_id' => $this->socials->id]);
-    $withWorkspace($user);
-
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => 'trialing',
-        'stripe_price' => 'price_workspaces_monthly',
-        'trial_ends_at' => now()->addDays(5),
-    ]);
-
-    $this->actingAs($user->fresh())
-        ->post(route('app.billing.change-plan'), [
-            'plan_id' => $this->workspaces->id,
-            'interval' => 'monthly',
-        ])
-        ->assertRedirect(route('app.billing.index'))
-        ->assertSessionHas('flash.success', __('billing.flash.plan_changed', [
-            'plan' => $this->workspaces->name,
-        ]));
-
-    expect($account->fresh()->plan_id)->toBe($this->workspaces->id);
-});
-
-test('change-plan does not write plan_id when the matching price is still past due', function () use ($withWorkspace) {
-    $user = User::factory()->create();
-    $account = $user->account;
-    $account->update(['plan_id' => $this->socials->id]);
-    $withWorkspace($user);
-
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => 'past_due',
-        'stripe_price' => 'price_workspaces_monthly',
-    ]);
-
-    $this->actingAs($user->fresh())
-        ->post(route('app.billing.change-plan'), [
-            'plan_id' => $this->workspaces->id,
-            'interval' => 'monthly',
-        ])
-        ->assertRedirect(route('app.billing.index'))
-        ->assertSessionMissing('flash.success');
-
-    expect($account->fresh()->plan_id)->toBe($this->socials->id);
-});
-
-test('change-plan sends incomplete payments to cashier without writing plan_id', function () use ($withWorkspace) {
-    Cashier::useSubscriptionModel(IncompleteSwapSubscription::class);
-
-    $user = User::factory()->create();
-    $account = $user->account;
-    $account->update(['plan_id' => $this->socials->id]);
-    $withWorkspace($user);
-
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_socials_monthly',
-    ]);
-
-    $this->actingAs($user->fresh())
-        ->post(route('app.billing.change-plan'), [
-            'plan_id' => $this->workspaces->id,
-            'interval' => 'monthly',
-        ])
-        ->assertRedirect(route('cashier.payment', [
-            'id' => 'pi_test_incomplete',
-            'redirect' => route('app.billing.index'),
-        ]));
-
-    expect($account->fresh()->plan_id)->toBe($this->socials->id)
-        ->and($account->subscription(Account::SUBSCRIPTION_NAME)?->stripe_price)->toBe('price_workspaces_monthly');
-});
-
-test('change-plan does not write plan_id when swap fails before stripe saves the price', function () use ($withWorkspace) {
-    Cashier::useSubscriptionModel(FailingSwapSubscription::class);
-
-    $user = User::factory()->create();
-    $account = $user->account;
-    $account->update(['plan_id' => $this->socials->id]);
-    $withWorkspace($user);
-
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_socials_monthly',
-    ]);
-
-    $this->actingAs($user->fresh())
-        ->post(route('app.billing.change-plan'), [
-            'plan_id' => $this->workspaces->id,
-            'interval' => 'monthly',
-        ])
-        ->assertRedirect(route('cashier.payment', [
-            'id' => 'pi_test_incomplete',
-            'redirect' => route('app.billing.index'),
-        ]));
-
-    expect($account->fresh()->plan_id)->toBe($this->socials->id)
-        ->and($account->subscription(Account::SUBSCRIPTION_NAME)?->stripe_price)->toBe('price_socials_monthly');
-});
-
-class RecordingSwapSubscription extends Subscription
-{
-    protected $table = 'subscriptions';
-
-    /**
-     * @var list<string|array<int, string>>
-     */
-    public static array $swappedPrices = [];
-
-    /**
-     * @var list<array<string, mixed>>
-     */
-    public static array $swapOptions = [];
-
-    public function getForeignKey(): string
-    {
-        return 'subscription_id';
-    }
-
-    public function swap(string|array $prices, array $options = []): static
-    {
-        self::$swappedPrices[] = $prices;
-        self::$swapOptions[] = $options;
-
-        return $this;
-    }
-}
-
-class IncompleteSwapSubscription extends Subscription
-{
-    protected $table = 'subscriptions';
-
-    public function getForeignKey(): string
-    {
-        return 'subscription_id';
-    }
-
-    public function swap(string|array $prices, array $options = []): static
-    {
-        $this->fill([
-            'stripe_price' => is_string($prices) ? $prices : null,
-        ])->save();
-
-        throw IncompletePayment::requiresAction(self::payment());
-    }
-
-    public static function payment(): Payment
-    {
-        return new Payment(
-            StripePaymentIntent::constructFrom([
-                'id' => 'pi_test_incomplete',
-                'object' => 'payment_intent',
-                'amount' => 8000,
-                'currency' => 'usd',
-                'client_secret' => 'pi_test_incomplete_secret',
-                'status' => StripePaymentIntent::STATUS_REQUIRES_ACTION,
-            ]),
-        );
-    }
-}
-
-class FailingSwapSubscription extends Subscription
-{
-    protected $table = 'subscriptions';
-
-    public function getForeignKey(): string
-    {
-        return 'subscription_id';
-    }
-
-    public function swap(string|array $prices, array $options = []): static
-    {
-        throw IncompletePayment::requiresAction(IncompleteSwapSubscription::payment());
-    }
-}

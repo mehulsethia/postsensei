@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
-import { computed, getCurrentScope, onScopeDispose, ref } from 'vue';
 import type { ComputedRef, Ref } from 'vue';
+import { computed, getCurrentScope, onScopeDispose, ref } from 'vue';
 
 import { mediaUploadLimits } from '@/composables/useMediaUpload';
 import dayjs from '@/dayjs';
@@ -83,7 +83,6 @@ export interface AutosaveSnapshot {
     /** The custom time as a UTC instant; older snapshots hold a composer-zone wall clock. */
     scheduledAt: string | null;
 }
-
 
 export const toAutosaveMedia = (item: MediaItem): AutosaveMediaRef => ({
     id: item.id,
@@ -204,7 +203,12 @@ export const useComposerAutosave = (): {
 
     const write = (snapshot: AutosaveSnapshot): void => {
         if (workspaceId) {
-            writeWorkspaceItem(userId, workspaceId, 'composer.autosave', snapshot);
+            writeWorkspaceItem(
+                userId,
+                workspaceId,
+                'composer.autosave',
+                snapshot,
+            );
             draftChanged();
         }
     };
@@ -302,7 +306,9 @@ const isUnfinished = (
 
     const retentionHours = mediaUploadLimits().upload_retention_hours;
 
-    return snapshot.media.some((item) => !isExpiredUpload(item, retentionHours));
+    return snapshot.media.some(
+        (item) => !isExpiredUpload(item, retentionHours),
+    );
 };
 
 /**

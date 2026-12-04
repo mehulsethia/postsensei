@@ -22,14 +22,25 @@ let nextId = 0;
 const state = shallowRef<ConnectChannelState | null>(null);
 
 const open = (): void => {
-    state.value = { id: ++nextId, flow: 'connect', step: 'grid', canGoBack: false };
+    state.value = {
+        id: ++nextId,
+        flow: 'connect',
+        step: 'grid',
+        canGoBack: false,
+    };
 };
 
 const openAt = (
     step: Exclude<ConnectChannelStep, 'grid' | 'details'>,
     reconnectId?: string,
 ): void => {
-    state.value = { id: ++nextId, flow: 'connect', step, reconnectId, canGoBack: false };
+    state.value = {
+        id: ++nextId,
+        flow: 'connect',
+        step,
+        reconnectId,
+        canGoBack: false,
+    };
 };
 
 const openGoal = (accountId: string): void => {

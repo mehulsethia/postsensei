@@ -29,9 +29,12 @@ export const useSaveAndLinkFacebook = (options: SaveAndLinkFacebookOptions) => {
         const status = options.status();
 
         if (status === PostStatus.PendingApproval && !requiresApproval.value) {
-            toast.error(trans('posts.form.instagram.music.save_and_link_pending'), {
-                testId: 'instagram-music-save-and-link-pending',
-            });
+            toast.error(
+                trans('posts.form.instagram.music.save_and_link_pending'),
+                {
+                    testId: 'instagram-music-save-and-link-pending',
+                },
+            );
 
             return;
         }
@@ -47,9 +50,12 @@ export const useSaveAndLinkFacebook = (options: SaveAndLinkFacebookOptions) => {
         );
 
         if (!submitted) {
-            toast.error(trans('posts.form.instagram.music.save_and_link_blocked'), {
-                testId: 'instagram-music-save-and-link-blocked',
-            });
+            toast.error(
+                trans('posts.form.instagram.music.save_and_link_blocked'),
+                {
+                    testId: 'instagram-music-save-and-link-blocked',
+                },
+            );
         }
     };
 };

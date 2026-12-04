@@ -80,10 +80,10 @@ return [
     'subscription' => [
         'title' => 'Ödeme yöntemleri',
         'default' => 'Varsayılan',
-        'description' => 'Kartınızı veya fatura bilgilerinizi Stripe’da güncelleyin.',
+        'description' => 'Kartınızı veya fatura bilgilerinizi fatura portalında güncelleyin.',
         'no_payment_method' => 'Henüz kayıtlı ödeme yöntemi yok.',
         'expires_on' => 'Son kullanma: :month/:year',
-        'manage_stripe' => 'Stripe\'ta yönet',
+        'manage_billing' => 'Faturalandırmayı yönet',
     ],
 
     'tabs' => [
@@ -105,6 +105,7 @@ return [
 
     'flash' => [
         'plan_changed' => 'Artık :plan planındasınız.',
+        'plan_change_failed' => 'Planınız değiştirilemedi: ödeme gerçekleşmedi. Kartınızı Faturalandırmayı yönet bölümünden güncelleyip tekrar deneyin.',
         'cannot_manage' => 'Faturalandırmayı yalnızca hesap sahibi yönetebilir.',
         'too_many_workspaces' => ':count workspace\'iniz var. Bu plan :limit içeriyor — geçmeden önce fazlaları silin.',
         'subscription_required' => 'AI özelliklerini kullanmak için etkin bir abonelik gereklidir.',

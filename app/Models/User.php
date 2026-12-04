@@ -14,10 +14,10 @@ use App\Enums\User\ReferralSource;
 use App\Enums\User\Theme;
 use App\Enums\User\TimeFormat;
 use App\Enums\User\WeekStart;
+use App\Models\Traits\DescribesBillingCustomer;
 use App\Models\Traits\HasAccount;
 use App\Models\Traits\HasMedia;
 use App\Models\Traits\HasWorkspace;
-use App\Models\Traits\SyncsStripeCustomer;
 use App\Support\Timezone;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -37,7 +37,7 @@ use Laravel\Passport\HasApiTokens;
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail, OAuthenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasAccount, HasApiTokens, HasFactory, HasMedia, HasUuids, HasWorkspace, RoutesNotifications, SyncsStripeCustomer;
+    use DescribesBillingCustomer, HasAccount, HasApiTokens, HasFactory, HasMedia, HasUuids, HasWorkspace, RoutesNotifications;
 
     /**
      * @var list<string>

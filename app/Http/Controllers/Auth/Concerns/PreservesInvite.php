@@ -27,17 +27,26 @@ trait PreservesInvite
 
     /**
      * Mirrors the registration.enabled middleware: self-hosted requires a
-     * real invite to register.
+     * real invite to register, unless local registration is explicitly
+     * turned on in the local environment.
      */
     private function resolveInviteForRegistration(): ?Invite
     {
         $invite = Invite::fromId($this->retrieveInvite());
 
-        if ((bool) config('trypost.self_hosted') && ! $invite) {
-            throw new NotFoundHttpException;
+        if ($invite) {
+            return $invite;
         }
 
-        return $invite;
+        if (! config('trypost.self_hosted')) {
+            return null;
+        }
+
+        if (app()->isLocal() && config('trypost.local_registration')) {
+            return null;
+        }
+
+        throw new NotFoundHttpException;
     }
 
     private function inviteEmailMismatchRedirect(?Invite $invite, ?string $oauthEmail): ?RedirectResponse

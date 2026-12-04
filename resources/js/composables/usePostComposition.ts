@@ -4,10 +4,7 @@ import { getContentTypeOptions } from '@/composables/usePlatformLogo';
 import { derivedContentTypeFor } from '@/lib/derivedContentType';
 import type { MediaItem } from '@/types/media';
 import { Platform, type PlatformValue } from '@/types/platform';
-import {
-    PostStatus,
-    type QueuePositionValue,
-} from '@/types/post';
+import { PostStatus, type QueuePositionValue } from '@/types/post';
 import type {
     ComposerAccount,
     ComposerInitialDraft,
@@ -107,8 +104,10 @@ export const usePostComposition = (
     const groupFor = (key: string | null): NetworkGroup | undefined =>
         networkGroups.value.find((group) => group.key === key);
 
-    const ownsKey = (accountId: string, key: keyof DestinationOverride): boolean =>
-        owns(overrides.value[accountId] ?? {}, key);
+    const ownsKey = (
+        accountId: string,
+        key: keyof DestinationOverride,
+    ): boolean => owns(overrides.value[accountId] ?? {}, key);
 
     const firstOwner = (
         group: NetworkGroup,
@@ -122,7 +121,10 @@ export const usePostComposition = (
             selectedAccountIds.value.some((id) => ownsKey(id, 'content')),
     );
 
-    const writeOverride = (accountId: string, patch: DestinationOverride): void => {
+    const writeOverride = (
+        accountId: string,
+        patch: DestinationOverride,
+    ): void => {
         overrides.value = {
             ...overrides.value,
             [accountId]: { ...(overrides.value[accountId] ?? {}), ...patch },
@@ -164,7 +166,9 @@ export const usePostComposition = (
         }
 
         group.accounts.forEach((account) =>
-            writeOverride(account.id, { [field]: value } as DestinationOverride),
+            writeOverride(account.id, {
+                [field]: value,
+            } as DestinationOverride),
         );
     };
 
@@ -184,7 +188,9 @@ export const usePostComposition = (
             const source = owner ? (next[owner.id] ?? {}) : null;
 
             group.accounts.forEach((account) => {
-                const own: DestinationOverride = { ...(next[account.id] ?? {}) };
+                const own: DestinationOverride = {
+                    ...(next[account.id] ?? {}),
+                };
                 if (source && owns(source, field)) {
                     Object.assign(own, {
                         [field]:
@@ -295,7 +301,9 @@ export const usePostComposition = (
         content: content.value,
         media: [...media.value],
         scheduled_at:
-            status === PostStatus.Scheduled && !queue ? scheduledAt.value || null : null,
+            status === PostStatus.Scheduled && !queue
+                ? scheduledAt.value || null
+                : null,
         queue: status === PostStatus.Scheduled ? queue : null,
         status,
         label_ids: [...labelIds.value],

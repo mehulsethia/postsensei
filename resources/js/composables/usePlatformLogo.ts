@@ -40,7 +40,11 @@ const PLATFORM_LABELS: Record<string, string> = {
 };
 
 const PLATFORM_CONTENT_TYPES: Readonly<Record<string, ContentTypeValue[]>> = {
-    [Platform.Instagram]: [ContentType.InstagramFeed, ContentType.InstagramReel, ContentType.InstagramStory],
+    [Platform.Instagram]: [
+        ContentType.InstagramFeed,
+        ContentType.InstagramReel,
+        ContentType.InstagramStory,
+    ],
     [Platform.InstagramFacebook]: [
         ContentType.InstagramFeed,
         ContentType.InstagramReel,
@@ -48,12 +52,24 @@ const PLATFORM_CONTENT_TYPES: Readonly<Record<string, ContentTypeValue[]>> = {
     ],
     [Platform.LinkedIn]: [ContentType.LinkedInPost],
     [Platform.LinkedInPage]: [ContentType.LinkedInPagePost],
-    [Platform.Facebook]: [ContentType.FacebookPost, ContentType.FacebookReel, ContentType.FacebookStory],
+    [Platform.Facebook]: [
+        ContentType.FacebookPost,
+        ContentType.FacebookReel,
+        ContentType.FacebookStory,
+    ],
     [Platform.TikTok]: [ContentType.TikTokVideo, ContentType.TikTokPhoto],
     [Platform.YouTube]: [ContentType.YouTubeShort],
     [Platform.X]: [ContentType.XPost, ContentType.XPoll],
-    [Platform.Threads]: [ContentType.ThreadsPost, ContentType.ThreadsGhostPost, ContentType.ThreadsPoll],
-    [Platform.Pinterest]: [ContentType.PinterestPin, ContentType.PinterestVideoPin, ContentType.PinterestCarousel],
+    [Platform.Threads]: [
+        ContentType.ThreadsPost,
+        ContentType.ThreadsGhostPost,
+        ContentType.ThreadsPoll,
+    ],
+    [Platform.Pinterest]: [
+        ContentType.PinterestPin,
+        ContentType.PinterestVideoPin,
+        ContentType.PinterestCarousel,
+    ],
     [Platform.Bluesky]: [ContentType.BlueskyPost],
     [Platform.Mastodon]: [ContentType.MastodonPost, ContentType.MastodonPoll],
     [Platform.Telegram]: [ContentType.TelegramPost],
@@ -61,9 +77,17 @@ const PLATFORM_CONTENT_TYPES: Readonly<Record<string, ContentTypeValue[]>> = {
     [Platform.GoogleBusiness]: [ContentType.GoogleBusinessPost],
 };
 
-const PLATFORM_CONTENT_TYPE_BADGES: Readonly<Record<string, ContentTypeValue[]>> = {
-    [Platform.Instagram]: [ContentType.InstagramReel, ContentType.InstagramStory],
-    [Platform.InstagramFacebook]: [ContentType.InstagramReel, ContentType.InstagramStory],
+const PLATFORM_CONTENT_TYPE_BADGES: Readonly<
+    Record<string, ContentTypeValue[]>
+> = {
+    [Platform.Instagram]: [
+        ContentType.InstagramReel,
+        ContentType.InstagramStory,
+    ],
+    [Platform.InstagramFacebook]: [
+        ContentType.InstagramReel,
+        ContentType.InstagramStory,
+    ],
     [Platform.Facebook]: [ContentType.FacebookReel, ContentType.FacebookStory],
     [Platform.Threads]: [ContentType.ThreadsGhostPost, ContentType.ThreadsPoll],
     [Platform.X]: [ContentType.XPoll],
@@ -82,7 +106,8 @@ export const getPlatformLogo = (platform: string): string =>
 export const getPlatformLabel = (platform: string): string =>
     PLATFORM_LABELS[platform] ?? platform;
 
-const translationKeyFor = (contentType: string): string => `posts.content_types.${contentType}.label`;
+const translationKeyFor = (contentType: string): string =>
+    `posts.content_types.${contentType}.label`;
 
 export const getContentTypeOptions = (platform: string): ContentTypeOption[] =>
     (PLATFORM_CONTENT_TYPES[platform] ?? []).map((value) => ({

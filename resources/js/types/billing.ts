@@ -1,5 +1,5 @@
 export interface Subscription {
-    stripe_status: string;
+    status: string;
     ends_at: string | null;
 }
 

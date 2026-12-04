@@ -21,7 +21,10 @@ export const usePostDetails = () => {
     const http = useHttp<Record<string, never>, PostCard[]>({});
     const detailsPost = ref<PostCard | null>(null);
     const detailsOpen = ref(false);
-    const publicationHttp = useHttp<Record<string, never>, PublicationAnalyticsDetail>({});
+    const publicationHttp = useHttp<
+        Record<string, never>,
+        PublicationAnalyticsDetail
+    >({});
     const detailsPublication = ref<PublicationAnalyticsDetail | null>(null);
     const publicationOpen = ref(false);
 
@@ -36,7 +39,9 @@ export const usePostDetails = () => {
     };
 
     const openPublication = async (publicationId: string): Promise<void> => {
-        const detail = await publicationHttp.get(showPublication.url(publicationId));
+        const detail = await publicationHttp.get(
+            showPublication.url(publicationId),
+        );
 
         if (detail) {
             detailsPublication.value = detail;
@@ -48,7 +53,10 @@ export const usePostDetails = () => {
         router.visit(editPostRoute.url(post.id));
     };
 
-    const runPostAction = (action: PostCardMenuAction, post: PostCard): void => {
+    const runPostAction = (
+        action: PostCardMenuAction,
+        post: PostCard,
+    ): void => {
         switch (action) {
             case 'duplicate':
                 duplicatePostCard(post);

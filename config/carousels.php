@@ -19,6 +19,10 @@ return [
 
     'timeout' => (int) env('CAROUSEL_RENDER_TIMEOUT', 60),
 
+    // Chrome will not start as root with its sandbox on, which is how the Docker image's queue
+    // workers run. Turn it off only there; the container is the isolation.
+    'no_sandbox' => (bool) env('CAROUSEL_CHROME_NO_SANDBOX', false),
+
     /*
     |--------------------------------------------------------------------------
     | Photos of imported threads

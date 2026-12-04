@@ -24,10 +24,10 @@ test('the options without a brand name have a welcome label in every locale', fu
     }
 })->with(Locale::values());
 
-test('every branded option has its logo in the competitors folder', function () {
+test('every branded option starts with a letter, which the welcome step shows instead of its logo', function () {
     $branded = array_filter(PreviousSoftware::cases(), fn (PreviousSoftware $software): bool => filled($software->brandName()));
 
     foreach ($branded as $software) {
-        expect(public_path("images/competitors/{$software->value}.svg"))->toBeFile();
+        expect(mb_substr((string) $software->brandName(), 0, 1))->toMatch('/^\p{Lu}$/u');
     }
 });

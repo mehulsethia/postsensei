@@ -26,8 +26,8 @@ After changing the code, run the build again and click the reload icon on the ex
 
 ## Before publishing
 
-- Point `DOCS_URL` in `src/links.ts` at the public docs, and use `/legal/extension-privacy` there as the store listing's privacy policy URL.
-- Fill in the bracketed details of `resources/docs/legal/extension-privacy.md` and `extension-terms.md`, and have them reviewed.
+- Point `SITE_URL` in `src/links.ts` at the public app address, and use its `/legal/extension-privacy` as the store listing's privacy policy URL.
+- Fill in the bracketed details of `resources/legal/extension-privacy.md` and `extension-terms.md`, and have them reviewed.
 
 ## Develop
 

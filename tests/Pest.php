@@ -17,10 +17,12 @@ use App\Models\Account;
 use App\Models\Plan;
 use App\Models\Post;
 use App\Models\SocialAccount;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Services\Carousel\CarouselRenderer;
 use App\Services\Http\HostResolver;
+use App\Support\Billing\DodoWebhookSignature;
 use App\Support\Carousel\CarouselDesign;
 use App\Support\ChannelPermissions;
 use App\Support\Social\PendingConnection;
@@ -33,10 +35,9 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Illuminate\Support\Uri;
 use Illuminate\Testing\TestResponse;
 use Laravel\Mcp\Server\Testing\TestResponse as McpTestResponse;
-use Stripe\ApiRequestor;
-use Stripe\HttpClient\ClientInterface;
 use Tests\BrowserTestCase;
 use Tests\TestCase;
 
@@ -332,17 +333,17 @@ function workspaceOutsider(Workspace $workspace): User
 }
 
 /**
- * Create an account on the Workspace plan with an active subscription on the
- * given Stripe price, plus N workspaces. Used by the billing-cycle tests.
+ * An account on Socials with an active Dodo subscription to the given product
+ * (`pdt_month` or `pdt_year`), plus N workspaces. Used by the billing tests.
  *
  * @param  array<string, mixed>  $subscriptionAttributes
  */
-function billingAccount(string $price, array $subscriptionAttributes = [], int $workspaces = 1): Account
+function billingAccount(string $product, array $subscriptionAttributes = [], int $workspaces = 1): Account
 {
     $plan = Plan::where('slug', Slug::Socials)->firstOrFail();
     $plan->update([
-        'stripe_monthly_price_id' => 'price_month',
-        'stripe_yearly_price_id' => 'price_year',
+        'dodo_monthly_product_id' => 'pdt_month',
+        'dodo_yearly_product_id' => 'pdt_year',
     ]);
 
     $account = Account::factory()->create([
@@ -350,13 +351,7 @@ function billingAccount(string $price, array $subscriptionAttributes = [], int $
         'trial_ends_at' => null,
     ]);
 
-    $account->subscriptions()->create(array_merge([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => $price,
-        'quantity' => $workspaces,
-    ], $subscriptionAttributes));
+    Subscription::factory()->for($account)->create(['dodo_product_id' => $product, ...$subscriptionAttributes]);
 
     Workspace::factory()->count($workspaces)->create(['account_id' => $account->id]);
 
@@ -428,122 +423,115 @@ function fakePublicDns(string $address = '93.184.216.34'): void
 }
 
 /**
- * Attach an active default subscription to the given account.
+ * Attach an active Dodo subscription to the given account.
  */
 function subscribeAccount(Account $account): void
 {
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create();
+}
+
+/**
+ * Answers Dodo Payments from memory for an account billed as customer `cus_fake` on
+ * subscription `sub_fake`: the subscription with an optional discount, the customer's
+ * cards (the subscription's card first, else the first), and N paid charges, one page.
+ *
+ * @param  array<string, mixed>|null  $discount  a Dodo discount, e.g. ['type' => 'percentage', 'amount' => 5000, 'subscription_cycles' => 3]
+ */
+function fakeDodoBilling(Account $account, ?array $discount = null, ?string $cardNetwork = null, int $paidInvoices = 0, ?string $secondCardNetwork = null, ?string $subscriptionCard = null, string $currency = 'USD'): void
+{
+    config(['services.dodo.api_key' => 'dodo_test_fake']);
+    $account->forceFill(['dodo_customer_id' => 'cus_fake'])->save();
+    Subscription::factory()->for($account)->create(['dodo_subscription_id' => 'sub_fake', 'dodo_product_id' => 'pdt_month']);
+
+    $card = fn (string $id, string $network): array => [
+        'payment_method_id' => $id,
+        'payment_method' => 'card',
+        'card' => ['card_network' => $network, 'last4_digits' => '4242', 'expiry_month' => 4, 'expiry_year' => 2044],
+    ];
+
+    $cards = array_values(array_filter([
+        filled($cardNetwork) ? $card('pm_fake', $cardNetwork) : null,
+        filled($secondCardNetwork) ? $card('pm_fake_second', $secondCardNetwork) : null,
+    ]));
+
+    $payments = collect(range(1, $paidInvoices))
+        ->filter(fn (): bool => $paidInvoices > 0)
+        ->map(fn (int $index): array => [
+            'payment_id' => "pay_fake_{$index}",
+            'created_at' => now()->subMonths($index)->toIso8601String(),
+            'total_amount' => 1900,
+            'currency' => 'USD',
+            'status' => 'succeeded',
+            'customer' => ['customer_id' => 'cus_fake'],
+        ])
+        ->values()
+        ->all();
+
+    $api = config('trypost.dodo.api');
+
+    Http::fake([
+        "{$api}/subscriptions/sub_fake" => Http::response(dodoSubscription('sub_fake', 'cus_fake', [
+            'currency' => $currency,
+            'payment_method_id' => $subscriptionCard,
+            'discounts' => array_values(array_filter([$discount])),
+        ])),
+        "{$api}/customers/cus_fake/payment-methods*" => Http::response(['items' => $cards]),
+        "{$api}/payments*" => function (HttpClientRequest $request) use ($payments) {
+            $query = Uri::of($request->url())->query();
+            $size = (int) $query->get('page_size', 10);
+            $page = (int) $query->get('page_number', 0);
+
+            return Http::response(['items' => array_slice($payments, $page * $size, $size)]);
+        },
     ]);
 }
 
 /**
- * Answers Stripe from memory for an account billed as `cus_fake` on
- * `sub_fake`: the subscription with an optional coupon, the customer with an
- * optional card, and no invoices. Reset with ApiRequestor::setHttpClient(null).
+ * A Dodo subscription object as its API returns it.
  *
- * @param  array<string, mixed>|null  $coupon
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
  */
-function fakeStripeBilling(Account $account, ?array $coupon = null, ?int $discountEndsAt = null, ?string $cardBrand = null, int $paidInvoices = 0, ?string $secondCardBrand = null, bool $customerHasDefault = true, ?string $subscriptionCard = null, bool $customerDefaultIsLink = false): void
+function dodoSubscription(string $id, string $customerId, array $overrides = []): array
 {
-    config(['cashier.secret' => 'sk_test_fake']);
-    $account->forceFill(['stripe_id' => 'cus_fake'])->save();
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_fake',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
-    ]);
+    return [
+        'subscription_id' => $id,
+        'product_id' => 'pdt_month',
+        'status' => 'active',
+        'created_at' => now()->toIso8601String(),
+        'next_billing_date' => now()->addMonth()->toIso8601String(),
+        'previous_billing_date' => now()->toIso8601String(),
+        'trial_period_days' => 0,
+        'cancel_at_next_billing_date' => false,
+        'recurring_pre_tax_amount' => 1900,
+        'currency' => 'USD',
+        'customer' => ['customer_id' => $customerId, 'email' => 'owner@example.com', 'name' => 'Owner'],
+        'metadata' => [],
+        'discounts' => [],
+        ...$overrides,
+    ];
+}
 
-    ApiRequestor::setHttpClient(new class($coupon, $discountEndsAt, $cardBrand, $paidInvoices, $secondCardBrand, $customerHasDefault, $subscriptionCard, $customerDefaultIsLink) implements ClientInterface
-    {
-        public function __construct(private ?array $coupon, private ?int $discountEndsAt, private ?string $cardBrand, private int $paidInvoices, private ?string $secondCardBrand, private bool $customerHasDefault, private ?string $subscriptionCard, private bool $customerDefaultIsLink) {}
+/**
+ * A signed Dodo webhook delivery to the app, as Dodo sends it.
+ *
+ * @param  array<string, mixed>  $data
+ */
+function postDodoWebhook(string $type, array $data, ?string $id = null): TestResponse
+{
+    $secret = 'whsec_'.base64_encode('postsensei-test-webhook-secret');
+    config(['services.dodo.webhook_secret' => $secret]);
 
-        public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null): array
-        {
-            $card = blank($this->cardBrand) ? null : [
-                'id' => 'pm_fake',
-                'object' => 'payment_method',
-                'customer' => 'cus_fake',
-                'type' => 'card',
-                'card' => ['brand' => $this->cardBrand, 'last4' => '4242', 'exp_month' => 4, 'exp_year' => 2044],
-            ];
-            $secondCard = blank($this->secondCardBrand) ? null : [
-                'id' => 'pm_fake_second',
-                'object' => 'payment_method',
-                'customer' => 'cus_fake',
-                'type' => 'card',
-                'card' => ['brand' => $this->secondCardBrand, 'last4' => '5454', 'exp_month' => 5, 'exp_year' => 2055],
-            ];
+    $id ??= 'msg_'.Str::random(16);
+    $timestamp = now()->getTimestamp();
+    $body = json_encode(['business_id' => 'bus_test', 'type' => $type, 'timestamp' => now()->toIso8601String(), 'data' => $data], JSON_THROW_ON_ERROR);
 
-            $body = match (true) {
-                str_contains($absUrl, '/v1/subscriptions/') => [
-                    'id' => 'sub_fake',
-                    'object' => 'subscription',
-                    'default_payment_method' => $this->subscriptionCard,
-                    'discounts' => blank($this->coupon) ? [] : [[
-                        'id' => 'di_fake',
-                        'object' => 'discount',
-                        'coupon' => ['object' => 'coupon', 'id' => 'FAKE', ...$this->coupon],
-                        'start' => now()->subDay()->timestamp,
-                        'end' => $this->discountEndsAt,
-                    ]],
-                ],
-                str_contains($absUrl, '/v1/customers/cus_fake/payment_methods'), str_contains($absUrl, '/v1/payment_methods') => ['object' => 'list', 'data' => array_values(array_filter([$secondCard, $card])), 'has_more' => false, 'url' => '/v1/payment_methods'],
-                str_contains($absUrl, '/v1/customers/') => [
-                    'id' => 'cus_fake',
-                    'object' => 'customer',
-                    'invoice_settings' => ['default_payment_method' => match (true) {
-                        $this->customerDefaultIsLink => ['id' => 'pm_link', 'object' => 'payment_method', 'customer' => 'cus_fake', 'type' => 'link'],
-                        $this->customerHasDefault => $card,
-                        default => null,
-                    }],
-                ],
-                str_contains($absUrl, '/v1/invoices') => $this->invoices($params),
-                default => ['object' => 'list', 'data' => [], 'has_more' => false, 'url' => '/v1/invoices'],
-            };
-
-            return [json_encode($body), 200, []];
-        }
-
-        /**
-         * The paid invoices, newest first, paged the way Stripe pages them:
-         * `limit` and `starting_after`, and only when `status` is `paid`.
-         *
-         * @param  array<string, mixed>  $params
-         * @return array<string, mixed>
-         */
-        private function invoices(array $params): array
-        {
-            $invoices = collect($this->paidInvoices > 0 ? range($this->paidInvoices, 1) : [])
-                ->filter(fn (): bool => data_get($params, 'status') === 'paid')
-                ->map(fn (int $number): array => [
-                    'id' => sprintf('in_fake_%03d', $number),
-                    'object' => 'invoice',
-                    'customer' => 'cus_fake',
-                    'status' => 'paid',
-                    'currency' => 'usd',
-                    'total' => 1900,
-                    'created' => now()->subMonths($this->paidInvoices - $number)->timestamp,
-                    'invoice_pdf' => "https://pay.stripe.com/invoice/in_fake_{$number}/pdf",
-                ])
-                ->values();
-
-            $after = data_get($params, 'starting_after');
-            $start = blank($after) ? 0 : $invoices->search(fn (array $invoice): bool => $invoice['id'] === $after) + 1;
-            $limit = (int) data_get($params, 'limit', 10);
-
-            return [
-                'object' => 'list',
-                'data' => $invoices->slice($start, $limit)->values()->all(),
-                'has_more' => $invoices->count() > $start + $limit,
-                'url' => '/v1/invoices',
-            ];
-        }
-    });
+    return test()->call('POST', route('billing.dodo.webhook'), [], [], [], [
+        'CONTENT_TYPE' => 'application/json',
+        'HTTP_WEBHOOK_ID' => $id,
+        'HTTP_WEBHOOK_TIMESTAMP' => (string) $timestamp,
+        'HTTP_WEBHOOK_SIGNATURE' => 'v1,'.DodoWebhookSignature::sign($secret, $id, $timestamp, $body),
+    ], $body);
 }
 
 /**

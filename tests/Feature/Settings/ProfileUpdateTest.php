@@ -2,18 +2,20 @@
 
 declare(strict_types=1);
 
+use App\Enums\Billing\SubscriptionStatus;
 use App\Enums\User\Locale;
 use App\Jobs\PostHog\SyncUser;
 use App\Models\AccessToken;
 use App\Models\Account;
 use App\Models\Invite;
 use App\Models\Media;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
-use Laravel\Cashier\Subscription;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -409,7 +411,7 @@ test('owner deleting profile clears avatar media', function () {
     Storage::assertMissing($avatarPath);
 });
 
-test('owner account delete aborts when stripe cancel fails', function () {
+test('owner account delete aborts when Dodo cannot cancel the subscription', function () {
     Storage::fake();
 
     $owner = User::factory()->create();
@@ -440,26 +442,14 @@ test('owner account delete aborts when stripe cancel fails', function () {
         'workspaces' => [$workspace->id],
     ]);
 
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
-    $mockSubscription = Mockery::mock(Subscription::class);
-    $mockSubscription->shouldReceive('ended')->andReturnFalse();
-    $mockSubscription->shouldReceive('cancelNow')
-        ->once()
-        ->andThrow(new RuntimeException('stripe unavailable'));
-
-    $mockAccount = Mockery::mock($account)->makePartial();
-    $mockAccount->shouldReceive('subscription')
-        ->with(Account::SUBSCRIPTION_NAME)
-        ->andReturn($mockSubscription);
-    $mockAccount->shouldReceive('delete')->never();
-
-    $owner->setRelation('account', $mockAccount);
+    config(['services.dodo.api_key' => 'dodo_test_fake']);
+    Http::fake([config('trypost.dodo.api').'/subscriptions/*' => Http::response(['code' => 'INTERNAL_SERVER_ERROR', 'message' => 'Dodo is down'], 503)]);
 
     $response = $this->actingAs($owner)->delete(route('app.profile.destroy'), [
         'password' => 'password',
@@ -479,35 +469,23 @@ test('owner account delete aborts when stripe cancel fails', function () {
     Storage::assertExists($mediaPath);
 });
 
-test('account delete cancels incomplete stripe subscriptions that are not subscribed', function () {
+test('account delete cancels a pending subscription too, and stops when Dodo refuses', function () {
     $owner = User::factory()->create();
     $account = $owner->account;
     $accountId = $account->id;
     $member = User::factory()->create();
     $member->update(['account_id' => $accountId]);
 
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_incomplete_'.fake()->uuid(),
-        'stripe_status' => 'incomplete',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_incomplete_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Pending,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
-    expect($account->fresh()->subscribed(Account::SUBSCRIPTION_NAME))->toBeFalse();
+    expect($account->fresh()->subscribed())->toBeFalse();
 
-    $mockSubscription = Mockery::mock(Subscription::class);
-    $mockSubscription->shouldReceive('ended')->andReturnFalse();
-    $mockSubscription->shouldReceive('cancelNow')
-        ->once()
-        ->andThrow(new RuntimeException('stripe unavailable'));
-
-    $mockAccount = Mockery::mock($account)->makePartial();
-    $mockAccount->shouldReceive('subscription')
-        ->with(Account::SUBSCRIPTION_NAME)
-        ->andReturn($mockSubscription);
-    $mockAccount->shouldReceive('delete')->never();
-
-    $owner->setRelation('account', $mockAccount);
+    config(['services.dodo.api_key' => 'dodo_test_fake']);
+    Http::fake([config('trypost.dodo.api').'/subscriptions/*' => Http::response(['code' => 'INTERNAL_SERVER_ERROR', 'message' => 'Dodo is down'], 503)]);
 
     $response = $this->actingAs($owner)->delete(route('app.profile.destroy'), [
         'password' => 'password',

@@ -26,8 +26,8 @@ module.exports = {
         'destructive-text': '#7f0f00',
       },
       fontFamily: {
-        sans: ['Inter', 'Arial', 'Helvetica', 'sans-serif'],
-        heading: ['Outfit', 'Inter', 'Arial', 'Helvetica', 'sans-serif'],
+        sans: ['"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
+        heading: ['"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
       },
     },
   },

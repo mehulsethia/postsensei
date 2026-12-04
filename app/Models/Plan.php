@@ -20,8 +20,8 @@ class Plan extends Model
     protected $fillable = [
         'slug',
         'name',
-        'stripe_monthly_price_id',
-        'stripe_yearly_price_id',
+        'dodo_monthly_product_id',
+        'dodo_yearly_product_id',
         'workspace_limit',
         'sort',
         'is_archived',
@@ -48,13 +48,15 @@ class Plan extends Model
     }
 
     /**
-     * @param  array<int, string>  $priceIds
+     * The plan a Dodo product belongs to (each interval is its own product).
+     *
+     * @param  array<int, string>  $productIds
      */
-    public function scopeForStripePrices(Builder $query, array $priceIds): Builder
+    public function scopeForDodoProducts(Builder $query, array $productIds): Builder
     {
-        return $query->where(function (Builder $query) use ($priceIds): void {
-            $query->whereIn('stripe_monthly_price_id', $priceIds)
-                ->orWhereIn('stripe_yearly_price_id', $priceIds);
+        return $query->where(function (Builder $query) use ($productIds): void {
+            $query->whereIn('dodo_monthly_product_id', $productIds)
+                ->orWhereIn('dodo_yearly_product_id', $productIds);
         });
     }
 }

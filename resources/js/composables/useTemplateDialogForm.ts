@@ -14,7 +14,9 @@ export type TemplateDialogMode = 'page' | 'local';
  * sends the same data as JSON and resolves with the saved template, or null
  * when validation failed or the request errored.
  */
-export const useTemplateDialogForm = <TData extends FormDataType<TData>>(options: {
+export const useTemplateDialogForm = <
+    TData extends FormDataType<TData>,
+>(options: {
     mode: TemplateDialogMode;
     initial: TData;
     onClose: () => void;

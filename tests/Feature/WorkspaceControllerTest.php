@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Enums\Billing\SubscriptionStatus;
 use App\Models\Account;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Http\UploadedFile;
@@ -238,11 +240,10 @@ test('workspace settings shows the workspace settings page', function () {
 
 test('workspace settings marks only workspace in saas mode', function () {
     config(['trypost.self_hosted' => false]);
-    $this->user->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->user->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $response = $this->actingAs($this->user)->get(route('app.workspace.settings'));
@@ -255,11 +256,10 @@ test('workspace settings marks only workspace in saas mode', function () {
 
 test('workspace settings does not mark only workspace when account has more than one', function () {
     config(['trypost.self_hosted' => false]);
-    $this->user->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->user->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     Workspace::factory()->create([
@@ -392,11 +392,10 @@ test('upload workspace logo requires authorization', function () {
     $otherWorkspace = Workspace::factory()->create(['user_id' => $otherUser->id]);
     $otherWorkspace->members()->attach($otherUser->id, membershipPivot('member'));
     $otherUser->update(['current_workspace_id' => $otherWorkspace->id]);
-    $otherUser->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($otherUser->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     // otherUser is account owner of their own account/workspace, so policy 'update' passes for their own workspace.
@@ -439,11 +438,10 @@ test('delete workspace logo requires authorization', function () {
     $otherWorkspace = Workspace::factory()->create(['user_id' => $otherUser->id]);
     $otherWorkspace->members()->attach($otherUser->id, membershipPivot('member'));
     $otherUser->update(['current_workspace_id' => $otherWorkspace->id]);
-    $otherUser->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($otherUser->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $otherUser->update(['current_workspace_id' => $this->workspace->id]);
@@ -499,11 +497,10 @@ test('destroy workspace reassigns current to another joined workspace', function
 
 test('destroy workspace is blocked when it is the only workspace', function () {
     config(['trypost.self_hosted' => false]);
-    $this->user->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->user->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
     $workspaceId = $this->workspace->id;
 
@@ -530,11 +527,10 @@ test('destroy workspace returns 403 for non-owner', function () {
     $otherWorkspace = Workspace::factory()->create(['user_id' => $otherUser->id]);
     $otherWorkspace->members()->attach($otherUser->id, membershipPivot('member'));
     $otherUser->update(['current_workspace_id' => $otherWorkspace->id]);
-    $otherUser->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($otherUser->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $response = $this->actingAs($otherUser)->delete(route('app.workspaces.destroy', $this->workspace));
@@ -583,11 +579,10 @@ test('store persists the name and redirects to channels', function () {
     $user = User::factory()->create(['account_id' => $account->id]);
     $account->update(['owner_id' => $user->id]);
 
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $response = $this->actingAs($user)->post(route('app.workspaces.store'), [
@@ -622,11 +617,10 @@ test('store redirects additional workspace to /accounts', function () {
     $user = User::factory()->create(['account_id' => $account->id]);
     $account->update(['owner_id' => $user->id]);
 
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     // First workspace already exists

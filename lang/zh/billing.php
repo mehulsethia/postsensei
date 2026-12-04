@@ -80,10 +80,10 @@ return [
     'subscription' => [
         'title' => '付款方式',
         'default' => '默认',
-        'description' => '在 Stripe 更新你的卡片或账单信息。',
+        'description' => '在账单门户中更新你的卡或账单信息。',
         'no_payment_method' => '尚未添加付款方式。',
         'expires_on' => '有效期至 :month/:year',
-        'manage_stripe' => '在 Stripe 上管理',
+        'manage_billing' => '管理账单',
     ],
 
     'tabs' => [
@@ -105,6 +105,7 @@ return [
 
     'flash' => [
         'plan_changed' => '你现在使用的是 :plan 套餐。',
+        'plan_change_failed' => '无法更改套餐：付款未成功。请在“管理账单”中更新银行卡后重试。',
         'cannot_manage' => '只有账户所有者才能管理账单。',
         'too_many_workspaces' => '你有 :count 个工作区。此套餐包含 :limit 个 — 切换前请先删除多余的。',
         'subscription_required' => '使用 AI 功能需要有效的订阅。',

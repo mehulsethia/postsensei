@@ -21,7 +21,10 @@ export const useCollapseWhenTruncated = (
         }
 
         if (collapsed.value) {
-            if (widthToExpand !== null && element.clientWidth >= widthToExpand) {
+            if (
+                widthToExpand !== null &&
+                element.clientWidth >= widthToExpand
+            ) {
                 expand();
             }
 

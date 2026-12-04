@@ -2,17 +2,21 @@
 
 declare(strict_types=1);
 
+use App\Actions\Billing\ListAccountInvoices;
 use App\Actions\Billing\StartSubscriptionCheckout;
 use App\Enums\Billing\CheckoutOrigin;
+use App\Enums\Billing\Interval;
+use App\Enums\Billing\SubscriptionStatus;
 use App\Enums\Plan\Slug;
 use App\Models\Account;
 use App\Models\Offer;
 use App\Models\Plan;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
-use Stripe\ApiRequestor;
-use Stripe\HttpClient\ClientInterface;
 
 beforeEach(function () {
 
@@ -27,10 +31,6 @@ beforeEach(function () {
     ]);
     $this->workspace->members()->attach($this->user->id, membershipPivot('member'));
     $this->user->update(['current_workspace_id' => $this->workspace->id]);
-});
-
-afterEach(function () {
-    ApiRequestor::setHttpClient(null);
 });
 
 // Subscribe tests
@@ -78,11 +78,10 @@ test('billing index requires authentication', function () {
 test('billing index shows billing dashboard', function () {
     config(['trypost.self_hosted' => false]);
 
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $response = $this->actingAs($this->user)->get(route('app.billing.index'));
@@ -100,11 +99,10 @@ test('billing index exposes onTrial=true and trialEndsAt for subscription-trial 
     config(['trypost.self_hosted' => false]);
 
     $subscriptionEndsAt = now()->addDays(5)->startOfSecond();
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'trialing',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
         'trial_ends_at' => $subscriptionEndsAt,
     ]);
 
@@ -120,11 +118,10 @@ test('billing index exposes onTrial=true and trialEndsAt for subscription-trial 
 test('billing index exposes onTrial=false and trialEndsAt=null for paying subscribed user', function () {
     config(['trypost.self_hosted' => false]);
 
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $response = $this->actingAs($this->user->fresh())->get(route('app.billing.index'));
@@ -168,11 +165,10 @@ test('billing processing keeps auth.plan null until the webhook writes plan_id',
     config(['trypost.self_hosted' => false]);
 
     $this->account->update(['plan_id' => null]);
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $this->actingAs($this->user->fresh())
@@ -227,11 +223,10 @@ test('non-owner admin cannot access billing index', function () {
     $this->workspace->members()->attach($admin->id, membershipPivot('admin'));
     $admin->update(['current_workspace_id' => $this->workspace->id]);
 
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $this->actingAs($admin)->get(route('app.billing.index'))->assertForbidden();
@@ -246,11 +241,10 @@ test('member cannot access billing index', function () {
     $this->workspace->members()->attach($member->id, membershipPivot('member'));
     $member->update(['current_workspace_id' => $this->workspace->id]);
 
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $this->actingAs($member)->get(route('app.billing.index'))->assertForbidden();
@@ -263,11 +257,10 @@ test('changePlan forbids a non-owner', function () {
     $this->workspace->members()->attach($member->id, membershipPivot('member'));
     $member->update(['current_workspace_id' => $this->workspace->id]);
 
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_monthly',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_monthly',
     ]);
 
     $this->actingAs($member)
@@ -278,21 +271,20 @@ test('changePlan forbids a non-owner', function () {
         ->assertForbidden();
 });
 
-test('changePlan writes plan_id and flashes when already on that price', function () {
+test('changePlan writes plan_id and flashes when already on that product', function () {
     config(['trypost.self_hosted' => false]);
 
     $plan = Plan::where('slug', 'socials')->first();
     $plan->update([
-        'stripe_monthly_price_id' => 'price_monthly',
-        'stripe_yearly_price_id' => 'price_yearly',
+        'dodo_monthly_product_id' => 'pdt_monthly',
+        'dodo_yearly_product_id' => 'pdt_yearly',
     ]);
     $this->account->update(['plan_id' => $plan->id]);
 
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_yearly',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_yearly',
     ]);
     $this->user->unsetRelation('account');
 
@@ -343,12 +335,12 @@ test('billing index exposes the end date of a cancelled subscription', function 
     config(['trypost.self_hosted' => false]);
 
     $endsAt = now()->addDays(10)->startOfSecond();
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
         'ends_at' => $endsAt,
+        'cancel_at_next_billing_date' => true,
     ]);
 
     $this->actingAs($this->user->fresh())
@@ -357,7 +349,7 @@ test('billing index exposes the end date of a cancelled subscription', function 
         ->assertInertia(fn ($page) => $page
             ->where('hasSubscription', true)
             ->where('onTrial', false)
-            ->where('subscription.stripe_status', 'active')
+            ->where('subscription.status', 'active')
             ->where('subscription.ends_at', $endsAt->toIso8601ZuluString('microsecond'))
         );
 });
@@ -365,17 +357,16 @@ test('billing index exposes the end date of a cancelled subscription', function 
 test('billing index exposes a past due subscription', function () {
     config(['trypost.self_hosted' => false]);
 
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'past_due',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::PastDue,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $this->actingAs($this->user->fresh())
         ->get(route('app.billing.index'))
         ->assertInertia(fn ($page) => $page
-            ->where('subscription.stripe_status', 'past_due')
+            ->where('subscription.status', 'past_due')
             ->where('subscription.ends_at', null)
         );
 });
@@ -387,8 +378,8 @@ test('the account settings page no longer exists', function () {
 
 test('billing index shows a percentage discount and when it ends', function () {
     config(['trypost.self_hosted' => false]);
-    $endsAt = now()->addMonths(3)->startOfSecond();
-    fakeStripeBilling($this->account, ['percent_off' => 50, 'amount_off' => null, 'currency' => null, 'duration' => 'repeating', 'duration_in_months' => 3], $endsAt->timestamp);
+    $endsAt = now()->addMonths(3)->startOfSecond()->toIso8601String();
+    fakeDodoBilling($this->account, ['type' => 'percentage', 'amount' => 5000, 'subscription_cycles' => 3, 'expires_at' => $endsAt]);
 
     $this->actingAs($this->user->fresh())
         ->get(route('app.billing.index'))
@@ -396,13 +387,13 @@ test('billing index shows a percentage discount and when it ends', function () {
         ->assertInertia(fn ($page) => $page
             ->where('discount.value', '50%')
             ->where('discount.duration', 'repeating')
-            ->where('discount.ends_at', $endsAt->toIso8601String())
+            ->where('discount.ends_at', $endsAt)
         );
 });
 
 test('billing index shows an amount discount that never ends', function () {
     config(['trypost.self_hosted' => false]);
-    fakeStripeBilling($this->account, ['percent_off' => null, 'amount_off' => 1800, 'currency' => 'usd', 'duration' => 'forever', 'duration_in_months' => null]);
+    fakeDodoBilling($this->account, ['type' => 'flat', 'amount' => 1800, 'subscription_cycles' => null]);
 
     $this->actingAs($this->user->fresh())
         ->get(route('app.billing.index'))
@@ -414,9 +405,18 @@ test('billing index shows an amount discount that never ends', function () {
         );
 });
 
+test('billing index shows a one-cycle discount as once', function () {
+    config(['trypost.self_hosted' => false]);
+    fakeDodoBilling($this->account, ['type' => 'flat', 'amount' => 1800, 'subscription_cycles' => 1]);
+
+    $this->actingAs($this->user->fresh())
+        ->get(route('app.billing.index'))
+        ->assertInertia(fn ($page) => $page->where('discount.duration', 'once'));
+});
+
 test('billing index sends no discount without one', function () {
     config(['trypost.self_hosted' => false]);
-    fakeStripeBilling($this->account);
+    fakeDodoBilling($this->account);
 
     $this->actingAs($this->user->fresh())
         ->get(route('app.billing.index'))
@@ -424,39 +424,43 @@ test('billing index sends no discount without one', function () {
         ->assertInertia(fn ($page) => $page->where('discount', null));
 });
 
-test('billing index does not ask Stripe for a discount without a Stripe customer', function () {
+test('billing index does not ask Dodo anything without a Dodo customer', function () {
     config(['trypost.self_hosted' => false]);
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_no_customer',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
-    ]);
+    Http::fake();
+    Subscription::factory()->for($this->account)->create();
 
     $this->actingAs($this->user->fresh())
         ->get(route('app.billing.index'))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page->where('discount', null));
+        ->assertInertia(fn ($page) => $page->where('discount', null)->where('paymentMethods', []));
+
+    Http::assertNothingSent();
 });
 
-test('billing index sends the card brand Stripe reports', function () {
+test('billing index sends the card brand Dodo reports, named the way the page knows it', function (string $network, string $brand) {
     config(['trypost.self_hosted' => false]);
-    fakeStripeBilling($this->account, cardBrand: 'mastercard');
+    fakeDodoBilling($this->account, cardNetwork: $network);
 
     $this->actingAs($this->user->fresh())
         ->get(route('app.billing.index'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->has('paymentMethods', 1)
-            ->where('paymentMethods.0.brand', 'mastercard')
+            ->where('paymentMethods.0.brand', $brand)
             ->where('paymentMethods.0.last4', '4242')
+            ->where('paymentMethods.0.exp_year', 2044)
             ->where('paymentMethods.0.is_default', true)
         );
-});
+})->with([
+    'Mastercard' => ['Mastercard', 'mastercard'],
+    'VISA' => ['VISA', 'visa'],
+    'American Express' => ['American Express', 'amex'],
+    'Diners Club' => ['DinersClub', 'diners'],
+]);
 
-test('billing index lists every card, the default one first', function () {
+test('billing index lists every card, the first one as the default without a subscription card', function () {
     config(['trypost.self_hosted' => false]);
-    fakeStripeBilling($this->account, cardBrand: 'visa', secondCardBrand: 'mastercard');
+    fakeDodoBilling($this->account, cardNetwork: 'visa', secondCardNetwork: 'mastercard');
 
     $this->actingAs($this->user->fresh())
         ->get(route('app.billing.index'))
@@ -464,19 +468,16 @@ test('billing index lists every card, the default one first', function () {
         ->assertInertia(fn ($page) => $page
             ->has('paymentMethods', 2)
             ->where('paymentMethods.0.id', 'pm_fake')
-            ->where('paymentMethods.0.brand', 'visa')
             ->where('paymentMethods.0.is_default', true)
             ->where('paymentMethods.1.id', 'pm_fake_second')
             ->where('paymentMethods.1.brand', 'mastercard')
-            ->where('paymentMethods.1.last4', '5454')
-            ->where('paymentMethods.1.exp_year', 2055)
             ->where('paymentMethods.1.is_default', false)
         );
 });
 
-test('billing index takes the first card as the default when the customer has none', function () {
+test('billing index puts the card the subscription charges first', function () {
     config(['trypost.self_hosted' => false]);
-    fakeStripeBilling($this->account, cardBrand: 'visa', secondCardBrand: 'mastercard', customerHasDefault: false);
+    fakeDodoBilling($this->account, cardNetwork: 'visa', secondCardNetwork: 'mastercard', subscriptionCard: 'pm_fake_second');
 
     $this->actingAs($this->user->fresh())
         ->get(route('app.billing.index'))
@@ -484,28 +485,14 @@ test('billing index takes the first card as the default when the customer has no
         ->assertInertia(fn ($page) => $page
             ->where('paymentMethods.0.id', 'pm_fake_second')
             ->where('paymentMethods.0.is_default', true)
-            ->where('paymentMethods.1.is_default', false)
-        );
-});
-
-test('billing index marks the subscription card as the default when the customer has none', function () {
-    config(['trypost.self_hosted' => false]);
-    fakeStripeBilling($this->account, cardBrand: 'visa', secondCardBrand: 'mastercard', customerHasDefault: false, subscriptionCard: 'pm_fake');
-
-    $this->actingAs($this->user->fresh())
-        ->get(route('app.billing.index'))
-        ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->where('paymentMethods.0.id', 'pm_fake')
-            ->where('paymentMethods.0.is_default', true)
-            ->where('paymentMethods.1.id', 'pm_fake_second')
+            ->where('paymentMethods.1.id', 'pm_fake')
             ->where('paymentMethods.1.is_default', false)
         );
 });
 
 test('billing index lists no cards without any', function () {
     config(['trypost.self_hosted' => false]);
-    fakeStripeBilling($this->account);
+    fakeDodoBilling($this->account);
 
     $this->actingAs($this->user->fresh())
         ->get(route('app.billing.index'))
@@ -513,69 +500,85 @@ test('billing index lists no cards without any', function () {
         ->assertInertia(fn ($page) => $page->where('paymentMethods', []));
 });
 
-test('billing index lists the paid invoices a page at a time, newest first', function () {
+test('billing index lists the paid charges a page at a time, newest first, with an invoice link', function () {
     config(['trypost.self_hosted' => false, 'app.pagination.default' => 10]);
-    fakeStripeBilling($this->account, paidInvoices: 12);
-
-    $nextPage = null;
+    fakeDodoBilling($this->account, paidInvoices: 12);
 
     $this->actingAs($this->user->fresh())
         ->get(route('app.billing.index'))
         ->assertOk()
-        ->assertInertia(function ($page) use (&$nextPage) {
-            $page->has('invoices.data', 10)
-                ->where('invoices.data.0.id', 'in_fake_012')
-                ->where('invoices.data.0.total', '$19.00')
-                ->where('invoices.data.0.invoice_pdf', 'https://pay.stripe.com/invoice/in_fake_12/pdf')
-                ->where('invoices.data.9.id', 'in_fake_003')
-                ->whereType('invoices.meta.next_cursor', 'string');
+        ->assertInertia(fn ($page) => $page
+            ->has('invoices.data', 10)
+            ->where('invoices.data.0.id', 'pay_fake_1')
+            ->where('invoices.data.0.total', '$19.00')
+            ->where('invoices.data.0.invoice_pdf', route('app.billing.invoices.show', ['payment' => 'pay_fake_1']))
+            ->where('invoices.data.9.id', 'pay_fake_10')
+        );
 
-            $nextPage = $page->toArray()['props']['invoices']['meta']['next_cursor'];
-        });
-
-    $this->get(route('app.billing.index', ['cursor' => $nextPage]))
+    $this->get(route('app.billing.index', [ListAccountInvoices::PAGE_NAME => 2]))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->has('invoices.data', 2)
-            ->where('invoices.data.0.id', 'in_fake_002')
-            ->where('invoices.data.1.id', 'in_fake_001')
-            ->where('invoices.meta.next_cursor', null)
+            ->where('invoices.data.0.id', 'pay_fake_11')
+            ->where('invoices.data.1.id', 'pay_fake_12')
         );
+
+    Http::assertSent(fn (Request $request): bool => str_contains($request->url(), '/payments')
+        && str_contains($request->url(), 'customer_id=cus_fake')
+        && str_contains($request->url(), 'status=succeeded'));
 });
 
 test('billing index lists no invoices for an account without any', function () {
     config(['trypost.self_hosted' => false]);
-    fakeStripeBilling($this->account);
+    fakeDodoBilling($this->account);
 
     $this->actingAs($this->user->fresh())
         ->get(route('app.billing.index'))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page
-            ->has('invoices.data', 0)
-            ->where('invoices.meta.next_cursor', null)
-        );
+        ->assertInertia(fn ($page) => $page->has('invoices.data', 0));
 });
 
-test('an owner on a generic trial subscribes through Checkout on the monthly price', function () {
+test('an invoice opens as the PDF Dodo draws, for the account own payment only', function () {
+    config(['trypost.self_hosted' => false, 'services.dodo.api_key' => 'dodo_test_fake']);
+    subscribeAccount($this->account);
+    $this->account->forceFill(['dodo_customer_id' => 'cus_mine'])->save();
+    $api = config('trypost.dodo.api');
+    Http::fake([
+        "{$api}/payments/pay_mine" => Http::response(['payment_id' => 'pay_mine', 'customer' => ['customer_id' => 'cus_mine']]),
+        "{$api}/payments/pay_theirs" => Http::response(['payment_id' => 'pay_theirs', 'customer' => ['customer_id' => 'cus_other']]),
+        "{$api}/invoices/payments/pay_mine" => Http::response('%PDF-1.4 invoice', 200, ['Content-Type' => 'application/pdf']),
+    ]);
+
+    $this->actingAs($this->user->fresh())
+        ->get(route('app.billing.invoices.show', ['payment' => 'pay_mine']))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf');
+
+    $this->get(route('app.billing.invoices.show', ['payment' => 'pay_theirs']))->assertNotFound();
+
+    Http::assertNotSent(fn (Request $request): bool => str_ends_with($request->url(), '/invoices/payments/pay_theirs'));
+});
+
+test('an owner on a generic trial subscribes through the checkout on the monthly product', function () {
     config(['trypost.self_hosted' => false]);
     $socials = Plan::where('slug', Slug::Socials)->firstOrFail();
-    $socials->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
+    $socials->update(['dodo_monthly_product_id' => 'pdt_socials_monthly']);
     $this->account->update(['plan_id' => $socials->id, 'trial_ends_at' => now()->addDays(5)]);
 
     $this->mock(StartSubscriptionCheckout::class)
         ->shouldReceive('redirect')
         ->once()
-        ->withArgs(fn ($account, $priceId, $cancelUrl, $plan, $offer, $origin): bool => $account->is($this->account)
-            && $priceId === 'price_socials_monthly'
+        ->withArgs(fn ($account, $plan, $interval, $cancelUrl, $offer, $origin): bool => $account->is($this->account)
+            && $interval === Interval::Monthly
             && $cancelUrl === route('app.billing.index')
             && $plan->is($socials)
             && $offer === null
             && $origin === CheckoutOrigin::Billing)
-        ->andReturn(redirect('https://checkout.stripe.test/session'));
+        ->andReturn(redirect('https://checkout.dodopayments.test/session'));
 
     $this->actingAs($this->user->fresh())
         ->post(route('app.billing.checkout'))
-        ->assertRedirect('https://checkout.stripe.test/session');
+        ->assertRedirect('https://checkout.dodopayments.test/session');
 });
 
 test('a subscribed owner is sent back to billing instead of a second checkout', function () {
@@ -604,7 +607,7 @@ test('a member cannot open the billing checkout', function () {
 test('subscribing from a generic trial applies an offer claimed meanwhile', function () {
     config(['trypost.self_hosted' => false]);
     $socials = Plan::where('slug', Slug::Socials)->firstOrFail();
-    $socials->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
+    $socials->update(['dodo_monthly_product_id' => 'pdt_socials_monthly']);
     $this->account->update(['plan_id' => $socials->id, 'trial_ends_at' => now()->addDays(5)]);
     $blackFriday = Offer::factory()->blackFriday()->create();
     $this->account->offers()->attach($blackFriday, ['claimed_at' => now()]);
@@ -612,12 +615,12 @@ test('subscribing from a generic trial applies an offer claimed meanwhile', func
     $this->mock(StartSubscriptionCheckout::class)
         ->shouldReceive('redirect')
         ->once()
-        ->withArgs(fn ($account, $priceId, $cancelUrl, $plan, $offer): bool => $offer?->is($blackFriday) === true)
-        ->andReturn(redirect('https://checkout.stripe.test/session'));
+        ->withArgs(fn ($account, $plan, $interval, $cancelUrl, $offer): bool => $offer?->is($blackFriday) === true)
+        ->andReturn(redirect('https://checkout.dodopayments.test/session'));
 
     $this->actingAs($this->user->fresh())
         ->post(route('app.billing.checkout'))
-        ->assertRedirect('https://checkout.stripe.test/session');
+        ->assertRedirect('https://checkout.dodopayments.test/session');
 });
 
 test('processing returns a billing checkout to billing', function () {
@@ -636,27 +639,12 @@ test('processing returns a billing checkout to billing', function () {
         ->assertInertia(fn ($page) => $page->where('returnsToBilling', false));
 });
 
-test('loading more invoices does not ask Stripe for the cards or the discount', function () {
+test('loading more invoices does not ask Dodo for the cards or the discount', function () {
     config(['trypost.self_hosted' => false, 'app.pagination.default' => 10]);
-    fakeStripeBilling($this->account, paidInvoices: 12);
-    $recorder = new class(ApiRequestor::httpClient()) implements ClientInterface
-    {
-        /** @var list<string> */
-        public array $urls = [];
-
-        public function __construct(private ClientInterface $client) {}
-
-        public function request($method, $absUrl, $headers, $params, $hasFile, $apiMode = 'v1', $maxNetworkRetries = null): array
-        {
-            $this->urls[] = $absUrl;
-
-            return $this->client->request($method, $absUrl, $headers, $params, $hasFile, $apiMode, $maxNetworkRetries);
-        }
-    };
-    ApiRequestor::setHttpClient($recorder);
+    fakeDodoBilling($this->account, paidInvoices: 12);
 
     $page = $this->actingAs($this->user->fresh())->get(route('app.billing.index'))->assertOk()->viewData('page');
-    $recorder->urls = [];
+    $before = count(Http::recorded());
 
     $this->withHeaders([
         'X-Inertia' => 'true',
@@ -665,32 +653,34 @@ test('loading more invoices does not ask Stripe for the cards or the discount', 
         'X-Inertia-Partial-Data' => 'invoices',
     ])->get(route('app.billing.index'))->assertOk();
 
-    expect($recorder->urls)->not->toBeEmpty()
-        ->and(collect($recorder->urls)->contains(fn (string $url): bool => str_contains($url, 'payment_methods') || str_contains($url, '/v1/subscriptions/') || str_contains($url, '/v1/customers/cus_fake')))->toBeFalse();
+    $urls = collect(Http::recorded())->slice($before)->map(fn (array $pair): string => $pair[0]->url());
+
+    expect($urls)->not->toBeEmpty()
+        ->and($urls->contains(fn (string $url): bool => str_contains($url, 'payment-methods') || str_contains($url, '/subscriptions/')))->toBeFalse();
 });
 
 test('subscribing from a generic trial never adds another trial', function () {
     config(['trypost.self_hosted' => false]);
     $socials = Plan::where('slug', Slug::Socials)->firstOrFail();
-    $socials->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
+    $socials->update(['dodo_monthly_product_id' => 'pdt_socials_monthly']);
     $this->account->update(['plan_id' => $socials->id, 'trial_ends_at' => now()->addDays(5)]);
     $this->account->offers()->attach(Offer::factory()->trial(14)->create(), ['claimed_at' => now()]);
 
     $this->mock(StartSubscriptionCheckout::class)
         ->shouldReceive('redirect')
         ->once()
-        ->withArgs(fn ($account, $priceId, $cancelUrl, $plan, $offer): bool => $offer === null)
-        ->andReturn(redirect('https://checkout.stripe.test/session'));
+        ->withArgs(fn ($account, $plan, $interval, $cancelUrl, $offer): bool => $offer === null)
+        ->andReturn(redirect('https://checkout.dodopayments.test/session'));
 
     $this->actingAs($this->user->fresh())
         ->post(route('app.billing.checkout'))
-        ->assertRedirect('https://checkout.stripe.test/session');
+        ->assertRedirect('https://checkout.dodopayments.test/session');
 });
 
 test('subscribing from a generic trial picks the newest coupon offer over a newer trial claim', function () {
     config(['trypost.self_hosted' => false]);
     $socials = Plan::where('slug', Slug::Socials)->firstOrFail();
-    $socials->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
+    $socials->update(['dodo_monthly_product_id' => 'pdt_socials_monthly']);
     $this->account->update(['plan_id' => $socials->id, 'trial_ends_at' => now()->addDays(5)]);
     $blackFriday = Offer::factory()->blackFriday()->create();
     $this->account->offers()->attach($blackFriday, ['claimed_at' => now()->subDay()]);
@@ -699,18 +689,18 @@ test('subscribing from a generic trial picks the newest coupon offer over a newe
     $this->mock(StartSubscriptionCheckout::class)
         ->shouldReceive('redirect')
         ->once()
-        ->withArgs(fn ($account, $priceId, $cancelUrl, $plan, $offer): bool => $offer?->is($blackFriday) === true)
-        ->andReturn(redirect('https://checkout.stripe.test/session'));
+        ->withArgs(fn ($account, $plan, $interval, $cancelUrl, $offer): bool => $offer?->is($blackFriday) === true)
+        ->andReturn(redirect('https://checkout.dodopayments.test/session'));
 
     $this->actingAs($this->user->fresh())
         ->post(route('app.billing.checkout'))
-        ->assertRedirect('https://checkout.stripe.test/session');
+        ->assertRedirect('https://checkout.dodopayments.test/session');
 });
 
 test('billing does not show the discount of a subscription that ended', function () {
     config(['trypost.self_hosted' => false]);
-    fakeStripeBilling($this->account, ['percent_off' => 50, 'amount_off' => null, 'currency' => null, 'duration' => 'forever', 'duration_in_months' => null]);
-    $this->account->subscriptions()->update(['stripe_status' => 'canceled', 'ends_at' => now()->subDay()]);
+    fakeDodoBilling($this->account, ['type' => 'percentage', 'amount' => 5000, 'subscription_cycles' => null]);
+    $this->account->subscriptions()->update(['status' => 'cancelled', 'ends_at' => now()->subDay()]);
     $this->account->update(['trial_ends_at' => now()->addDays(5)]);
 
     $this->actingAs($this->user->fresh())
@@ -718,24 +708,24 @@ test('billing does not show the discount of a subscription that ended', function
         ->assertInertia(fn ($page) => $page->where('discount', null)->where('onTrial', true));
 });
 
-test('changing plan during a generic trial subscribes to the picked plan through Checkout', function () {
+test('changing plan during a generic trial subscribes to the picked plan through the checkout', function () {
     config(['trypost.self_hosted' => false]);
     $socials = Plan::where('slug', Slug::Socials)->firstOrFail();
     $workspaces = Plan::where('slug', Slug::Workspaces)->firstOrFail();
-    $workspaces->update(['stripe_yearly_price_id' => 'price_workspaces_yearly']);
+    $workspaces->update(['dodo_yearly_product_id' => 'pdt_workspaces_yearly']);
     $this->account->update(['plan_id' => $socials->id, 'trial_ends_at' => now()->addDays(5)]);
 
     $this->mock(StartSubscriptionCheckout::class)
         ->shouldReceive('redirect')
         ->once()
-        ->withArgs(fn ($account, $priceId, $cancelUrl, $plan, $offer, $origin): bool => $priceId === 'price_workspaces_yearly'
+        ->withArgs(fn ($account, $plan, $interval, $cancelUrl, $offer, $origin): bool => $interval === Interval::Yearly
             && $plan->is($workspaces)
             && $origin === CheckoutOrigin::Billing)
-        ->andReturn(redirect('https://checkout.stripe.test/session'));
+        ->andReturn(redirect('https://checkout.dodopayments.test/session'));
 
     $this->actingAs($this->user->fresh())
         ->post(route('app.billing.change-plan'), ['plan_id' => $workspaces->id, 'interval' => 'yearly'])
-        ->assertRedirect('https://checkout.stripe.test/session');
+        ->assertRedirect('https://checkout.dodopayments.test/session');
 });
 
 test('changing plan without a subscription or a trial sends the owner to Welcome', function () {
@@ -765,7 +755,7 @@ test('processing is ready at once for a trial without a card from Welcome', func
 test('an amount discount is formatted in the user\'s language', function () {
     config(['trypost.self_hosted' => false]);
     $this->user->update(['locale' => 'pt-BR']);
-    fakeStripeBilling($this->account, ['percent_off' => null, 'amount_off' => 1800, 'currency' => 'usd', 'duration' => 'forever', 'duration_in_months' => null]);
+    fakeDodoBilling($this->account, ['type' => 'flat', 'amount' => 1800, 'subscription_cycles' => null]);
 
     $this->actingAs($this->user->fresh())
         ->get(route('app.billing.index'))
@@ -776,13 +766,12 @@ test('processing waits for the plan of the new subscription before returning to 
     config(['trypost.self_hosted' => false]);
     $socials = Plan::where('slug', Slug::Socials)->firstOrFail();
     $workspaces = Plan::where('slug', Slug::Workspaces)->firstOrFail();
-    $workspaces->update(['stripe_monthly_price_id' => 'price_workspaces_monthly']);
+    $workspaces->update(['dodo_monthly_product_id' => 'pdt_workspaces_monthly']);
     $this->account->update(['plan_id' => $socials->id]);
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_upgrade',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_workspaces_monthly',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_upgrade',
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_workspaces_monthly',
     ]);
 
     $this->actingAs($this->user->fresh())
@@ -798,7 +787,7 @@ test('processing waits for the plan of the new subscription before returning to 
 
 test('an amount discount in a currency without cents keeps its value', function () {
     config(['trypost.self_hosted' => false]);
-    fakeStripeBilling($this->account, ['percent_off' => null, 'amount_off' => 1000, 'currency' => 'jpy', 'duration' => 'forever', 'duration_in_months' => null]);
+    fakeDodoBilling($this->account, ['type' => 'flat', 'amount' => 1000, 'subscription_cycles' => null], currency: 'JPY');
 
     $this->actingAs($this->user->fresh())
         ->get(route('app.billing.index'))
@@ -807,11 +796,10 @@ test('an amount discount in a currency without cents keeps its value', function 
 
 test('a trial without a card shows the trial, not the ended subscription before it', function () {
     config(['trypost.self_hosted' => false]);
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_ended',
-        'stripe_status' => 'canceled',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_ended',
+        'status' => SubscriptionStatus::Cancelled,
+        'dodo_product_id' => 'pdt_123',
         'ends_at' => now()->subMonth(),
     ]);
     $this->account->update(['plan_id' => Plan::where('slug', Slug::Socials)->value('id'), 'trial_ends_at' => now()->addDays(7)]);
@@ -836,15 +824,25 @@ test('subscribe now never opens a checkout on an archived plan', function () {
         ->assertRedirect(route('app.billing.index'));
 });
 
-test('billing index skips a default that is not a card and marks the subscription card', function () {
-    config(['trypost.self_hosted' => false]);
-    fakeStripeBilling($this->account, cardBrand: 'visa', secondCardBrand: 'mastercard', subscriptionCard: 'pm_fake', customerDefaultIsLink: true);
+test('billing index leaves out saved methods that are not cards', function () {
+    config(['trypost.self_hosted' => false, 'services.dodo.api_key' => 'dodo_test_fake']);
+    $this->account->forceFill(['dodo_customer_id' => 'cus_wallet'])->save();
+    Subscription::factory()->for($this->account)->create(['dodo_subscription_id' => 'sub_wallet']);
+    $api = config('trypost.dodo.api');
+    Http::fake([
+        "{$api}/subscriptions/sub_wallet" => Http::response(dodoSubscription('sub_wallet', 'cus_wallet', ['payment_method_id' => 'pm_wallet'])),
+        "{$api}/customers/cus_wallet/payment-methods*" => Http::response(['items' => [
+            ['payment_method_id' => 'pm_wallet', 'payment_method' => 'wallet', 'card' => null],
+            ['payment_method_id' => 'pm_card', 'payment_method' => 'card', 'card' => ['card_network' => 'Visa', 'last4_digits' => '1111', 'expiry_month' => 1, 'expiry_year' => 2040]],
+        ]]),
+        "{$api}/payments*" => Http::response(['items' => []]),
+    ]);
 
     $this->actingAs($this->user->fresh())
         ->get(route('app.billing.index'))
         ->assertInertia(fn ($page) => $page
-            ->where('paymentMethods.0.id', 'pm_fake')
+            ->has('paymentMethods', 1)
+            ->where('paymentMethods.0.id', 'pm_card')
             ->where('paymentMethods.0.is_default', true)
-            ->where('paymentMethods.1.is_default', false)
         );
 });

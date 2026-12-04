@@ -12,7 +12,7 @@ enum WelcomeEvent: string
     case Referral = 'welcome.referral';
 
     /**
-     * Welcome capture order through Stripe Checkout.
+     * Welcome capture order through the Dodo checkout.
      *
      * @return list<string>
      */

@@ -2,13 +2,14 @@ import { IconCircleOff, IconDots } from '@tabler/icons-vue';
 import type { Component } from 'vue';
 
 /**
- * A welcome option is drawn in a 36px tile: an emoji on a soft tint, or a
- * brand logo or a muted icon on a white tile that keeps its colors readable
- * in dark mode.
+ * A welcome option is drawn in a 36px tile: an emoji on a soft tint, a
+ * competitor's initial on a muted tile (PostSensei ships no other company's
+ * logo), or a muted icon on a white tile that keeps its colors readable in
+ * dark mode.
  */
 export interface WelcomeOptionArt {
     emoji?: string;
-    logo?: string;
+    monogram?: string;
     icon?: Component;
     tint: string;
 }
@@ -34,9 +35,9 @@ const emoji = (character: string, tint: Tint): WelcomeOptionArt => ({
 
 const WHITE_TILE = 'bg-white ring-1 ring-border';
 
-const logo = (name: string): WelcomeOptionArt => ({
-    logo: `/images/competitors/${name}.svg`,
-    tint: WHITE_TILE,
+const monogram = (initial: string): WelcomeOptionArt => ({
+    monogram: initial,
+    tint: 'bg-muted',
 });
 
 const icon = (component: Component): WelcomeOptionArt => ({
@@ -70,16 +71,16 @@ export const goalArt: Record<string, WelcomeOptionArt> = {
 };
 
 export const softwareArt: Record<string, WelcomeOptionArt> = {
-    buffer: logo('buffer'),
-    hootsuite: logo('hootsuite'),
-    later: logo('later'),
-    metricool: logo('metricool'),
-    typefully: logo('typefully'),
-    hypefury: logo('hypefury'),
-    publer: logo('publer'),
-    postiz: logo('postiz'),
-    sprout_social: logo('sprout_social'),
-    socialbee: logo('socialbee'),
+    buffer: monogram('B'),
+    hootsuite: monogram('H'),
+    later: monogram('L'),
+    metricool: monogram('M'),
+    typefully: monogram('T'),
+    hypefury: monogram('H'),
+    publer: monogram('P'),
+    postiz: monogram('P'),
+    sprout_social: monogram('S'),
+    socialbee: monogram('S'),
     none: icon(IconCircleOff),
     other: icon(IconDots),
 };

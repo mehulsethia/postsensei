@@ -80,10 +80,10 @@ return [
     'subscription' => [
         'title' => 'Zahlungsmethoden',
         'default' => 'Standard',
-        'description' => 'Aktualisiere deine Karte oder Rechnungsdaten bei Stripe.',
+        'description' => 'Aktualisiere deine Karte oder Rechnungsdaten im Abrechnungsportal.',
         'no_payment_method' => 'Noch keine Zahlungsmethode hinterlegt.',
         'expires_on' => 'Läuft ab :month/:year',
-        'manage_stripe' => 'Bei Stripe verwalten',
+        'manage_billing' => 'Abrechnung verwalten',
     ],
 
     'tabs' => [
@@ -105,6 +105,7 @@ return [
 
     'flash' => [
         'plan_changed' => 'Du nutzt jetzt den Tarif :plan.',
+        'plan_change_failed' => 'Dein Tarif konnte nicht geändert werden: Die Zahlung ist fehlgeschlagen. Aktualisiere deine Karte unter „Abrechnung verwalten“ und versuche es erneut.',
         'cannot_manage' => 'Nur der Kontoinhaber kann die Abrechnung verwalten.',
         'too_many_workspaces' => 'Du hast :count Workspaces. Dieser Tarif umfasst :limit — lösche die überzähligen, bevor du wechselst.',
         'subscription_required' => 'Für die Nutzung der KI-Funktionen ist ein aktives Abonnement erforderlich.',

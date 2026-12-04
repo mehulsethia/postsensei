@@ -14,7 +14,7 @@
 # Dependencies (installed inside the image)
 vendor
 node_modules
-maizzle/node_modules
+**/node_modules
 
 # Build artifacts (generated inside the image)
 public/build
@@ -41,8 +41,11 @@ storage/oauth-*.key
 .phpunit.cache
 .phpunit.result.cache
 
-# Environment files (image must not embed secrets)
-.env
+# Environment files (image must not embed secrets), in every folder: the
+# Intelligence service and the Chrome extension keep their own
+**/.env
+**/.env.test
+**/.env.local
 .env.backup
 .env.local
 .env.production
@@ -63,6 +66,10 @@ docker-compose.override.yml
 
 # Docs site (if present)
 docs
+
+# The Intelligence service has its own image; the extension is built for Chrome
+services
+extensions
 
 # OS / misc
 .DS_Store

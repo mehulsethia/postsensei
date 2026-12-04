@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Actions\Billing\StartGenericTrial;
 use App\Actions\Billing\StartSubscriptionCheckout;
+use App\Enums\Billing\Interval;
+use App\Enums\Billing\SubscriptionStatus;
 use App\Enums\Plan\Slug;
 use App\Enums\PostHog\CheckoutEvent;
 use App\Enums\PostHog\TrialEvent;
@@ -19,6 +21,7 @@ use App\Models\Account;
 use App\Models\Offer;
 use App\Models\Plan;
 use App\Models\SocialAccount;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Support\Facades\Bus;
@@ -219,48 +222,44 @@ test('plan sends a claimed trial offer only to an account that may use it', func
 })->with([
     'no claim pays the full price' => [fn () => null, false, false],
     'first-time subscriber' => [fn () => null, true, true],
-    'retrying an incomplete checkout' => [fn (User $user) => $user->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_incomplete',
-        'stripe_status' => 'incomplete',
-        'stripe_price' => 'price_monthly_test',
-        'quantity' => 1,
+    'retrying an incomplete checkout' => [fn (User $user) => Subscription::factory()->for($user->account)->create([
+        'dodo_subscription_id' => 'sub_incomplete',
+        'status' => SubscriptionStatus::Pending,
+        'dodo_product_id' => 'pdt_monthly_test',
     ]), true, true],
-    'former subscriber' => [fn (User $user) => $user->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_canceled',
-        'stripe_status' => 'canceled',
-        'stripe_price' => 'price_monthly_test',
-        'quantity' => 1,
+    'former subscriber' => [fn (User $user) => Subscription::factory()->for($user->account)->create([
+        'dodo_subscription_id' => 'sub_canceled',
+        'status' => SubscriptionStatus::Cancelled,
+        'dodo_product_id' => 'pdt_monthly_test',
         'ends_at' => now()->subDay(),
     ]), true, false],
 ]);
 
-test('plan store sends the owner to Stripe checkout on the Socials monthly price', function () {
+test('plan store sends the owner to the Dodo checkout on Socials monthly', function () {
     completeWelcomeThroughSoftware($this->user);
     $socials = Plan::where('slug', Slug::Socials)->firstOrFail();
     $socials->update([
-        'stripe_monthly_price_id' => 'price_socials_monthly',
-        'stripe_yearly_price_id' => 'price_socials_yearly',
+        'dodo_monthly_product_id' => 'pdt_socials_monthly',
+        'dodo_yearly_product_id' => 'pdt_socials_yearly',
     ]);
 
     $this->mock(StartSubscriptionCheckout::class)
         ->shouldReceive('redirect')
         ->once()
-        ->withArgs(fn ($account, $priceId, $cancelUrl, $plan): bool => $account->is($this->user->account)
-            && $priceId === 'price_socials_monthly'
-            && $cancelUrl === route('app.welcome.plan')
-            && $plan->is($socials))
-        ->andReturn(redirect('https://checkout.stripe.test/session'));
+        ->withArgs(fn ($account, $plan, $interval, $cancelUrl): bool => $account->is($this->user->account)
+            && $plan->is($socials)
+            && $interval === Interval::Monthly
+            && $cancelUrl === route('app.welcome.plan'))
+        ->andReturn(redirect('https://checkout.dodopayments.test/session'));
 
     $this->actingAs($this->user->fresh())
         ->post(route('app.welcome.plan.store'))
-        ->assertRedirect('https://checkout.stripe.test/session');
+        ->assertRedirect('https://checkout.dodopayments.test/session');
 });
 
-test('plan store fails loudly when the Socials price is not configured', function () {
+test('plan store fails loudly when Socials has no Dodo product', function () {
     completeWelcomeThroughSoftware($this->user);
-    Plan::where('slug', Slug::Socials)->update(['stripe_monthly_price_id' => null]);
+    Plan::where('slug', Slug::Socials)->update(['dodo_monthly_product_id' => null]);
 
     $this->mock(StartSubscriptionCheckout::class)->shouldNotReceive('redirect');
 
@@ -318,13 +317,13 @@ test('welcome funnel captures every step up to the plan, in order', function () 
 
     $plan = Plan::where('slug', Slug::Socials)->firstOrFail();
     $plan->update([
-        'stripe_monthly_price_id' => 'price_monthly_test',
+        'dodo_monthly_product_id' => 'price_monthly_test',
     ]);
 
     $this->mock(StartSubscriptionCheckout::class)
         ->shouldReceive('redirect')
         ->once()
-        ->andReturn(redirect('https://checkout.stripe.test/session'));
+        ->andReturn(redirect('https://checkout.dodopayments.test/session'));
 
     $this->actingAs($this->user->fresh())
         ->post(route('app.welcome.persona.store'), ['persona' => Persona::Agency->value])
@@ -340,7 +339,7 @@ test('welcome funnel captures every step up to the plan, in order', function () 
 
     $this->actingAs($this->user->fresh())
         ->post(route('app.welcome.plan.store'))
-        ->assertRedirect('https://checkout.stripe.test/session');
+        ->assertRedirect('https://checkout.dodopayments.test/session');
 
     $funnel = array_values(array_diff(WelcomeEvent::funnel(), [CheckoutEvent::Started->value]));
 
@@ -424,7 +423,7 @@ test('old onboarding routes are not registered', function (string $routeName) {
     'checkout' => 'app.onboarding.checkout',
 ]);
 
-test('members cannot start Stripe checkout from welcome', function (bool $withWorkspace) {
+test('members cannot start checkout from welcome', function (bool $withWorkspace) {
     $member = User::factory()->create(['account_id' => $this->user->account_id]);
     completeWelcomeThroughGoals($member);
 
@@ -575,19 +574,19 @@ test('the plan step sends no offer once it expired', function () {
 
 test('plan store hands checkout the offer it tracked', function () {
     completeWelcomeThroughSoftware($this->user);
-    Plan::where('slug', Slug::Socials)->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
+    Plan::where('slug', Slug::Socials)->update(['dodo_monthly_product_id' => 'price_socials_monthly']);
     $offer = Offer::factory()->create();
     $this->user->account->offers()->attach($offer, ['claimed_at' => now()]);
 
     $this->mock(StartSubscriptionCheckout::class)
         ->shouldReceive('redirect')
         ->once()
-        ->withArgs(fn ($account, $priceId, $cancelUrl, $plan, $checkoutOffer = null): bool => $checkoutOffer?->is($offer) === true)
-        ->andReturn(redirect('https://checkout.stripe.test/session'));
+        ->withArgs(fn ($account, $plan, $interval, $cancelUrl, $checkoutOffer = null): bool => $checkoutOffer?->is($offer) === true)
+        ->andReturn(redirect('https://checkout.dodopayments.test/session'));
 
     $this->actingAs($this->user->fresh())
         ->post(route('app.welcome.plan.store'))
-        ->assertRedirect('https://checkout.stripe.test/session');
+        ->assertRedirect('https://checkout.dodopayments.test/session');
 });
 
 test('the plan step sends the banner only for an offer that shows one', function () {
@@ -628,11 +627,11 @@ test('the plan step sends the offer copy only when it exists in the user\'s lang
     'english copy only for a portuguese user' => ['pt-BR', false],
 ]);
 
-test('a trial without a card starts in the app, without Stripe', function () {
+test('a trial without a card starts in the app, without Dodo', function () {
     config(['services.posthog.enabled' => true, 'services.posthog.api_key' => 'phc_test']);
     Bus::fake();
     completeWelcomeThroughSoftware($this->user);
-    Plan::where('slug', Slug::Socials)->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
+    Plan::where('slug', Slug::Socials)->update(['dodo_monthly_product_id' => 'price_socials_monthly']);
     $offer = Offer::factory()->trial(7)->withoutCard()->create(['slug' => 'ft7dnc']);
     $this->user->account->offers()->attach($offer, ['claimed_at' => now()]);
 
@@ -647,7 +646,7 @@ test('a trial without a card starts in the app, without Stripe', function () {
     expect($account->plan->slug)->toBe(Slug::Socials)
         ->and($account->trial_ends_at->toDateString())->toBe(now()->addDays(7)->toDateString())
         ->and($account->hasAppAccess())->toBeTrue()
-        ->and($account->stripe_id)->toBeNull()
+        ->and($account->dodo_customer_id)->toBeNull()
         ->and($account->offers()->first()->pivot->redeemed_at)->not->toBeNull();
 
     Bus::assertDispatched(CaptureAccountEvent::class, fn (CaptureAccountEvent $job): bool => $job->event === TrialEvent::Started
@@ -661,7 +660,7 @@ test('a second submit does not start the trial without a card again', function (
     Bus::fake();
     completeWelcomeThroughSoftware($this->user);
     $socials = Plan::where('slug', Slug::Socials)->firstOrFail();
-    $socials->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
+    $socials->update(['dodo_monthly_product_id' => 'price_socials_monthly']);
     $offer = Offer::factory()->trial(7)->withoutCard()->create(['slug' => 'ft7dnc']);
     $this->user->account->offers()->attach($offer, ['claimed_at' => now()]);
 
@@ -673,7 +672,7 @@ test('a second submit does not start the trial without a card again', function (
 
 test('a trial without a card whose last place went opens the full price checkout instead of a free trial', function () {
     completeWelcomeThroughSoftware($this->user);
-    Plan::where('slug', Slug::Socials)->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
+    Plan::where('slug', Slug::Socials)->update(['dodo_monthly_product_id' => 'price_socials_monthly']);
     $offer = Offer::factory()->trial(7)->withoutCard()->limitedTo(1)->create();
     $this->user->account->offers()->attach($offer, ['claimed_at' => now()]);
     Account::factory()->create()->offers()->attach($offer, ['claimed_at' => now(), 'redeemed_at' => now()]);
@@ -681,12 +680,12 @@ test('a trial without a card whose last place went opens the full price checkout
     $this->mock(StartSubscriptionCheckout::class)
         ->shouldReceive('redirect')
         ->once()
-        ->withArgs(fn ($account, $priceId, $cancelUrl, $plan, $checkoutOffer = null): bool => blank($checkoutOffer))
-        ->andReturn(redirect('https://checkout.stripe.test/session'));
+        ->withArgs(fn ($account, $plan, $interval, $cancelUrl, $checkoutOffer = null): bool => blank($checkoutOffer))
+        ->andReturn(redirect('https://checkout.dodopayments.test/session'));
 
     $this->actingAs($this->user->fresh())
         ->post(route('app.welcome.plan.store'))
-        ->assertRedirect('https://checkout.stripe.test/session');
+        ->assertRedirect('https://checkout.dodopayments.test/session');
 
     expect($this->user->account->fresh()->trial_ends_at)->toBeNull()
         ->and($this->user->account->fresh()->hasAppAccess())->toBeFalse();
@@ -694,7 +693,7 @@ test('a trial without a card whose last place went opens the full price checkout
 
 test('an offer that ends before the plan is submitted opens the full price checkout', function () {
     completeWelcomeThroughSoftware($this->user);
-    Plan::where('slug', Slug::Socials)->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
+    Plan::where('slug', Slug::Socials)->update(['dodo_monthly_product_id' => 'price_socials_monthly']);
     $offer = Offer::factory()->create(['ends_at' => now()->addHour()]);
     $this->user->account->offers()->attach($offer, ['claimed_at' => now()]);
 
@@ -703,12 +702,12 @@ test('an offer that ends before the plan is submitted opens the full price check
     $this->mock(StartSubscriptionCheckout::class)
         ->shouldReceive('redirect')
         ->once()
-        ->withArgs(fn ($account, $priceId, $cancelUrl, $plan, $checkoutOffer = null): bool => blank($checkoutOffer))
-        ->andReturn(redirect('https://checkout.stripe.test/session'));
+        ->withArgs(fn ($account, $plan, $interval, $cancelUrl, $checkoutOffer = null): bool => blank($checkoutOffer))
+        ->andReturn(redirect('https://checkout.dodopayments.test/session'));
 
     $this->actingAs($this->user->fresh())
         ->post(route('app.welcome.plan.store'))
-        ->assertRedirect('https://checkout.stripe.test/session');
+        ->assertRedirect('https://checkout.dodopayments.test/session');
 });
 
 test('when a trial without a card ends the owner loses access and is back at the plan step', function () {
@@ -734,7 +733,7 @@ test('when a trial without a card ends the owner loses access and is back at the
 test('an owner on a trial without a card never reaches checkout or a second trial from Welcome', function () {
     completeWelcomeThroughSoftware($this->user);
     $socials = Plan::where('slug', Slug::Socials)->firstOrFail();
-    $socials->update(['stripe_monthly_price_id' => 'price_socials_monthly']);
+    $socials->update(['dodo_monthly_product_id' => 'price_socials_monthly']);
     $offer = Offer::factory()->trial(7)->withoutCard()->create();
     $this->user->account->offers()->attach($offer, ['claimed_at' => now()]);
     StartGenericTrial::execute($this->user->fresh(), $socials, $offer);

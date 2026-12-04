@@ -3,53 +3,52 @@
 declare(strict_types=1);
 
 use App\Actions\Account\CancelAccountSubscription;
+use App\Enums\Billing\SubscriptionStatus;
 use App\Models\Account;
-use App\Models\User;
-use Laravel\Cashier\Subscription;
+use App\Models\Subscription;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+
+beforeEach(function () {
+    config(['services.dodo.api_key' => 'dodo_test_fake']);
+});
 
 test('cancel succeeds when there is no subscription', function () {
-    $owner = User::factory()->create();
+    Http::fake();
 
-    expect(CancelAccountSubscription::execute($owner->account))->toBeTrue();
+    expect(CancelAccountSubscription::execute(Account::factory()->create()))->toBeTrue();
+
+    Http::assertNothingSent();
 });
 
-test('cancel returns false when stripe cancelNow fails', function () {
-    $owner = User::factory()->create();
-    $account = $owner->account;
+test('cancel ends the live subscription at Dodo at once', function () {
+    $account = Account::factory()->create();
+    $subscription = Subscription::factory()->for($account)->create(['dodo_subscription_id' => 'sub_live']);
+    Http::fake([config('trypost.dodo.api').'/subscriptions/sub_live' => Http::response(dodoSubscription('sub_live', 'cus_x', ['status' => 'cancelled']))]);
 
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
-    ]);
+    expect(CancelAccountSubscription::execute($account))->toBeTrue()
+        ->and($subscription->fresh()->status)->toBe(SubscriptionStatus::Cancelled);
 
-    $mockSubscription = Mockery::mock(Subscription::class);
-    $mockSubscription->shouldReceive('ended')->andReturnFalse();
-    $mockSubscription->shouldReceive('cancelNow')
-        ->once()
-        ->andThrow(new RuntimeException('stripe unavailable'));
-
-    $mockAccount = Mockery::mock($account)->makePartial();
-    $mockAccount->shouldReceive('subscription')
-        ->with(Account::SUBSCRIPTION_NAME)
-        ->andReturn($mockSubscription);
-
-    expect(CancelAccountSubscription::execute($mockAccount))->toBeFalse();
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'PATCH'
+        && $request['status'] === 'cancelled'
+        && str_ends_with($request->url(), '/subscriptions/sub_live'));
 });
 
-test('cancel skips ended subscriptions', function () {
-    $owner = User::factory()->create();
-    $account = $owner->account;
+test('cancel returns false when Dodo refuses, and keeps the subscription', function () {
+    $account = Account::factory()->create();
+    $subscription = Subscription::factory()->for($account)->create();
+    Http::fake([config('trypost.dodo.api').'/*' => Http::response(['code' => 'INTERNAL_SERVER_ERROR', 'message' => 'Down'], 503)]);
 
-    $mockSubscription = Mockery::mock(Subscription::class);
-    $mockSubscription->shouldReceive('ended')->andReturnTrue();
-    $mockSubscription->shouldReceive('cancelNow')->never();
+    expect(CancelAccountSubscription::execute($account))->toBeFalse()
+        ->and($subscription->fresh()->status)->toBe(SubscriptionStatus::Active);
+});
 
-    $mockAccount = Mockery::mock($account)->makePartial();
-    $mockAccount->shouldReceive('subscription')
-        ->with(Account::SUBSCRIPTION_NAME)
-        ->andReturn($mockSubscription);
+test('cancel skips a subscription that already ended', function () {
+    $account = Account::factory()->create();
+    Subscription::factory()->for($account)->status(SubscriptionStatus::Expired)->create();
+    Http::fake();
 
-    expect(CancelAccountSubscription::execute($mockAccount))->toBeTrue();
+    expect(CancelAccountSubscription::execute($account))->toBeTrue();
+
+    Http::assertNothingSent();
 });

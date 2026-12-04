@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/vue3';
+import type { ComputedRef, MaybeRefOrGetter, Ref } from 'vue';
 import {
     computed,
     getCurrentScope,
@@ -6,7 +7,6 @@ import {
     shallowRef,
     toValue,
 } from 'vue';
-import type { ComputedRef, MaybeRefOrGetter, Ref } from 'vue';
 
 import { isHeic, uploadTypeOf } from '@/lib/mediaType';
 import { storeChunked } from '@/routes/app/media';
@@ -40,7 +40,12 @@ export type UploadEntry =
       };
 
 export type PendingImport =
-    | { key: string; state: 'importing'; label: string; replaces: string | null }
+    | {
+          key: string;
+          state: 'importing';
+          label: string;
+          replaces: string | null;
+      }
     | { key: string; state: 'error'; label: string; reason: string };
 
 export interface MediaUploader {
@@ -209,7 +214,11 @@ export const useMediaUpload = (options: {
         entry: UploadEntry,
         error: unknown,
     ): Extract<UploadEntry, { state: 'error' }> => {
-        const base = { key: entry.key, state: 'error' as const, file: entry.file };
+        const base = {
+            key: entry.key,
+            state: 'error' as const,
+            file: entry.file,
+        };
 
         if (error instanceof TypeError) {
             return { ...base, reason: 'network' };
@@ -219,7 +228,11 @@ export const useMediaUpload = (options: {
             error.status === 422 &&
             error.serverMessage
         ) {
-            return { ...base, reason: 'rejected', message: error.serverMessage };
+            return {
+                ...base,
+                reason: 'rejected',
+                message: error.serverMessage,
+            };
         }
 
         return { ...base, reason: 'server' };

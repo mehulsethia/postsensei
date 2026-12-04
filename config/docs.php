@@ -59,10 +59,6 @@ return [
             'platforms/discord' => 'Discord',
             'platforms/telegram' => 'Telegram',
         ],
-        'Legal' => [
-            'legal/extension-privacy' => 'Extension privacy policy',
-            'legal/extension-terms' => 'Extension terms of use',
-        ],
     ],
 
 ];

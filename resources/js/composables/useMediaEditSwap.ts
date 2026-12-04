@@ -44,7 +44,9 @@ const editedMeta = (
 };
 
 /** The cover image to store: the picked file uploaded, or the item it already was. */
-const coverItem = async (cover: CoverImage | null): Promise<MediaItem | null> => {
+const coverItem = async (
+    cover: CoverImage | null,
+): Promise<MediaItem | null> => {
     if (!filled(cover)) {
         return null;
     }
@@ -63,7 +65,11 @@ const coverItem = async (cover: CoverImage | null): Promise<MediaItem | null> =>
 };
 
 const editedItem = async (change: MediaEditChange): Promise<MediaItem> => {
-    const meta = editedMeta(change.media.meta, change, await coverItem(change.coverImage));
+    const meta = editedMeta(
+        change.media.meta,
+        change,
+        await coverItem(change.coverImage),
+    );
     if (!change.file) {
         return { ...change.media, meta };
     }

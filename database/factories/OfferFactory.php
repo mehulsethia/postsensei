@@ -21,7 +21,7 @@ class OfferFactory extends Factory
     {
         return [
             'slug' => fake()->unique()->slug(3),
-            'stripe_coupon_id' => fake()->unique()->bothify('coupon_????????'),
+            'dodo_discount_code' => fake()->unique()->bothify('CODE????????'),
             'starts_at' => now()->subDay(),
             'ends_at' => null,
             'max_redemptions' => null,
@@ -58,7 +58,7 @@ class OfferFactory extends Factory
     public function trial(int $days): static
     {
         return $this->state(fn (array $attributes): array => [
-            'stripe_coupon_id' => null,
+            'dodo_discount_code' => null,
             'trial_days' => $days,
         ]);
     }
@@ -84,7 +84,7 @@ class OfferFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'slug' => 'bf26',
-            'stripe_coupon_id' => 'BF26_50_3M',
+            'dodo_discount_code' => 'BF26',
             'show_banner' => true,
         ]);
     }
@@ -96,20 +96,20 @@ class OfferFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'slug' => 'fm1',
-            'stripe_coupon_id' => 'SOCIALS_18USD',
+            'dodo_discount_code' => 'FM1',
             'first_subscription_only' => true,
         ]);
     }
 
     /**
-     * The 7-day free trial. Stripe Checkout shows 8 trial days as 7.
+     * The 7-day free trial.
      */
     public function freeTrial(): static
     {
         return $this->state(fn (array $attributes): array => [
             'slug' => 'ft7d',
-            'stripe_coupon_id' => null,
-            'trial_days' => 8,
+            'dodo_discount_code' => null,
+            'trial_days' => 7,
             'first_subscription_only' => true,
         ]);
     }

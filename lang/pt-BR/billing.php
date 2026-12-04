@@ -80,10 +80,10 @@ return [
     'subscription' => [
         'title' => 'Métodos de pagamento',
         'default' => 'Padrão',
-        'description' => 'Atualize seu cartão ou dados de cobrança no Stripe.',
+        'description' => 'Atualize seu cartão ou dados de cobrança no portal de cobrança.',
         'no_payment_method' => 'Nenhum método de pagamento cadastrado.',
         'expires_on' => 'Expira em :month/:year',
-        'manage_stripe' => 'Gerenciar no Stripe',
+        'manage_billing' => 'Gerenciar cobrança',
     ],
 
     'tabs' => [
@@ -105,6 +105,7 @@ return [
 
     'flash' => [
         'plan_changed' => 'Você está agora no plano :plan.',
+        'plan_change_failed' => 'Não foi possível mudar seu plano: o pagamento não foi aprovado. Atualize seu cartão em Gerenciar cobrança e tente de novo.',
         'cannot_manage' => 'Apenas o owner da conta pode gerenciar a cobrança.',
         'too_many_workspaces' => 'Você tem :count workspaces. Este plano inclui :limit — apague os extras antes de trocar.',
         'subscription_required' => 'É necessária uma assinatura ativa para usar os recursos de IA.',

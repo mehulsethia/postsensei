@@ -80,10 +80,10 @@ return [
     'subscription' => [
         'title' => 'Metode pembayaran',
         'default' => 'Utama',
-        'description' => 'Perbarui kartu atau detail tagihanmu di Stripe.',
+        'description' => 'Perbarui kartu atau detail tagihanmu di portal tagihan.',
         'no_payment_method' => 'Belum ada metode pembayaran tersimpan.',
         'expires_on' => 'Berlaku sampai :month/:year',
-        'manage_stripe' => 'Kelola di Stripe',
+        'manage_billing' => 'Kelola tagihan',
     ],
 
     'tabs' => [
@@ -105,6 +105,7 @@ return [
 
     'flash' => [
         'plan_changed' => 'Kamu sekarang memakai paket :plan.',
+        'plan_change_failed' => 'Paket tidak bisa diubah: pembayaran gagal. Perbarui kartumu di Kelola tagihan, lalu coba lagi.',
         'cannot_manage' => 'Hanya pemilik akun yang bisa mengelola tagihan.',
         'too_many_workspaces' => 'Kamu punya :count workspace. Paket ini mencakup :limit — hapus kelebihannya sebelum beralih.',
         'subscription_required' => 'Kamu perlu langganan aktif untuk memakai fitur AI.',

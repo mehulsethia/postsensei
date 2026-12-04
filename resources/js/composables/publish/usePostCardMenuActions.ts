@@ -102,7 +102,10 @@ export const usePostCardMenuActions = (
         schedule(post(), 'publish_now');
     };
 
-    const runPostAction = (action: PostCardMenuAction, target: PostCard): void => {
+    const runPostAction = (
+        action: PostCardMenuAction,
+        target: PostCard,
+    ): void => {
         switch (action) {
             case 'publish_now':
                 schedule(target, 'publish_now');

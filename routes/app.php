@@ -99,17 +99,20 @@ use App\Http\Controllers\Auth\TikTokController;
 use App\Http\Controllers\Auth\XController;
 use App\Http\Controllers\Auth\YouTubeController;
 use App\Http\Controllers\FaviconController;
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\LegalController;
+use App\Http\Controllers\PricingController;
 use App\Http\Middleware\App\EnsureAccountReady;
 use App\Http\Middleware\App\EnsureHasWorkspace;
 use App\Http\Middleware\App\EnsureIntelligenceEnabled;
 use App\Support\TemplateLibrary;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth'])->group(function () {
+Route::get('/', LandingController::class)->name('app.home');
+Route::get('pricing', PricingController::class)->name('pricing');
+Route::get('legal/{page?}', LegalController::class)->where('page', '[a-z0-9-]+')->name('legal.show');
 
-    Route::get('/', function () {
-        return redirect()->route('app.dashboard');
-    })->name('app.home');
+Route::middleware(['auth'])->group(function () {
 
     Route::get('subscribe', [BillingController::class, 'subscribe'])->name('app.subscribe');
     Route::get('welcome', fn () => redirect()->route('app.welcome.persona'))->name('app.welcome');
@@ -506,6 +509,9 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::get('settings/account/billing/portal', [BillingController::class, 'portal'])->name('app.billing.portal');
     Route::post('settings/account/billing/change-plan', [BillingController::class, 'changePlan'])->name('app.billing.change-plan');
     Route::post('settings/account/billing/checkout', [BillingController::class, 'checkout'])->name('app.billing.checkout');
+    Route::get('settings/account/billing/invoices/{payment}', [BillingController::class, 'invoice'])
+        ->where('payment', '[A-Za-z0-9_]+')
+        ->name('app.billing.invoices.show');
 
 });
 

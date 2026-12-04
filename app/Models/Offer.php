@@ -20,7 +20,7 @@ class Offer extends Model
 
     protected $fillable = [
         'slug',
-        'stripe_coupon_id',
+        'dodo_discount_code',
         'trial_days',
         'allow_promotion_codes',
         'requires_card',
@@ -84,8 +84,8 @@ class Offer extends Model
     }
 
     /**
-     * A trial that needs no card starts in the app (Cashier's generic trial)
-     * instead of at Stripe Checkout.
+     * A trial that needs no card starts in the app (`StartGenericTrial`)
+     * instead of at Dodo checkout.
      */
     public function startsWithoutCard(): bool
     {

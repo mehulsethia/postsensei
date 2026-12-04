@@ -4,19 +4,25 @@ interface CardBrand {
 }
 
 /**
- * Card brands as Stripe names them (`card.brand`), with the name people know
- * and its card-shaped logo. A brand without its own logo gets the generic card.
+ * Card brands as the billing page receives them (`ListAccountCards::brand()`
+ * normalizes Dodo's card network), with the name people know and its card-shaped logo. A brand without its own logo gets the generic card.
  */
 const CARD_BRANDS: Record<string, CardBrand> = {
     amex: { name: 'American Express', logo: '/images/card-brands/amex.svg' },
-    cartes_bancaires: { name: 'Cartes Bancaires', logo: '/images/card-brands/generic.svg' },
+    cartes_bancaires: {
+        name: 'Cartes Bancaires',
+        logo: '/images/card-brands/generic.svg',
+    },
     diners: { name: 'Diners Club', logo: '/images/card-brands/diners.svg' },
     discover: { name: 'Discover', logo: '/images/card-brands/discover.svg' },
     eftpos_au: { name: 'eftpos', logo: '/images/card-brands/generic.svg' },
     interac: { name: 'Interac', logo: '/images/card-brands/generic.svg' },
     jcb: { name: 'JCB', logo: '/images/card-brands/jcb.svg' },
-    link: { name: 'Link', logo: '/images/card-brands/generic.svg' },
-    mastercard: { name: 'Mastercard', logo: '/images/card-brands/mastercard.svg' },
+    rupay: { name: 'RuPay', logo: '/images/card-brands/generic.svg' },
+    mastercard: {
+        name: 'Mastercard',
+        logo: '/images/card-brands/mastercard.svg',
+    },
     unionpay: { name: 'UnionPay', logo: '/images/card-brands/unionpay.svg' },
     visa: { name: 'Visa', logo: '/images/card-brands/visa.svg' },
 };

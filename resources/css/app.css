@@ -31,6 +31,12 @@
     --primary-strong: #161616;
     --primary-strong-foreground: #d4f53c;
     --primary-subtle: #eff8cb;
+    /* Landing page panels (guests always see the light theme): soft tints around the lime. */
+    --landing-lime: #eef6c8;
+    --landing-sand: #f4ecdc;
+    --landing-sky: #e3eaf2;
+    --landing-sage: #e4ecdf;
+    --landing-clay: #f2e4dc;
     --primary-selected: #d4f53c59;
     --secondary: #eae9e6;
     --secondary-foreground: #161616;
@@ -270,6 +276,11 @@
     --color-info-text: var(--info-text);
     --color-subtle-foreground: var(--subtle-foreground);
     --color-border-strong: var(--border-strong);
+    --color-landing-lime: var(--landing-lime);
+    --color-landing-sand: var(--landing-sand);
+    --color-landing-sky: var(--landing-sky);
+    --color-landing-sage: var(--landing-sage);
+    --color-landing-clay: var(--landing-clay);
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);

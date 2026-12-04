@@ -11,18 +11,23 @@ enum Interval: string
     case Monthly = 'monthly';
     case Yearly = 'yearly';
 
-    public static function forPrice(Plan $plan, ?string $priceId): self
+    /**
+     * Each interval of a plan is its own Dodo product, so the product says which one it is.
+     */
+    public static function forProduct(Plan $plan, ?string $productId): self
     {
-        return filled($plan->stripe_yearly_price_id) && $priceId === $plan->stripe_yearly_price_id
-            ? self::Yearly
-            : self::Monthly;
+        if (filled($plan->dodo_yearly_product_id) && $productId === $plan->dodo_yearly_product_id) {
+            return self::Yearly;
+        }
+
+        return self::Monthly;
     }
 
-    public function priceIdFor(Plan $plan): ?string
+    public function productIdFor(Plan $plan): ?string
     {
         return match ($this) {
-            self::Monthly => $plan->stripe_monthly_price_id,
-            self::Yearly => $plan->stripe_yearly_price_id,
+            self::Monthly => $plan->dodo_monthly_product_id,
+            self::Yearly => $plan->dodo_yearly_product_id,
         };
     }
 }

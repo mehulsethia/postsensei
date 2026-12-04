@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use App\Actions\Offer\ClaimOffer;
+use App\Enums\Billing\SubscriptionStatus;
 use App\Http\Middleware\App\CaptureOffer;
 use App\Models\Account;
 use App\Models\Offer;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
 use Laravel\Socialite\Facades\Socialite;
@@ -31,12 +33,11 @@ function offerTestOwner(): User
 
 function offerTestSubscribe(Account $account, string $status = 'active'): void
 {
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => $status,
-        'stripe_price' => 'price_123',
-        'ends_at' => $status === 'canceled' ? now()->subDay() : null,
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => $status,
+        'dodo_product_id' => 'pdt_123',
+        'ends_at' => $status === 'cancelled' ? now()->subDay() : null,
     ]);
 }
 
@@ -57,7 +58,7 @@ test('a guest\'s offer is claimed when they register', function () {
 
 test('claims a pending offer after login', function () {
     $owner = offerTestOwner();
-    offerTestSubscribe($owner->account, 'canceled');
+    offerTestSubscribe($owner->account, 'cancelled');
 
     $this->get(route('login', ['offer' => 'black-friday-2026']));
 
@@ -261,11 +262,10 @@ test('the offer survives moving from the register page to login', function () {
 test('a former customer cannot claim a first-subscription offer', function () {
     $owner = User::factory()->create();
     $owner->account->update(['owner_id' => $owner->id]);
-    $owner->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_former',
-        'stripe_status' => 'canceled',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($owner->account)->create([
+        'dodo_subscription_id' => 'sub_former',
+        'status' => SubscriptionStatus::Cancelled,
+        'dodo_product_id' => 'pdt_123',
         'ends_at' => now()->subDay(),
     ]);
     $offer = Offer::factory()->firstSubscriptionOnly()->create(['slug' => 'fm1']);

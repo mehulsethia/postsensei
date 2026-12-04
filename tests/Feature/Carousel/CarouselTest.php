@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\Carousel\Format;
 use App\Enums\Carousel\Layout;
+use App\Exceptions\Carousel\CarouselRenderException;
 use App\Models\CarouselTemplate;
 use App\Models\Media;
 use App\Models\User;
@@ -14,6 +15,7 @@ use App\Support\Carousel\CarouselText;
 use App\Support\Carousel\CarouselTheme;
 use App\Support\Carousel\Slide;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
@@ -173,6 +175,26 @@ describe('slide text', function () {
             ->and(CarouselTheme::readableOn('#1E3A8A'))->toBe('#FFFFFF');
     });
 });
+
+test('Chrome runs without its sandbox only where the install turns it off, as containers running as root need', function (bool $noSandbox) {
+    $binary = storage_path('framework/testing/fake-chrome-'.Str::uuid());
+    $directory = storage_path('framework/testing/carousel-'.Str::uuid());
+    File::ensureDirectoryExists($directory);
+    File::put($binary, '');
+    config(['carousels.chrome_binary' => $binary, 'carousels.no_sandbox' => $noSandbox]);
+    Process::fake();
+
+    try {
+        app(CarouselRenderer::class)->render($directory, new CarouselDesign, Slide::listFrom(carouselSlides(1)), Format::Pdf);
+    } catch (CarouselRenderException) {
+        // The fake Chrome writes no file; only the arguments matter here.
+    } finally {
+        File::delete($binary);
+        File::deleteDirectory($directory);
+    }
+
+    Process::assertRan(fn ($process): bool => in_array('--no-sandbox', (array) $process->command, true) === $noSandbox);
+})->with(['sandboxed by default' => false, 'turned off' => true]);
 
 test('real Chrome renders one PNG per slide and a PDF', function () {
     $binary = (string) config('carousels.chrome_binary');

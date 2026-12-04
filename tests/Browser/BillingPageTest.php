@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Enums\Billing\SubscriptionStatus;
 use App\Enums\Plan\Slug;
-use App\Models\Account;
 use App\Models\Plan;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
 use Stripe\ApiRequestor;
@@ -110,7 +111,7 @@ test('the billing page explains a discount and lists every card, the default fir
         ->assertSeeIn('@billing-card-pm_fake_second', 'Mastercard')
         ->assertSeeIn('@billing-card-pm_fake_second', '•••• 5454')
         ->assertDontSeeIn('@billing-card-pm_fake_second', 'Default')
-        ->assertVisible('@billing-manage-stripe')
+        ->assertVisible('@billing-manage-billing')
         ->assertNoJavaScriptErrors();
 
     $page->assertAttribute('@billing-card-logo-pm_fake', 'src', '/images/card-brands/visa.svg')
@@ -187,11 +188,10 @@ test('a trial shows when it ends, with the time in the user\'s time zone', funct
     $user = billingPageOwner(subscribed: false);
     $user->update(['timezone' => 'America/Sao_Paulo']);
     $endsAt = now()->addDays(7)->setTime(15, 30)->utc();
-    $user->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_trial',
-        'stripe_status' => 'trialing',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($user->account)->create([
+        'dodo_subscription_id' => 'sub_trial',
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
         'trial_ends_at' => $endsAt,
     ]);
     $this->actingAs($user->fresh());
@@ -222,7 +222,7 @@ test('a trial without a card shows when it ends and offers to subscribe', functi
         ->assertVisible('@billing-current-plan-trial-icon')
         ->assertSeeIn('@billing-subscribe', 'Subscribe now')
         ->assertMissing('@billing-change-plan')
-        ->assertMissing('@billing-manage-stripe')
+        ->assertMissing('@billing-manage-billing')
         ->assertNoJavaScriptErrors();
 });
 
@@ -231,13 +231,13 @@ test('a trial cancelled in Stripe shows when it ends instead of the trial', func
 
     $user = billingPageOwner(subscribed: false);
     $endsAt = now()->addDays(5);
-    $user->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_trial_cancelled',
-        'stripe_status' => 'trialing',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($user->account)->create([
+        'dodo_subscription_id' => 'sub_trial_cancelled',
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
         'trial_ends_at' => $endsAt,
         'ends_at' => $endsAt,
+        'cancel_at_next_billing_date' => true,
     ]);
     $this->actingAs($user->fresh());
 

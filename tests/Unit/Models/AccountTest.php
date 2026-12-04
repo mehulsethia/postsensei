@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Enums\Billing\SubscriptionStatus;
 use App\Enums\Plan\Slug;
 use App\Models\Account;
 use App\Models\Offer;
 use App\Models\Plan;
+use App\Models\Subscription;
 use Carbon\Carbon;
 use Database\Seeders\PlanSeeder;
 
@@ -30,11 +32,10 @@ test('subscriptionStatus returns none without a subscription', function () {
 
 test('subscriptionStatus returns the current Stripe status', function () {
     $account = Account::factory()->create(['trial_ends_at' => null]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'past_due',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::PastDue,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     expect($account->subscriptionStatus())->toBe('past_due');
@@ -42,12 +43,12 @@ test('subscriptionStatus returns the current Stripe status', function () {
 
 test('subscriptionStatus returns canceled during the grace period', function () {
     $account = Account::factory()->create(['trial_ends_at' => null]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
         'ends_at' => now()->addDay(),
+        'cancel_at_next_billing_date' => true,
     ]);
 
     expect($account->subscriptionStatus())->toBe('canceled');
@@ -55,12 +56,12 @@ test('subscriptionStatus returns canceled during the grace period', function () 
 
 test('subscriptionStatus returns canceled after the subscription has ended', function () {
     $account = Account::factory()->create(['trial_ends_at' => null]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
         'ends_at' => now(),
+        'cancel_at_next_billing_date' => true,
     ]);
 
     expect($account->subscriptionStatus())->toBe('canceled');
@@ -71,13 +72,12 @@ test('isPastDue returns true for a past_due subscription', function () {
 
     $account = Account::factory()->create([
         'trial_ends_at' => null,
-        'stripe_id' => 'cus_test_'.fake()->uuid(),
+        'dodo_customer_id' => 'cus_test_'.fake()->uuid(),
     ]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'past_due',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::PastDue,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     expect($account->isPastDue())->toBeTrue();
@@ -88,13 +88,12 @@ test('isPastDue returns false for an active subscription', function () {
 
     $account = Account::factory()->create([
         'trial_ends_at' => null,
-        'stripe_id' => 'cus_test_'.fake()->uuid(),
+        'dodo_customer_id' => 'cus_test_'.fake()->uuid(),
     ]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     expect($account->isPastDue())->toBeFalse();
@@ -105,13 +104,12 @@ test('isPastDue returns false when self-hosted', function () {
 
     $account = Account::factory()->create([
         'trial_ends_at' => null,
-        'stripe_id' => 'cus_test_'.fake()->uuid(),
+        'dodo_customer_id' => 'cus_test_'.fake()->uuid(),
     ]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'past_due',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::PastDue,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     expect($account->isPastDue())->toBeFalse();
@@ -132,13 +130,12 @@ test('isOnTrial returns false for account without trial or subscription', functi
 test('isOnTrial returns true via subscription trial when account has no generic trial', function () {
     $account = Account::factory()->create([
         'trial_ends_at' => null,
-        'stripe_id' => 'cus_test_'.fake()->uuid(),
+        'dodo_customer_id' => 'cus_test_'.fake()->uuid(),
     ]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'trialing',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
         'trial_ends_at' => now()->addDays(5),
     ]);
 
@@ -162,13 +159,12 @@ test('activeTrialEndsAt returns subscription date when only subscription trial i
     $subscriptionEndsAt = now()->addDays(5);
     $account = Account::factory()->create([
         'trial_ends_at' => null,
-        'stripe_id' => 'cus_test_'.fake()->uuid(),
+        'dodo_customer_id' => 'cus_test_'.fake()->uuid(),
     ]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'trialing',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
         'trial_ends_at' => $subscriptionEndsAt,
     ]);
 
@@ -182,13 +178,12 @@ test('activeTrialEndsAt returns subscription date when both generic and subscrip
 
     $account = Account::factory()->create([
         'trial_ends_at' => $genericEndsAt,
-        'stripe_id' => 'cus_test_'.fake()->uuid(),
+        'dodo_customer_id' => 'cus_test_'.fake()->uuid(),
     ]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'trialing',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
         'trial_ends_at' => $subscriptionEndsAt,
     ]);
 
@@ -199,14 +194,13 @@ test('activeTrialEndsAt returns subscription date when both generic and subscrip
 test('activeTrialEndsAt returns null for paying customer post-trial', function () {
     $account = Account::factory()->create([
         'trial_ends_at' => null,
-        'stripe_id' => 'cus_test_'.fake()->uuid(),
+        'dodo_customer_id' => 'cus_test_'.fake()->uuid(),
         'plan_id' => Plan::where('slug', Slug::Workspace)->value('id'),
     ]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
         'trial_ends_at' => null,
     ]);
 
@@ -235,13 +229,12 @@ test('hasAppAccess is true for an active subscription', function () {
 
     $account = Account::factory()->create([
         'trial_ends_at' => null,
-        'stripe_id' => 'cus_test_'.fake()->uuid(),
+        'dodo_customer_id' => 'cus_test_'.fake()->uuid(),
     ]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     expect($account->fresh()->hasAppAccess())->toBeTrue();
@@ -252,13 +245,12 @@ test('hasAppAccess is true for a trialing subscription', function () {
 
     $account = Account::factory()->create([
         'trial_ends_at' => null,
-        'stripe_id' => 'cus_test_'.fake()->uuid(),
+        'dodo_customer_id' => 'cus_test_'.fake()->uuid(),
     ]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'trialing',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
         'trial_ends_at' => now()->addDays(5),
     ]);
 
@@ -270,13 +262,12 @@ test('hasAppAccess is true for a past_due subscription', function () {
 
     $account = Account::factory()->create([
         'trial_ends_at' => null,
-        'stripe_id' => 'cus_test_'.fake()->uuid(),
+        'dodo_customer_id' => 'cus_test_'.fake()->uuid(),
     ]);
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'past_due',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::PastDue,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     expect($account->fresh()->hasAppAccess())->toBeTrue();

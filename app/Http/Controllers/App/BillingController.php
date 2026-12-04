@@ -6,14 +6,18 @@ namespace App\Http\Controllers\App;
 
 use App\Actions\Billing\ChangePlan;
 use App\Actions\Billing\ListAccountCards;
+use App\Actions\Billing\ListAccountInvoices;
 use App\Actions\Billing\ShowSubscriptionDiscount;
+use App\Actions\Billing\SyncDodoSubscription;
 use App\Enums\Billing\CheckoutOrigin;
 use App\Enums\Billing\Interval;
+use App\Exceptions\Billing\DodoException;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\App\Billing\ChangePlanRequest;
-use App\Http\Resources\App\InvoiceResource;
 use App\Http\Resources\App\PlanResource;
 use App\Models\Account;
 use App\Models\Plan;
+use App\Services\Billing\DodoClient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -27,7 +31,12 @@ class BillingController extends Controller
         return redirect()->route('app.welcome.plan');
     }
 
-    public function processing(Request $request): Response|RedirectResponse
+    /**
+     * Where Dodo's checkout returns, with `subscription_id`. The subscription is read from
+     * Dodo here, so the page does not wait on the webhook; it is taken only when it belongs
+     * to this account's customer.
+     */
+    public function processing(Request $request, DodoClient $dodo): Response|RedirectResponse
     {
         if (config('trypost.self_hosted')) {
             return redirect()->route('app.calendar');
@@ -36,8 +45,10 @@ class BillingController extends Controller
         $account = $request->user()->accountOrFail();
         $returnsToBilling = $request->query('from') === CheckoutOrigin::Billing->value;
 
+        $this->syncReturnedSubscription($account, $request->query('subscription_id'), $dodo);
+
         return Inertia::render('billing/Processing', [
-            'ready' => $returnsToBilling ? $account->planMatchesSubscription() : $account->hasAppAccess(),
+            'ready' => $returnsToBilling ? $account->refresh()->planMatchesSubscription() : $account->refresh()->hasAppAccess(),
             'returnsToBilling' => $returnsToBilling,
         ]);
     }
@@ -58,14 +69,15 @@ class BillingController extends Controller
             'hasSubscription' => filled($subscription),
             'onTrial' => $account->isOnTrial(),
             'trialEndsAt' => $account->activeTrialEndsAt(),
-            'subscription' => $subscription?->only(['stripe_status', 'ends_at']),
+            'subscription' => $subscription?->only(['status', 'ends_at']),
             'plan' => transform($account->plan, fn (Plan $plan): array => PlanResource::make($plan)->resolve()),
             'workspaceCount' => $account->workspaces()->count(),
-            'invoices' => Inertia::scroll(fn () => InvoiceResource::collection(
-                $account->cursorPaginateInvoices((int) config('app.pagination.default'), ['status' => 'paid']),
+            'invoices' => Inertia::scroll(fn () => ListAccountInvoices::execute(
+                $account,
+                max(1, $request->integer(ListAccountInvoices::PAGE_NAME, 1)),
             ))->matchOn('data.id'),
-            'paymentMethods' => fn (): array => ListAccountCards::execute($account, $subscription),
-            'discount' => fn (): ?array => ShowSubscriptionDiscount::execute($account, $subscription),
+            'paymentMethods' => fn (): array => rescue(fn (): array => ListAccountCards::execute($account, $subscription), []),
+            'discount' => fn (): ?array => rescue(fn (): ?array => ShowSubscriptionDiscount::execute($account, $subscription), null),
         ]);
     }
 
@@ -83,8 +95,8 @@ class BillingController extends Controller
     }
 
     /**
-     * Subscribe now on billing: a generic trial subscribes to its plan's
-     * monthly price.
+     * Subscribe now on billing: a trial without a card subscribes to its plan's monthly
+     * product.
      */
     public function checkout(Request $request, ChangePlan $changePlan): SymfonyResponse
     {
@@ -93,17 +105,19 @@ class BillingController extends Controller
         }
 
         $account = $request->user()->accountOrFail();
-
         $plan = Plan::active()->find($account->plan_id);
 
-        if ($account->subscribed(Account::SUBSCRIPTION_NAME) || blank($plan)) {
+        if ($account->subscribed() || blank($plan)) {
             return redirect()->route('app.billing.index');
         }
 
         return $changePlan->execute($account, $plan, Interval::Monthly);
     }
 
-    public function portal(Request $request): RedirectResponse
+    /**
+     * Dodo's customer portal: update the card, cancel, see every payment.
+     */
+    public function portal(Request $request, DodoClient $dodo): SymfonyResponse
     {
         if (config('trypost.self_hosted')) {
             return redirect()->route('app.calendar');
@@ -113,8 +127,50 @@ class BillingController extends Controller
 
         abort_unless($request->user()->isAccountOwner(), SymfonyResponse::HTTP_FORBIDDEN);
 
-        return $account->redirectToBillingPortal(
-            route('app.billing.index')
-        );
+        if (! $account->hasDodoCustomer()) {
+            return redirect()->route('app.billing.index');
+        }
+
+        return Inertia::location($dodo->portalLink((string) $account->dodo_customer_id, route('app.billing.index')));
+    }
+
+    /**
+     * A paid charge's invoice, as Dodo draws it. Only a payment of this account's customer.
+     */
+    public function invoice(Request $request, string $payment, DodoClient $dodo): SymfonyResponse
+    {
+        $account = $request->user()->account;
+
+        abort_unless($request->user()->isAccountOwner() && $account->hasDodoCustomer(), SymfonyResponse::HTTP_FORBIDDEN);
+
+        try {
+            $remote = $dodo->payment($payment);
+        } catch (DodoException) {
+            abort(SymfonyResponse::HTTP_NOT_FOUND);
+        }
+
+        abort_unless(data_get($remote, 'customer.customer_id') === $account->dodo_customer_id, SymfonyResponse::HTTP_NOT_FOUND);
+
+        return response($dodo->invoicePdf($payment), SymfonyResponse::HTTP_OK, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "inline; filename=\"postsensei-invoice-{$payment}.pdf\"",
+        ]);
+    }
+
+    private function syncReturnedSubscription(Account $account, mixed $subscriptionId, DodoClient $dodo): void
+    {
+        if (! is_string($subscriptionId) || blank($subscriptionId) || ! $account->hasDodoCustomer()) {
+            return;
+        }
+
+        rescue(function () use ($account, $subscriptionId, $dodo): void {
+            $remote = $dodo->subscription($subscriptionId);
+
+            if (data_get($remote, 'customer.customer_id') !== $account->dodo_customer_id) {
+                return;
+            }
+
+            SyncDodoSubscription::execute($account, $remote);
+        });
     }
 }

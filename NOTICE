@@ -1,0 +1,13 @@
+PostSensei
+
+This program is a modified version of TryPost (https://github.com/trypostit/trypost),
+licensed under the GNU Affero General Public License, version 3 only (see LICENSE.md).
+
+Modified by Mehul Sethia, starting November 2026. The changes include the PostSensei
+brand and design, Brand Brain, the Intelligence service (services/intelligence), Create
+(Remix, Saved, Carousels), Home, the Inbox, the Chrome extension (extensions/chrome) and
+the product documentation. The git history records every change and its date.
+
+Copyright in the original TryPost code remains with its authors. PostSensei is distributed
+under the same license: AGPL-3.0-only. If you run a modified version of this program as a
+network service, you must offer its users the corresponding source code (section 13).

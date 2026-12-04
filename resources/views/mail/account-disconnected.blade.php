@@ -26,9 +26,6 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
   @if(isset($title))
   <title>{{ $title }}</title>
   @endif
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap" rel="stylesheet" media="screen">
   <style>
     @media (max-width: 600px) {
       .sm-p-4 {
@@ -48,7 +45,7 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
   </div>
   @endif
   <div role="article" aria-roledescription="email" aria-label="{{ $title }}" lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <table role="presentation" style="width: 100%; background-color: #f7f6f3; font-family: Inter, Arial, Helvetica, sans-serif" cellpadding="0" cellspacing="0">
+    <table role="presentation" style="width: 100%; background-color: #f7f6f3; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif" cellpadding="0" cellspacing="0">
       <tr>
         <td align="center" style="padding-left: 16px; padding-right: 16px">
           <!--[if mso]>
@@ -66,7 +63,7 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
             </tr>
             <tr>
               <td align="{{ $direction === 'rtl' ? 'right' : 'left' }}" class="sm-p-6" style="border-radius: 12px; border: 1px solid #eae8e5; background-color: #ffffff; padding: 32px; font-size: 16px; line-height: 24px; color: #292928">
-                <h1 style="margin: 0 0 24px; font-family: Outfit, Inter, Arial, Helvetica, sans-serif; font-size: 24px; font-weight: 600; line-height: 32px; color: #292928"> {{ __('mail.account_disconnected.heading') }}</h1>
+                <h1 style="margin: 0 0 24px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 600; line-height: 32px; color: #292928"> {{ __('mail.account_disconnected.heading') }}</h1>
                 <p style="margin: 0; line-height: 24px">
                   {!! __('mail.account_disconnected.intro', ['workspace' => '<strong>'.e($workspaceName).'</strong>']) !!}
                 </p>

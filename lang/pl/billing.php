@@ -80,10 +80,10 @@ return [
     'subscription' => [
         'title' => 'Metody płatności',
         'default' => 'Domyślna',
-        'description' => 'Zaktualizuj kartę lub dane rozliczeniowe w Stripe.',
+        'description' => 'Zaktualizuj kartę lub dane rozliczeniowe w portalu płatności.',
         'no_payment_method' => 'Brak zapisanej metody płatności.',
         'expires_on' => 'Wygasa :month/:year',
-        'manage_stripe' => 'Zarządzaj w Stripe',
+        'manage_billing' => 'Zarządzaj płatnościami',
     ],
 
     'tabs' => [
@@ -105,6 +105,7 @@ return [
 
     'flash' => [
         'plan_changed' => 'Korzystasz teraz z planu :plan.',
+        'plan_change_failed' => 'Nie udało się zmienić planu: płatność nie przeszła. Zaktualizuj kartę w sekcji Zarządzaj płatnościami i spróbuj ponownie.',
         'cannot_manage' => 'Tylko właściciel konta może zarządzać rozliczeniami.',
         'too_many_workspaces' => 'Masz :count workspace’ów. Ten plan obejmuje :limit — usuń nadmiar przed zmianą.',
         'subscription_required' => 'Aby korzystać z funkcji AI, wymagana jest aktywna subskrypcja.',

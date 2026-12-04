@@ -1,0 +1,64 @@
+# PostSensei on Oracle Cloud (Always Free)
+
+PostSensei Cloud runs on one Oracle Cloud A1 server (ARM, 3 OCPUs, 14 GB, 100 GB disk, Ubuntu 24.04, Mumbai), built and run with Docker Compose. Cloudflare Tunnel carries the traffic in; no web port is open on the server. Decision 029 records why.
+
+| Container | What it runs |
+| --- | --- |
+| `app` | nginx, PHP-FPM, Reverb, Horizon and the scheduler (supervisord), Chromium for carousels |
+| `intelligence` | The Node Intelligence service, on the internal network only |
+| `pgsql` | PostgreSQL 18; the app's tables and the `intelligence` schema with its own role |
+| `redis` | Queues, cache, Horizon |
+| `cloudflared` | Cloudflare Tunnel (profile `tunnel`), started once a token is set |
+
+## Files on the server (`/opt/postsensei`)
+
+| File | Holds |
+| --- | --- |
+| `.env` | App settings and secrets, mode 600. Never in Git. Keep a copy in your password manager: `APP_KEY` decrypts every channel token, and the Passport keys sign every API and MCP token. |
+| `intelligence.env` | Intelligence service settings, mode 600 |
+| `compose.yaml`, `backup.sh`, `provision-intelligence.sh` | From this folder |
+| `src/` | The source the images are built from |
+| `backups/` | Nightly database dumps, 14 days |
+| `REVISION` | The commit deployed |
+
+## Deploy a change
+
+From the repository on your Mac:
+
+```sh
+POSTSENSEI_HOST=130.210.69.99 deploy/oracle/deploy.sh
+```
+
+It copies the working tree, rebuilds both images on the server and restarts the containers (a few seconds of downtime while `app` restarts; migrations run as it starts). Commit before you deploy, so `REVISION` names a real commit.
+
+## Everyday commands (on the server)
+
+```sh
+ssh -i ~/.ssh/postsensei_deploy ubuntu@130.210.69.99
+cd /opt/postsensei
+docker compose ps                         # health of every container
+docker compose logs -f app                # app, Horizon, Reverb and scheduler logs
+docker compose exec app php artisan ...   # Artisan
+curl -s http://127.0.0.1:8000/up          # the app answers locally
+```
+
+## Cloudflare Tunnel
+
+1. Add `postsensei.app` to Cloudflare and switch the nameservers at Namecheap to the two Cloudflare gives.
+2. Cloudflare dashboard > Zero Trust > Networks > Tunnels > Create a tunnel (Cloudflared), named `postsensei`. Copy the token from the install command.
+3. Public hostnames for the tunnel, each to service `HTTP` `app:80`: `postsensei.app` and `docs.postsensei.app`.
+4. Put the token in `.env` on the server as `CLOUDFLARE_TUNNEL_TOKEN="…"`, then `docker compose --profile tunnel up -d cloudflared`.
+
+The app trusts the tunnel's forwarded client IP through `TRUSTED_PROXIES=172.30.0.0/24` (the Compose network).
+
+## Backups
+
+- **On the server:** `backup.sh` from cron at 02:30 UTC (`crontab -l`), custom-format `pg_dump`, 14 days.
+- **Off the server (to do):** create a private R2 bucket and an API token limited to it, then set `BACKUP_ENABLED=true`, `BACKUP_BUCKET`, `BACKUP_DIRECTORY=postsensei`, `BACKUP_ENDPOINT`, `BACKUP_ACCESS_KEY_ID` and `BACKUP_SECRET_ACCESS_KEY` in `.env` and restart `app`.
+- **Restore:** `docker compose exec -T pgsql pg_restore -U postsensei -d postsensei --clean --if-exists < backups/<file>.dump`.
+
+Media uploads live in the `storage` Docker volume (`FILESYSTEM_DISK=public`). Moving them to R2 is a follow-up.
+
+## Moving to another server
+
+Same steps on any Docker host: copy `/opt/postsensei` (without `src/`), restore the latest dump, point the tunnel at the new server. Keep `.env` as it is: a new `APP_KEY` or new Passport keys would disconnect every channel and every connected AI app.

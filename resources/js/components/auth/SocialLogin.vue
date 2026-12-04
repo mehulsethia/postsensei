@@ -5,8 +5,7 @@ import Google from '@thesvg/vue/google';
 import { computed } from 'vue';
 
 import { Button } from '@/components/ui/button';
-import { useGuestLocale } from '@/composables/useGuestLocale';
-import { detectPreferences } from '@/lib/detectPreferences';
+import { useSocialSignupQuery } from '@/composables/useSocialSignupQuery';
 import { redirect as githubRedirect } from '@/routes/auth/github';
 import { redirect as googleRedirect } from '@/routes/auth/google';
 
@@ -24,19 +23,7 @@ const googleEnabled = computed(() => Boolean(page.props.googleAuthEnabled));
 const githubEnabled = computed(() => Boolean(page.props.githubAuthEnabled));
 const hasSocial = computed(() => googleEnabled.value || githubEnabled.value);
 
-const detected = detectPreferences();
-const { signupLocale } = useGuestLocale();
-
-const query = computed(() => {
-    const params: Record<string, string> = {
-        locale: signupLocale.value,
-        timezone: detected.timezone,
-        week_starts_on: detected.week_starts_on,
-    };
-    if (detected.time_format) params.time_format = detected.time_format;
-    if (props.invite) params.invite = props.invite;
-    return params;
-});
+const query = useSocialSignupQuery(() => props.invite);
 
 const googleUrl = computed(() => googleRedirect.url({ query: query.value }));
 const githubUrl = computed(() => githubRedirect.url({ query: query.value }));

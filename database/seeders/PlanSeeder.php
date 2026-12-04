@@ -16,8 +16,8 @@ class PlanSeeder extends Seeder
             ['slug' => Slug::Socials],
             [
                 'name' => 'Socials',
-                'stripe_monthly_price_id' => env('STRIPE_SOCIALS_MONTHLY'),
-                'stripe_yearly_price_id' => env('STRIPE_SOCIALS_YEARLY'),
+                'dodo_monthly_product_id' => env('DODO_SOCIALS_MONTHLY_PRODUCT'),
+                'dodo_yearly_product_id' => env('DODO_SOCIALS_YEARLY_PRODUCT'),
                 'workspace_limit' => 1,
                 'sort' => 1,
                 'is_archived' => false,
@@ -28,8 +28,8 @@ class PlanSeeder extends Seeder
             ['slug' => Slug::Workspaces],
             [
                 'name' => 'Workspaces',
-                'stripe_monthly_price_id' => env('STRIPE_WORKSPACES_MONTHLY'),
-                'stripe_yearly_price_id' => env('STRIPE_WORKSPACES_YEARLY'),
+                'dodo_monthly_product_id' => env('DODO_WORKSPACES_MONTHLY_PRODUCT'),
+                'dodo_yearly_product_id' => env('DODO_WORKSPACES_YEARLY_PRODUCT'),
                 'workspace_limit' => null,
                 'sort' => 2,
                 'is_archived' => false,
@@ -40,8 +40,8 @@ class PlanSeeder extends Seeder
             ['slug' => Slug::Workspace],
             [
                 'name' => 'Workspace',
-                'stripe_monthly_price_id' => env('STRIPE_WORKSPACE_MONTHLY'),
-                'stripe_yearly_price_id' => env('STRIPE_WORKSPACE_YEARLY'),
+                'dodo_monthly_product_id' => env('DODO_WORKSPACE_MONTHLY_PRODUCT'),
+                'dodo_yearly_product_id' => env('DODO_WORKSPACE_YEARLY_PRODUCT'),
                 'workspace_limit' => 1,
                 'sort' => 3,
                 'is_archived' => true,

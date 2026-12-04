@@ -24,7 +24,7 @@ class SyncPostHogLifecycleStages extends Command
         }
 
         Account::query()
-            ->with('subscriptions')
+            ->with('latestSubscription')
             ->withLifecycleActivity()
             ->lazyById(200)
             ->each(fn (Account $account) => $this->sync($account));

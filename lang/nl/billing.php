@@ -80,10 +80,10 @@ return [
     'subscription' => [
         'title' => 'Betaalmethoden',
         'default' => 'Standaard',
-        'description' => 'Werk je kaart of factuurgegevens bij in Stripe.',
+        'description' => 'Werk je kaart of factuurgegevens bij in het factuurportaal.',
         'no_payment_method' => 'Nog geen betaalmethode geregistreerd.',
         'expires_on' => 'Verloopt :month/:year',
-        'manage_stripe' => 'Beheren op Stripe',
+        'manage_billing' => 'Facturatie beheren',
     ],
 
     'tabs' => [
@@ -105,6 +105,7 @@ return [
 
     'flash' => [
         'plan_changed' => 'Je zit nu op het :plan-abonnement.',
+        'plan_change_failed' => 'Je abonnement kon niet worden gewijzigd: de betaling is mislukt. Werk je kaart bij via Facturatie beheren en probeer het opnieuw.',
         'cannot_manage' => 'Alleen de accounteigenaar kan de facturatie beheren.',
         'too_many_workspaces' => 'Je hebt :count workspaces. Dit plan bevat er :limit — verwijder de extra\'s voordat je wisselt.',
         'subscription_required' => 'Een actief abonnement is vereist om AI-functies te gebruiken.',

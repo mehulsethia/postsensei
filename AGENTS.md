@@ -359,26 +359,31 @@ Every lang string is rendered in all 16 locales, and the longest one decides the
 - A rewrite of existing text (shorten, rephrase, tone) keeps the text's own language; only new text is written in `{{ $language }}`.
 - AI is web only: no REST API endpoint and no MCP tool calls an AI agent.
 
-## Stripe Checkout (offers)
+## Checkout and billing (Dodo Payments)
 
-Everything that is not the full price is an offer (owner decision October 2026): the discount, the trial and the promotion code field live on the `offers` row (see "Offers"), never in env or in controllers. All of it goes through `App\Support\Billing\ConfigureSubscriptionCheckout` (called from `StartSubscriptionCheckout`).
+Billing runs on **Dodo Payments**, the merchant of record (founder decision December 2026, DECISIONS.md 030). Stripe and Laravel Cashier were removed; never bring them back. The app talks to Dodo through `App\Services\Billing\DodoClient` (Laravel's HTTP client, no SDK; host `trypost.dodo.api`, key and webhook secret in `services.dodo`). Each plan and interval is its own Dodo product (`plans.dodo_monthly_product_id` / `dodo_yearly_product_id`); the account's Dodo customer is `accounts.dodo_customer_id`, created on its first checkout by `EnsureDodoCustomer`; subscriptions live in PostSensei's own `subscriptions` table (`App\Models\Subscription`, status `App\Enums\Billing\SubscriptionStatus`).
 
-There is no checkout env (owner decision October 2026; `REQUIRE_CARD_FOR_TRIAL` and `CASHIER_TRIAL_DAYS` were removed, so a forgotten env value can never override an offer). An account has app access with a subscription, or during a generic trial an offer started (see below). Signup alone never grants a trial.
+- **`SyncDodoSubscription` is the only writer of a subscription.** Webhooks (`DodoWebhookController`, `POST dodo/webhook`, Standard Webhooks signature in `DodoWebhookSignature`, each `webhook-id` handled once) and the checkout return page (Processing reads `subscription_id`) both re-read the subscription from Dodo and hand it over, so delivery order never matters. It sets the plan while the subscription is `active`, clears it on `cancelled` / `failed` / `expired` (never when a newer subscription still gives access), keeps it on `past_due` / `on_hold`, ends a trial without a card (`trial_ends_at` null), redeems the offer in the metadata, and sends the billing events to PostHog through `CaptureAccountEvent` (each once per subscription). `payment.succeeded` above zero writes `first_paid_at`.
+- **App access** (`Account::hasAppAccess()`) is a subscription that `givesAccess()` (`active`, `past_due`) or a generic trial (`onGenericTrial()`). `Account::subscription()` is the latest subscription; lists eager-load `latestSubscription`.
+- Money from Dodo is in the currency's smallest unit; show it through `DodoAmount`.
+
+Everything that is not the full price is an offer (owner decision October 2026): the discount, the trial and the discount-code field live on the `offers` row (see "Offers"), never in env or in controllers. All of it goes through `App\Support\Billing\DodoCheckout::offerFields()` (called from `StartSubscriptionCheckout`). There is no checkout env. An account has app access with a subscription, or during a generic trial an offer started (see below). Signup alone never grants a trial.
 
 Standing constraints:
-- Without an offer the checkout charges the full price at once, with no coupon and no trial, and shows the promotion code field (owner decision October 2026), so a code from support or a partner still works. With an offer, the field shows only when its row has `allow_promotion_codes`.
-- An offer applies what its row sets: `stripe_coupon_id` (the discount), `trial_days` (clamped to Stripe's 2-day minimum), `allow_promotion_codes` and `requires_card`. Stripe rejects a coupon and promotion codes on one session but accepts a trial with either, so a coupon wins and the field is left off; a trial goes with both.
-- There are no fm1 coupon or promotion code envs any more (`STRIPE_*_FIRST_MONTH_COUPON_ID` and `CASHIER_ALLOW_PROMOTION_CODES` were removed in October 2026). Every offer reaches an account through its link: the 7-day trial (`ft7d`, `trial_days` 8 because Stripe Checkout counts the trial one day short and shows 8 as 7 days, `first_subscription_only`), the 7-day trial without a card (`ft7dnc`, `first_subscription_only`, so a former customer can never take free days again, `trial_days` 7: it never opens Stripe, so the generic trial lasts exactly what the row says), the `$1` first month (`fm1`, `first_subscription_only`) and Black Friday (`bf26`). There is no default offer: a signup without a link pays the full price. Do not reintroduce a checkout env.
-- First-subscription offers skip an account with a prior real subscription (`incomplete` / `incomplete_expired` still qualify).
-- An owner without app access is always sent to the plan step (`EnsureAccountReady`, the old subscribe route): it sends them back to the first unanswered step, so a new owner still starts at persona while a former customer lands on the plan directly.
-- Welcome checkout is the last Welcome step, the plan step (`app.welcome.plan.store`): it shows only **Socials**, monthly, and always opens Stripe Checkout on the **Socials monthly** price. Offers apply there and, coupons only, at **Subscribe now** on billing. Yearly and Workspaces stay on the billing change-plan picker for existing subscribers (no offer).
-- An offer with `requires_card = false` and `trial_days` (`Offer::startsWithoutCard()`) never opens Stripe: the Welcome plan step starts Cashier's generic trial (`StartGenericTrial`: `accounts.trial_ends_at`, the Socials `plan_id`, the redemption, `trial.started`) and goes on to Processing (owner decision October 2026). The account has app access while it lasts (`Account::hasAppAccess()` = subscribed or `onGenericTrial()`), billing shows the trial and **Subscribe now** (`app.billing.checkout`), a Checkout on the plan's monthly price charged at once, without carrying the days left of the trial (owner decision October 2026), applies a coupon offer claimed meanwhile (never a trial) and returns to billing after paying (`app.billing.processing?from=billing`, read through `CheckoutOrigin`). Changing plan during the trial (the workspace upgrade picker; billing shows only Subscribe now) opens the same Checkout on the picked plan and interval, under the same `swapPlan` rules, which allow a generic trial. Only Socials monthly gets an offer (`StartSubscriptionCheckout::qualifiesForOffer()`). An old subscription ending during the trial leaves its plan alone, and a second submit of the no-card trial starts nothing. The Welcome no-card trial goes through Processing too (`from=welcome`, ready at once), which opens the schedule like a paid checkout. Cashier's `customer.subscription.created` handler clears `trial_ends_at`. When the trial ends without a subscription, access stops and the owner is back at Welcome. Every other offer goes through Stripe Checkout and asks for a card.
+- Without an offer the checkout charges the full price at once, with no discount and no trial, and shows the discount-code field (`feature_flags.allow_discount_code`), so a code from support or a partner still works. With an offer, the field shows only when its row has `allow_promotion_codes`.
+- An offer applies what its row sets: `dodo_discount_code` (sent in `discount_codes`), `trial_days` (`subscription_data.trial_period_days`, exact days), `allow_promotion_codes` and `requires_card`. An offer's code turns the field off, so a typed code never stacks on it; a trial goes with either.
+- Every offer reaches an account through its link: the 7-day trial (`ft7d`, `trial_days` 7, `first_subscription_only`), the 7-day trial without a card (`ft7dnc`, `first_subscription_only`), the `$1` first month (`fm1`, `first_subscription_only`) and Black Friday (`bf26`). There is no default offer. Do not reintroduce a checkout env.
+- First-subscription offers skip an account with a prior real subscription (`pending` / `failed` still qualify, `SubscriptionStatus::becameBillable()`).
+- An owner without app access is always sent to the plan step (`EnsureAccountReady`): it sends them back to the first unanswered step, so a new owner still starts at persona while a former customer lands on the plan directly.
+- Welcome checkout is the last Welcome step, the plan step (`app.welcome.plan.store`): it shows only **Socials**, monthly, and always opens the Dodo checkout on the **Socials monthly** product. Offers apply there and, discounts only, at **Subscribe now** on billing. Yearly and Workspaces stay on the billing change-plan picker for existing subscribers (no offer).
+- A plan change is Dodo's change-plan (`ChangePlan`: `prorated_immediately`, `on_payment_failure: prevent_change`); a refused charge keeps the old plan and flashes `billing.flash.plan_change_failed`. A change to a yearly product sends `discount_codes: []`, so an offer never discounts a whole year; a monthly change keeps it. Cancelling, the card and every payment are in Dodo's customer portal (`app.billing.portal`); the billing page lists cards, the discount and paid charges from Dodo, and an invoice opens through `app.billing.invoices.show`, only for the account's own payment.
+- An offer with `requires_card = false` and `trial_days` (`Offer::startsWithoutCard()`) never opens Dodo: the Welcome plan step starts the app's generic trial (`StartGenericTrial`: `accounts.trial_ends_at`, the Socials `plan_id`, the redemption, `trial.started`) and goes on to Processing. The account has app access while it lasts, billing shows the trial and **Subscribe now** (`app.billing.checkout`), a checkout on the plan's monthly product charged at once, without carrying the days left of the trial, applies a discount offer claimed meanwhile (never a trial) and returns to billing after paying (`app.billing.processing?from=billing`, read through `CheckoutOrigin`). Changing plan during the trial opens the same checkout on the picked plan and interval, under the same `swapPlan` rules. Only Socials monthly gets an offer (`StartSubscriptionCheckout::qualifiesForOffer()`). When the trial ends without a subscription, access stops and the owner is back at Welcome. Every other offer goes through the Dodo checkout and asks for a card.
 - Prefer documenting durable billing decisions here (and in `AGENTS.md`) — do **not** create a `.ai/` rules folder for this project.
 
 ## Plans and the workspace limit
 
-TryPost sells two plans. Both are flat: Stripe subscription **quantity is never
-used** — `syncWorkspaceQuantity()` was removed with the per-workspace model.
+TryPost sells two plans. Both are flat: the subscription **quantity is always
+1** — `syncWorkspaceQuantity()` was removed with the per-workspace model.
 
 | slug | name | price | workspace_limit |
 | --- | --- | --- | --- |
@@ -415,17 +420,12 @@ used** — `syncWorkspaceQuantity()` was removed with the per-workspace model.
   only Socials (owner decision October 2026): new owners always start on
   Socials. The same `PlanPicker` drives upgrade/downgrade on the billing page
   (`app.billing.change-plan`).
-  A change is a `swap()` to another price id. A swap to a yearly price drops the
-  subscription's discount (`ChangePlan`, `discounts: ''`; owner decision October
-  2026): an offer's coupon would otherwise take its percentage off a whole year.
-  A monthly swap keeps it, so an owner who upgrades mid-offer keeps what is left. `accounts.plan_id` is written by
-  `changePlan` after a successful `swap()` only when the subscription is
-  `active` or `trialing` (so create works before the webhook). Welcome checkout
-  never writes it — `StartSubscriptionCheckout` **clears** a leftover `plan_id`
-  so Processing cannot treat a stale Workspaces row as paid. The
-  `customer.subscription.created` / `updated` webhook writes on `active` /
-  `trialing`, **clears** on `unpaid` / `canceled` / `incomplete_expired`, and
-  leaves `past_due` / `incomplete` alone. `deleted` always clears.
+  A change is Dodo's change-plan to another product (see "Checkout and billing").
+  `accounts.plan_id` is written by `ChangePlan` once the subscription reads
+  `active`. Welcome checkout never writes it — `StartSubscriptionCheckout`
+  **clears** a leftover `plan_id` so Processing cannot treat a stale Workspaces
+  row as paid. `SyncDodoSubscription` writes it on `active`, **clears** it on
+  `cancelled` / `failed` / `expired`, and leaves `past_due` / `on_hold` alone.
 - **AI usage is not recorded or metered in Laravel.** There are no credits, no usage log
   (`workspace_ai_usages` was dropped in September 2026) and no ceiling.
   `AccountPolicy::useAi` checks app access and nothing else. Do not
@@ -437,10 +437,10 @@ used** — `syncWorkspaceQuantity()` was removed with the per-workspace model.
 ## Offers (`?offer=` links)
 
 An offer is anything the Welcome checkout gives instead of the full price
-(owner decision October 2026): a Stripe coupon, a trial, the promotion code
+(owner decision October 2026): a Dodo discount code, a trial, the discount-code
 field, or a mix. The 7-day trial (`ft7d`), the `$1` first month
 (`fm1`) and campaigns such as Black Friday (`bf26`) are all offers. It
-lives in `offers` (`slug` and `starts_at` required; `stripe_coupon_id`,
+lives in `offers` (`slug` and `starts_at` required; `dodo_discount_code`,
 `trial_days`, `ends_at` and `max_redemptions` nullable: no coupon, no trial, no
 end, no limit; `allow_promotion_codes`, `first_subscription_only` and
 `show_banner` false by default; `requires_card` true by default) and reaches an account through the pivot
@@ -457,14 +457,14 @@ end, no limit; `allow_promotion_codes`, `first_subscription_only` and
   subscription: new signups and former customers alike, unless the offer is
   `first_subscription_only`, which skips an account that was ever billed or
   already redeemed an offer, a no-card trial included
-  (`Account::isFirstTimeSubscriber()`; Cashier clears `trial_ends_at` on any new
+  (`Account::isFirstTimeSubscriber()`; a new subscription clears `trial_ends_at` on any new
   subscription, so the redemption is the lasting record), so trials and
   the `$1` month never stack. `Offer::scopeAvailableTo()` holds both rules
   and drops offers the account redeemed. An unknown, not yet started, ended or
   full offer is ignored silently and nothing is kept for later. A redeemed offer
   is never offered to that account again.
 - **The `offers` row is the only source of truth for dates and places.** The
-  Stripe coupon has no `redeem_by` and no `max_redemptions`. Only redemptions use
+  Dodo discount has no `expires_at` and no `usage_limit`. Only redemptions use
   up a place (`Offer::scopeAvailable`), never a claim; two checkouts racing for the
   last place may both get it (accepted).
 - A trial means `trial_days > 0` (`Offer::hasTrial()`); `0` is no trial.
@@ -501,17 +501,17 @@ end, no limit; `allow_promotion_codes`, `first_subscription_only` and
   (`ft7d`, `free-trial-14-days`), so several can run at once. The page has no fallback language, so `OfferResource`
   checks each key in the current locale only. The Welcome plan step shows the
   banner (a `bg-foreground` pill, the name in a `bg-background` uppercase tag) only when the row has `show_banner` and `name` and `headline` exist, and the offer price only when `price` and `period` exist; it never
-  prints a raw key. The button that opens Stripe Checkout is
+  prints a raw key. The button that opens the Dodo checkout is
   the offer's `checkout_button` (required, like `price` and `period`), or
   `welcome.plan_checkout_button` without an offer; without an offer the step
   shows the full price.
   `tests/Feature/Offer/OfferCopyTest.php` fails when an offer misses its copy in
   any locale.
-- **Adding an offer.** Create its coupon in Stripe when it has one (no dates, no
+- **Adding an offer.** Create its discount code in Dodo when it has one (no dates, no
   limit), add its
   copy to all 16 locales and deploy, then insert the `offers` row in each
   environment's database by hand (owner decision October 2026: no data
-  migration, since the coupon id differs between Stripe test and live). Locally,
+  migration, since codes differ between Dodo test and live mode). Locally,
   `php artisan db:seed --class=OfferSeeder` adds the test-mode offers; it is not
   part of `DatabaseSeeder`, so tests never start with them.
 
@@ -932,6 +932,12 @@ The app is branded PostSensei (`docs/postsensei/DECISIONS.md` 015 for the design
 - **Create > Saved** (DECISIONS.md 027) holds posts saved from other networks in `saved_items`. `App\Actions\Saved\SaveItems` is the only writer: web link box, `POST /api/saved-items` and nothing else; it dedupes per workspace by `SavedUrl::hash()` and queues `CopySavedItemImages`, which stores image copies under `SavedItem::storageDirectory()` (deleted with the item and by `PurgeWorkspace`). A saved post is untrusted like a Remix source: render its text as text, never `v-html`.
 - **The Chrome extension** lives in `extensions/chrome` as its own TypeScript project (own `tsconfig.json`, outside the root ESLint, Chrome APIs declared in `src/chrome.d.ts`, no dependencies of its own). It acts only on a click: a Save button, an import of what the page shows, or Import all, which scrolls only the page it was started on at a person's pace (random 1.5 to 3 s, stoppable, at most 500 posts). Never add background reading, scheduled syncing or calls to a network's internal APIs. One reader per network in `src/readers`. A reader finds posts by their permalinks (`/feed/update/urn:li:…`, `/status/…`, `/post/…`, `/p/…`) before any class name, since links outlive redesigns; class names only refine the text. A markup change gets a fixture in `tests/fixtures` that fails first. `npm run extension:test` runs the readers and the built extension in Playwright, `npm run extension:build` writes `dist/` (gitignored).
 
+## Landing page and source code (PostSensei)
+
+- **`/` is the public landing page for guests** (`LandingController`, `pages/Landing.vue`, components in `components/landing`, copy in `resources/js/lib/landing.ts`); a signed-in user goes to Home, and `LANDING_ENABLED=false` sends guests to log in. English only, like the PostSensei features (DECISIONS.md 017 and 028).
+- **Every claim on it is true today**: no testimonials, user counts or stars. Prices live only on `/pricing` (`lib/pricing.ts`), matching the Dodo products. Change the copy when a feature or a price changes.
+- **The source code link is required** (AGPL-3.0 section 13): `SOURCE_CODE_URL` (`trypost.source_code_url`) is linked from the footer of the landing and pricing pages, with the AGPL line (founder decision December 4, 2026: open source stays a footer mention, not in the hero or the navbar). Keep it pointing at the public repository that matches what is deployed. `NOTICE` records that the program is modified; keep it and `LICENSE.md`.
+
 ## Workspace experience (PostSensei milestone 8)
 
 - **The app opens on Home** (`app.dashboard`); `app.home` (`/`) redirects there. Analytics parts of Home are deferred props.
@@ -945,8 +951,9 @@ The app is branded PostSensei (`docs/postsensei/DECISIONS.md` 015 for the design
 - **Icons and logos are always imported straight from their package into the component that draws them** (owner decision November 2026): `import { IconCheck } from '@tabler/icons-vue'`, `import Canva from '@thesvg/vue/canva'`. Never copy an icon's SVG or path into the code, never save it as a file under `public/`, and never wrap the packages in a helper of our own (`lib/brandLogos.ts` was removed for this). When a list needs a logo per item, a module may map items to the imported components (`lib/mcpClients.ts`).
 - This project uses `@tabler/icons-vue` for all icons. NEVER use `lucide-vue-next`.
 - Brand logos come from `@thesvg/vue`, one import per logo. A one-color logo that must follow the theme gets `fill-current` (or `[&_path]:fill-current` when its paths carry their own fill) next to a text color class. A canvas, which cannot draw a component, reads the paths from the imported Tabler component (`lib/shareCard/icons.ts`), never from a copy.
-- **Exception — card brand logos on billing** (owner decision October 2026): the full-color card artwork lives in `public/images/card-brands/*.svg`, mapped by Stripe's `card.brand` in `resources/js/lib/cardBrands.ts` (a brand without its own art uses `generic.svg`).
-- **Exception — competitor logos on the Welcome software step** (owner decision October 2026): each tool's symbol is a static SVG in `public/images/competitors/<PreviousSoftware value>.svg`, drawn by `logo()` in `resources/js/lib/welcomeOptions.ts`. Logos and the Tabler icons of "none" and "other" (`icon()`) sit on a white tile, selected or not, so dark logos stay readable in dark mode. A new `PreviousSoftware` brand needs its file (`PreviousSoftwareTest` fails without it).
+- **Exception — card brand logos on billing** (owner decision October 2026): the full-color card artwork lives in `public/images/card-brands/*.svg`, mapped by brand in `resources/js/lib/cardBrands.ts` (`ListAccountCards::brand()` normalizes Dodo's card network) (a brand without its own art uses `generic.svg`).
+- **Competitors on the Welcome software step show their initial, not their logo** (founder decision December 2026): PostSensei ships no other company's logo. `monogram()` in `resources/js/lib/welcomeOptions.ts` draws the brand's first letter on a muted tile; "none" and "other" keep their Tabler icons (`icon()`) on a white tile. The SVGs left in `public/images/competitors/` are unused and go with the TryPost content cleanup.
+- **Session browsers and systems are Tabler brand icons** (`browserIcon()` / `osIcon()` in `resources/js/lib/userAgent.ts`, a globe or a monitor for anything else), drawn in the text color; the images in `public/images/browsers` and `public/images/os` are unused.
 - All Tabler icons are prefixed with `Icon`, e.g. `IconCheck`, `IconChevronRight`, `IconMail`.
 - Import icons from `@tabler/icons-vue`: `import { IconCheck, IconX } from '@tabler/icons-vue'`.
 - Browse available icons at https://tabler.io/icons
@@ -977,7 +984,7 @@ The app is branded PostSensei (`docs/postsensei/DECISIONS.md` 015 for the design
     - **Exception — the per-post table on the channel insights page** (owner decision 2026-10-05): it is page-based with numbered pages, 10 posts per page (`ListChannelPublicationPerformance::INSIGHTS_PAGE_SIZE`, through `insightsPage()`), and keeps `?page=` in the URL; a sort, period or filter change goes back to page 1. The API endpoint and the MCP tool for the same list keep the config page size through `handle()`.
     - **Exception — the ideas board columns** (owner decision 2026-10-06): each stage column (and Unassigned) is its own scroll prop, `columns.<stage id|unassigned>`, with its own page name, and loads 10 ideas per page (`ListIdeas::BOARD_PAGE_SIZE`) as the column scrolls. A label filter change resets every column to page 1. Column counts come from the database (`stages.*.ideas_count`, `unassigned_count`), never from the loaded cards. The web board moves a card with `after_idea_id` (`MoveIdea::after()`), since a partly loaded column cannot send the full order; the API and MCP keep the full `idea_ids` contract. The gallery keeps the config page size.
     - **Exception — the "What's New" modal** (owner decision 2026-10-14): it loads 5 entries per page, enough to fill the modal (capped at 640px) and the next one loads only when the user scrolls (`ListChangelogEntries::PAGE_SIZE`) under the page name `changelog_page`, as the shared optional scroll prop `changelogEntries` (built with the `changelog` card prop by `BuildChangelogProps`, which `HandleInertiaRequests` only spreads), requested by a partial reload when the modal opens.
-    - **Exception — the invoices tab on the billing page** (October 2026): invoices live in Stripe, which only pages by cursor, so `BillingController@index` sends `Inertia::scroll()` over Cashier's `cursorPaginateInvoices()` (paid invoices only, config page size). Database lists keep `paginate()`, except the notes thread below.
+    - **Exception — the invoices tab on the billing page** (December 2026): the paid charges live at Dodo, which pages by number and sends no total, so `BillingController@index` sends `Inertia::scroll()` over a simple `Paginator` from `ListAccountInvoices` (page name `invoices_page`, config page size, another page while one is full). Database lists keep `paginate()`, except the notes thread below.
     - **Exception — the notes thread on the publish page** (owner decision 2026-11-12): `BuildPostNotesProps` sends `Inertia::scroll()` over `ListPostNotes::thread()`, a `cursorPaginate()` (cursor name `notes_cursor`, config page size, newest first with the id as tiebreaker) with `meta.total` added. Notes are created and deleted while a thread is open (by the user and, live, by teammates), and an offset page would then skip or repeat a note. The API and MCP note lists keep `paginate()` and their `page` / `meta.total` contract.
     - **This includes the public REST API** (`app/Http/Controllers/Api`). It used to pin its own page size of 15 as a stable contract; that exception is gone, so a list endpoint reads the same config as everything else. Changing `app.pagination.default` therefore changes the API's page size too — deliberate, and the reason a list response always carries `meta.per_page` for clients to read rather than assume.
 

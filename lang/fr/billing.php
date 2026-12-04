@@ -80,10 +80,10 @@ return [
     'subscription' => [
         'title' => 'Moyens de paiement',
         'default' => 'Par défaut',
-        'description' => 'Mettez à jour votre carte ou vos informations de facturation sur Stripe.',
+        'description' => 'Mettez à jour votre carte ou vos informations de facturation dans le portail de facturation.',
         'no_payment_method' => 'Aucun moyen de paiement enregistré pour le moment.',
         'expires_on' => 'Expire le :month/:year',
-        'manage_stripe' => 'Gérer sur Stripe',
+        'manage_billing' => 'Gérer la facturation',
     ],
 
     'tabs' => [
@@ -105,6 +105,7 @@ return [
 
     'flash' => [
         'plan_changed' => 'Vous êtes maintenant sur le forfait :plan.',
+        'plan_change_failed' => 'Impossible de changer votre forfait : le paiement n\'a pas abouti. Mettez à jour votre carte dans « Gérer la facturation » et réessayez.',
         'cannot_manage' => 'Seul le propriétaire du compte peut gérer la facturation.',
         'too_many_workspaces' => 'Vous avez :count espaces de travail. Cette offre en inclut :limit — supprimez les extras avant de changer.',
         'subscription_required' => 'Un abonnement actif est requis pour utiliser les fonctionnalités d\'IA.',

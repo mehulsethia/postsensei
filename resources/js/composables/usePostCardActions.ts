@@ -100,7 +100,8 @@ export const sharePostCardLink = (post: PostCard): void => {
 
     if (!filled(permalink)) return;
 
-    const channels = (usePage().props.channels as SidebarChannel[] | undefined) ?? [];
+    const channels =
+        (usePage().props.channels as SidebarChannel[] | undefined) ?? [];
 
     openPostComposer({
         socialAccountIds: channels.map((channel) => channel.id),

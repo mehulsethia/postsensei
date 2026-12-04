@@ -61,7 +61,10 @@ const isStageColumn = (
 ): data is DragData & { stageId: string } =>
     isColumn(data) && typeof data.stageId === 'string';
 
-const byDocumentOrder = <T>([a]: [HTMLElement, T], [b]: [HTMLElement, T]): number =>
+const byDocumentOrder = <T>(
+    [a]: [HTMLElement, T],
+    [b]: [HTMLElement, T],
+): number =>
     a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 
 /**
@@ -268,7 +271,11 @@ export const useIdeaBoard = (options: {
 
         if (startIndex !== -1 && startIndex !== preview.index) {
             options.onReorderStages(
-                reorder({ list: order, startIndex, finishIndex: preview.index }),
+                reorder({
+                    list: order,
+                    startIndex,
+                    finishIndex: preview.index,
+                }),
             );
         }
     };
@@ -301,7 +308,9 @@ export const useIdeaBoard = (options: {
             if (cardPreview.value) {
                 placeCard(pointer, hoveredColumn);
                 listScroller.update(
-                    hoveredColumn ? (scrollers.get(hoveredColumn) ?? null) : null,
+                    hoveredColumn
+                        ? (scrollers.get(hoveredColumn) ?? null)
+                        : null,
                     pointer,
                 );
             } else {
@@ -429,11 +438,17 @@ export const useIdeaBoard = (options: {
         const startIndex = order.indexOf(stageId);
         const finishIndex = startIndex + offset;
 
-        if (startIndex === -1 || finishIndex < 0 || finishIndex >= order.length) {
+        if (
+            startIndex === -1 ||
+            finishIndex < 0 ||
+            finishIndex >= order.length
+        ) {
             return;
         }
 
-        options.onReorderStages(reorder({ list: order, startIndex, finishIndex }));
+        options.onReorderStages(
+            reorder({ list: order, startIndex, finishIndex }),
+        );
     };
 
     return {

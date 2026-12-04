@@ -14,9 +14,7 @@ interface WorkspaceCreationCheck {
  * create page; creating from a menu asks the server, which opens the upgrade
  * dialog where the user is at the cap and the create page otherwise.
  */
-export const useWorkspaceLimit = (
-    workspaceCount: MaybeRefOrGetter<number>,
-) => {
+export const useWorkspaceLimit = (workspaceCount: MaybeRefOrGetter<number>) => {
     const page = usePage<SharedData>();
     const http = useHttp<Record<string, never>, WorkspaceCreationCheck>({});
 

@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Enums\Billing\SubscriptionStatus;
 use App\Enums\User\Goal;
 use App\Enums\User\Persona;
 use App\Enums\User\PreviousSoftware;
 use App\Models\Account;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
 
@@ -41,11 +43,10 @@ test('redirects to workspace create when subscribed but no workspace', function 
     $account = Account::factory()->create();
     $user = User::factory()->create(['account_id' => $account->id]);
 
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $this->actingAs($user)
@@ -61,11 +62,10 @@ test('passes through when subscribed and has workspace', function () {
     $workspace->members()->attach($user->id, membershipPivot('member'));
     $user->update(['current_workspace_id' => $workspace->id]);
 
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $this->actingAs($user)
@@ -105,11 +105,10 @@ test('a former customer who already answered Welcome lands straight on the plan 
         'goals' => [Goal::SaveTime->value],
         'previous_software' => PreviousSoftware::Buffer,
     ]);
-    $owner->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_former',
-        'stripe_status' => 'canceled',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($owner->account)->create([
+        'dodo_subscription_id' => 'sub_former',
+        'status' => SubscriptionStatus::Cancelled,
+        'dodo_product_id' => 'pdt_123',
         'ends_at' => now()->subDay(),
     ]);
 

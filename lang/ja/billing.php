@@ -80,10 +80,10 @@ return [
     'subscription' => [
         'title' => 'お支払い方法',
         'default' => 'デフォルト',
-        'description' => 'カードや請求情報は Stripe で更新できます。',
+        'description' => 'カードや請求情報は請求ポータルで更新できます。',
         'no_payment_method' => 'まだ登録されたお支払い方法がありません。',
         'expires_on' => '有効期限 :month/:year',
-        'manage_stripe' => 'Stripe で管理',
+        'manage_billing' => '請求を管理',
     ],
 
     'tabs' => [
@@ -105,6 +105,7 @@ return [
 
     'flash' => [
         'plan_changed' => ':plan プランに変更されました。',
+        'plan_change_failed' => 'プランを変更できませんでした。支払いが完了しませんでした。「請求を管理」でカードを更新して、もう一度お試しください。',
         'cannot_manage' => 'お支払いを管理できるのはアカウントのオーナーのみです。',
         'too_many_workspaces' => 'ワークスペースが :count あります。このプランは :limit までです。切り替える前に余分なものを削除してください。',
         'subscription_required' => 'AI 機能を使用するには有効なサブスクリプションが必要です。',

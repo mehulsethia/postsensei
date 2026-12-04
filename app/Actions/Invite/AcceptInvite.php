@@ -65,7 +65,7 @@ class AcceptInvite
         });
 
         // Invite signup leaves an empty personal account shell. Drop it after
-        // commit so Stripe cancel is not held inside the invite lock. Members
+        // commit so billing cancel is not held inside the invite lock. Members
         // never own a non-empty account, so there is nothing else to tear down.
         if ($result === Result::Accepted && $previousAccountId) {
             $shell = Account::query()

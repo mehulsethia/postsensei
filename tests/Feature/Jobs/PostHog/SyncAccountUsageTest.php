@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Enums\Billing\SubscriptionStatus;
 use App\Jobs\PostHog\SendEvent;
 use App\Jobs\PostHog\SyncAccountUsage;
 use App\Models\Account;
 use App\Models\Plan;
 use App\Models\Post;
 use App\Models\SocialAccount;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
 use App\Services\PostHogService;
@@ -75,11 +77,10 @@ test('handle group-identifies the account with usage metrics', function () {
 });
 
 test('handle sends the active subscription state from the account', function () {
-    $this->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_test',
+    Subscription::factory()->for($this->account)->create([
+        'dodo_subscription_id' => 'sub_test',
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_test',
     ]);
     Queue::fake();
 

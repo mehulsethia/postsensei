@@ -22,7 +22,7 @@ class DispatchAccountDailyAnalytics extends Command
 
         SocialAccount::query()
             ->connected()
-            ->with('workspace.account.subscriptions')
+            ->with('workspace.account.latestSubscription')
             ->lazyById(200)
             ->each(function (SocialAccount $channel) use ($collectors, $date): void {
                 if ($channel->workspace->account->hasAppAccess() && $collectors->supports($channel->platform)) {

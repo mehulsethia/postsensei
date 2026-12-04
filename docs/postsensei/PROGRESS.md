@@ -18,6 +18,57 @@ Free tokens first, paid APIs after (decision 025). App AI features try the Exper
 
 Validation: a live Generate on the demo brand ran on `explabs / gpt-6-luna` with an actual cost of $0.00; live agent calls succeeded on the gateway, OpenAI and Claude, and a simulated `free_limit_reached` moved the shortener to OpenAI. Laravel: `tests/Feature/Ai`, `Repurpose`, the idea tests and `Intelligence` passed (307 and 106), including a new failover test that fails without the change. Service: typecheck clean, 119 tests passed (11 new: adapter and failover, the failover ones checked to fail without the change). Pint clean. Full suites not rerun.
 
+## Pricing page, rotating hero, Dodo test mode live (December 4, 2026)
+
+- **Pricing** (`/pricing`, `PricingController`, `pages/Pricing.vue`, copy in `lib/pricing.ts`): two plans with every feature in both, a monthly/yearly toggle (2 months free), what every plan includes and a pricing FAQ; linked from the landing header and footer, whose section links now go to the landing page from any page. English only like the landing page; every line is true today (no trial, chat support or testimonials).
+- **Hero**: the headline now cycles on its own clock through AI agents, Claude, ChatGPT, OpenClaw, Paperclip, Cursor, Gemini and Grok (`HERO_AGENTS`); reduced motion keeps "AI agents". The demo below still alternates Claude and ChatGPT.
+- **Dodo test mode on postsensei.app**: test key, webhook secret and the four products on the server; plans seeded with their product ids; `SELF_HOSTED=false`, so sign-up is open behind the plan step. A checkout started on the server created the Dodo customer and returned a `test.checkout.dodopayments.com` session. The Workspaces yearly product is $999 in Dodo against $990 in the app.
+
+Validation: pricing feature tests 2, landing browser tests 6 (headline cycles, pricing toggle), `vue-tsc`, ESLint, Prettier and Pint clean, build clean. Not yet done: a paid test checkout and its webhook (needs a test card in the browser).
+
+## Billing on Dodo Payments (December 4, 2026)
+
+Stripe and Laravel Cashier are replaced by Dodo Payments (decision 030): checkout on the Welcome plan step and Subscribe now, plan changes, the customer portal, cards, discounts and paid charges on the billing page, invoice PDFs, cancellation on account delete, and signed webhooks that keep a local subscription, the plan, offers, the first payment and the PostHog billing events in step. Offer rules are unchanged; the 7-day trial is now exactly 7 days. Copy that named Stripe now says "Manage billing" and "the billing portal" in all 16 locales, with a new plan-change error. Rate limits are also counted per route now (see below), and the Google sign-in keys are live.
+
+Validation: new tests for the webhook (signature, stale timestamps, replay, re-read on a late delivery, plan set and cleared, grace period, trial, offer redemption, first payment, every PostHog event, the return page syncing only its own customer's subscription), checkout (customer once, metadata, offers, trials, yearly, plan other than Socials), plan change (proration, discount dropped on yearly, refused charge), cancellation, cards, discounts (including yen), invoices and their paging; the 15 test files of Stripe-only classes were removed with them and the one-time October backfill's migration test, which reads Stripe columns that no longer exist; the billing-adjacent tests were converted. Full Feature and Unit suites: 12,164 passed; the two `SyncOwnedMediaConcurrencyTest` cases need a test database user allowed to create databases (local environment, unrelated), and one carousel test failed on a render folder an earlier interrupted run left behind, passing after it was removed. The guarded command needs `memory_limit=3G` for the whole suite at once. `vue-tsc`, ESLint, Prettier and Pint clean. Not yet run against Dodo itself: it needs the test-mode key, products and webhook secret.
+
+## Rate limits counted per route (December 4, 2026)
+
+The founder's first password change on the live site got a 429. Laravel keys a plain `throttle:<max>,<minutes>` by user (or IP) alone, so every such route shared one counter: a few tour, survey and MCP card requests after sign-in used up the password route's six a minute. `App\Http\Middleware\ThrottleRequestsPerRoute` replaces the `throttle` alias and adds the route to the key; named limiters (`throttle:mcp-oauth`) are unchanged. Validation: a new test (six tour requests, then a password change) failed with the same 429 before the change, plus one that the password route still stops at six; all 1,712 tests touching rate limits, auth and tours passed; Pint clean. Deployed, with Google sign-in turned on in production (the redirect sends `https://postsensei.app/auth/google/callback`).
+
+## Hosting on Oracle Cloud (December 4, 2026)
+
+PostSensei Cloud is deployed on the founder's Oracle Cloud Always Free tenancy (decision 029). The assistant VM was resized to 1 OCPU / 10 GB (its user services came back on their own, `Linger=yes`), and a new `postsensei` VM (3 OCPUs, 14 GB, 100 GB, Ubuntu 24.04 ARM, 130.210.69.99) runs the Compose stack in `deploy/oracle`: the app image built on PHP 8.4 with Chromium, the Intelligence service in its own image, PostgreSQL 18 and Redis 8, behind Cloudflare Tunnel once the domain moves. Production secrets were generated fresh and live only on the server. Carousels now accept `CAROUSEL_CHROME_NO_SANDBOX` for the container; `.dockerignore` no longer lets nested `.env` files into the image. The founder's owner account exists; open sign-up stays off (`SELF_HOSTED=true`) until billing.
+
+Validation on the server: every container healthy; `/up`, `/`, `/legal/terms`, `/login` and the docs host answer 200; Horizon, Reverb and the scheduler running; the Intelligence service ready with its own role and its 3 migrations; the Passport key loads; a real carousel rendered by Chromium (2 PNGs at 1080 × 1350 and a PDF); the first nightly dump written. Locally: carousel tests 75 (the new sandbox test failed before the change), Pint clean. Live the same day through Cloudflare Tunnel (`postsensei.app` and `docs.postsensei.app` to `http://app:80`): pages, built assets and docs answer over HTTPS with secure cookies; the founder's sign-in works; the Reverb websocket upgrades (101) through Cloudflare; the session records the visitor's real IP, so `TRUSTED_PROXIES` works through the tunnel. Not yet checked: OAuth connects and publishing (the developer portals still point at `postsensei.test`).
+
+## Legal pages (December 4, 2026)
+
+PostSensei had no legal pages of its own (TryPost's live on its website). Five drafts are now served on the app's own host at `/legal/<page>` (`LegalController`, Markdown in `resources/legal`, the docs styling, listed in `config/legal.php`, off with `LEGAL_PAGES_ENABLED=false` for other installs), with the two Chrome extension pages moved there from the docs site; modelled on the structure of TryPost's pages and rewritten for PostSensei: terms of service, privacy policy, cookie policy, data processing agreement and subprocessors. They add what TryPost's lack: AGPL-3.0 instead of FSL, the AI features and providers (gateway, OpenAI, Anthropic, no training), connected AI apps through MCP, Brand Brain, Saved and Remix (other people's posts), the Inbox (commenters' data), Google's Limited Use statement and YouTube API terms, network data deletion, Dodo Payments as merchant of record, and India's DPDP Act. `LEGAL_TERMS_URL` and `LEGAL_PRIVACY_URL` point login and register at them, and the extension pages link to them. Every company detail, the hosting region, providers not chosen yet, retention periods, refund policy and governing law are [bracketed]. Validation: `LegalPagesTest` (every page on the app host for guests and members, index, unknown page, turned off, not on the docs host; it failed before the route existed), docs and legal-link tests passed; the guarded test command now unsets the two legal URLs.
+
+## Google sign-in (December 4, 2026)
+
+Google sign-in and sign-up were already built (inherited `GoogleController`, `google-auth` Socialite driver, the buttons on login, register and the landing page, connect and disconnect under Profile > Login) and only needed `GOOGLE_AUTH_ENABLED=true` and a client. One gap fixed: on a self-hosted install, Google and GitHub sign-up asked for an invite even where `LOCAL_REGISTRATION_ENABLED` opens the email form locally; `PreservesInvite::resolveInviteForRegistration()` now follows the same rule as `EnsureRegistrationEnabled`. Validation: a new test for both providers (failed before the change), and the auth suites (181) passed. Pint clean. The full suites were not rerun.
+
+Founder action: create the Google OAuth client and fill the `.env` keys (see User Handoff).
+
+## Open source release and landing page (December 4, 2026)
+
+PostSensei goes open source under AGPL-3.0 (decision 028). Guests on `/` now see a landing page (Brand Brain, Create, Publish, your AI, open source, FAQ) linking the public source code; signed-in users still go to Home. `NOTICE` records the modification. The MCP icon is the PostSensei mark, the Welcome software step shows competitors by initial, sessions use Tabler icons, emails no longer load Google Fonts, and the README describes PostSensei.
+
+Secret scan before going public: gitleaks over all 1,113 commits found 13 matches, all test fixtures or placeholders; none of the real values in the local `.env` files appears anywhere in history.
+
+Validation: landing feature and browser tests 5, MCP server icon 2, Welcome and sessions browser tests and the software enum 33, mail rendering 89; `vue-tsc`, ESLint, Prettier, Pint and the build clean. The full suites were not rerun.
+
+Redesign the same day (founder feedback: the first version read as generic): the landing page now shows the product working, in the brand's lime and ink.
+- **Hero demo.** The user's AI (Claude or ChatGPT, switching each pass) plans a week in PostSensei: the request types out, the Brand Brain and playbook reads tick off, and each scheduled post lands on the calendar.
+- **Feature sections.** Each feature has a live mock of the app (Brand Brain, the composer, Saved and Remix, carousels, the calendar, insights) beside an accordion that advances on its own and drives the mock.
+- **Around them.** A drifting row of the 13 networks, audience cards, a dark band listing the MCP tools and the AI apps that connect, a repository card with the measured language mix, and a closing call to action.
+- **Motion.** The demos play only while on screen, and visitors who prefer reduced motion see the final frame. The landing tints are tokens in `app.css` (`--landing-*`).
+- **Shared sign-in query.** `useSocialSignupQuery` now holds the language, zone, week start and clock that Google and GitHub sign-in send, for the auth pages and the landing page.
+
+Validation: landing browser tests 4 (the demo reaches "Week scheduled.", a point drives its mock), home 3, signup preferences 17; `vue-tsc`, ESLint, Prettier and the build clean; checked at 1440px and 390px with no horizontal overflow.
+
 ## Create > Saved and the Chrome extension (December 3, 2026)
 
 Posts liked on LinkedIn, X, Instagram and Threads can be saved to **Create > Saved** with a Chrome extension (a Save button on each post, or import a Saved or Bookmarks page) or by pasting a link, then remixed or kept as ideas (decision 027). Claude reads them with `list-saved-items-tool`. Reddit was dropped by the founder.
@@ -34,7 +85,7 @@ Follow-up: **View original** on a saved post opens the network's official embed 
 
 Follow-up: to keep storage small, a saved post now copies only its card's image (the first, when the post leads with one) as a JPEG at most 600 px wide, about 50 KB instead of up to four full images. Items saved before keep their copies. Validation: Saved, API, MCP and Remix tests 101. The full suites were not rerun.
 
-Founder actions before releasing the extension: fill in the bracketed details of the two legal pages and have a lawyer review them, set the public docs address in `extensions/chrome/src/links.ts`, and use the privacy policy URL in the Chrome Web Store listing.
+Founder actions before releasing the extension: fill in the bracketed details of the two legal pages and have a lawyer review them, set the public app address (`SITE_URL`) in `extensions/chrome/src/links.ts`, and use the privacy policy URL in the Chrome Web Store listing.
 
 ## Create > Remix and content frameworks (December 2, 2026)
 

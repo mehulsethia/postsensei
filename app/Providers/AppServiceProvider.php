@@ -36,7 +36,6 @@ use App\Models\RssFeedItem;
 use App\Models\SavedItem;
 use App\Models\SocialAccount;
 use App\Models\Subscription;
-use App\Models\SubscriptionItem;
 use App\Models\User;
 use App\Models\Webhook;
 use App\Models\WebhookLog;
@@ -64,7 +63,6 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use Laravel\Cashier\Cashier;
 use Laravel\Nightwatch\Facades\Nightwatch;
 use Laravel\Nightwatch\Records\Query;
 use Laravel\Socialite\Facades\Socialite;
@@ -100,11 +98,6 @@ class AppServiceProvider extends ServiceProvider
         $this->configurePostHog();
         $this->configureRateLimiting();
         $this->configureSocialite();
-
-        Cashier::useCustomerModel(Account::class);
-        Cashier::useSubscriptionModel(Subscription::class);
-        Cashier::useSubscriptionItemModel(SubscriptionItem::class);
-        Cashier::keepPastDueSubscriptionsActive();
     }
 
     /**
@@ -158,7 +151,6 @@ class AppServiceProvider extends ServiceProvider
             'postTemplate' => PostTemplate::class,
             'socialAccount' => SocialAccount::class,
             'subscription' => Subscription::class,
-            'subscriptionItem' => SubscriptionItem::class,
             'user' => User::class,
             'webhook' => Webhook::class,
             'webhookLog' => WebhookLog::class,

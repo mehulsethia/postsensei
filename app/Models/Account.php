@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\Account\LifecycleStage;
-use App\Models\Traits\BillsOwnerAsStripeCustomer;
+use App\Enums\Billing\SubscriptionStatus;
 use App\Models\Traits\HasUsage;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
@@ -18,18 +18,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Account extends Model
 {
     /** @use HasFactory<AccountFactory> */
-    use BillsOwnerAsStripeCustomer, HasFactory, HasUsage, HasUuids;
-
-    public const SUBSCRIPTION_NAME = 'default';
+    use HasFactory, HasUsage, HasUuids;
 
     public static function postsCountCacheKey(string $accountId): string
     {
         return "account:{$accountId}:posts_count";
     }
+
+    protected $hidden = [
+        'dodo_customer_id',
+    ];
 
     protected $fillable = [
         'owner_id',
@@ -72,6 +75,54 @@ class Account extends Model
     public function invites(): HasMany
     {
         return $this->hasMany(Invite::class);
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    /**
+     * The account's current subscription: the latest one Dodo created for it. Ordered, not
+     * `latestOfMany()`, which takes MAX() of the UUID key and PostgreSQL has none; the keys
+     * are UUIDv7, so the id breaks a tie on `created_at` in creation order.
+     */
+    public function latestSubscription(): HasOne
+    {
+        return $this->hasOne(Subscription::class)->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * The current subscription, from the eager-loaded `latestSubscription` when a list
+     * loaded it, else read now (it is never cached, so a webhook's change shows at once).
+     */
+    public function subscription(): ?Subscription
+    {
+        if ($this->relationLoaded('latestSubscription')) {
+            return $this->latestSubscription;
+        }
+
+        return $this->latestSubscription()->first();
+    }
+
+    /** A subscription that gives app access (`SubscriptionStatus::givesAccess()`). */
+    public function subscribed(): bool
+    {
+        return (bool) $this->subscription()?->valid();
+    }
+
+    /**
+     * The trial an offer starts without a card (`StartGenericTrial`): app access until
+     * `trial_ends_at`, with nothing created at Dodo.
+     */
+    public function onGenericTrial(): bool
+    {
+        return filled($this->trial_ends_at) && $this->trial_ends_at->isFuture();
+    }
+
+    public function hasDodoCustomer(): bool
+    {
+        return filled($this->dodo_customer_id);
     }
 
     public function offers(): BelongsToMany
@@ -146,7 +197,7 @@ class Account extends Model
     /**
      * Never billed and never redeemed an offer: a no-card trial is a redeemed
      * offer, so it counts as the first subscription and trials do not stack.
-     * Cashier clears `trial_ends_at` on any new subscription, so the
+     * A new subscription clears `trial_ends_at` (`SyncDodoSubscription`), so the
      * redemption is the record that lasts.
      */
     public function isFirstTimeSubscriber(): bool
@@ -156,13 +207,16 @@ class Account extends Model
 
     public function hasHadBillableSubscription(): bool
     {
-        return $this->subscriptions->contains(fn (Subscription $subscription): bool => $subscription->becameBillable());
+        $billable = collect(SubscriptionStatus::cases())
+            ->filter(fn (SubscriptionStatus $status): bool => $status->becameBillable())
+            ->map(fn (SubscriptionStatus $status): string => $status->value);
+
+        return $this->subscriptions()->whereIn('status', $billable->values()->all())->exists();
     }
 
     /**
-     * Charged at least once. Cashier clears `trial_ends_at` when a subscription
-     * is deleted, so a trial cancelled before its first charge cannot be told
-     * apart from a paid one afterwards; `first_paid_at` keeps that fact.
+     * Charged at least once: `first_paid_at`, written by the first successful payment,
+     * since a trial cancelled before its first charge leaves no other trace.
      */
     public function hasPaidSubscription(): bool
     {
@@ -175,18 +229,22 @@ class Account extends Model
             return true;
         }
 
-        return $this->subscribed(self::SUBSCRIPTION_NAME);
+        return $this->subscribed();
     }
 
     public function subscriptionStatus(): string
     {
-        $subscription = $this->subscription(self::SUBSCRIPTION_NAME);
+        $subscription = $this->subscription();
 
-        if (! $subscription) {
+        if (blank($subscription)) {
             return 'none';
         }
 
-        return $subscription->canceled() ? 'canceled' : $subscription->stripe_status;
+        if ($subscription->onGracePeriod()) {
+            return 'canceled';
+        }
+
+        return $subscription->status->value;
     }
 
     /**
@@ -199,18 +257,21 @@ class Account extends Model
         $subscription = $this->validSubscription();
 
         return filled($subscription)
-            && Plan::forStripePrices([$subscription->stripe_price])->whereKey($this->plan_id)->exists();
+            && Plan::forDodoProducts([$subscription->dodo_product_id])->whereKey($this->plan_id)->exists();
     }
 
     /**
-     * The subscription while it still gives access (what `subscribed()`
-     * checks): active, trialing or in its grace period.
+     * The subscription while it still gives access (what `subscribed()` checks).
      */
     public function validSubscription(): ?Subscription
     {
-        $subscription = $this->subscription(self::SUBSCRIPTION_NAME);
+        $subscription = $this->subscription();
 
-        return $subscription?->valid() ? $subscription : null;
+        if ($subscription?->valid()) {
+            return $subscription;
+        }
+
+        return null;
     }
 
     public function hasAppAccess(): bool
@@ -219,7 +280,7 @@ class Account extends Model
             return true;
         }
 
-        return $this->subscribed(self::SUBSCRIPTION_NAME) || $this->onGenericTrial();
+        return $this->subscribed() || $this->onGenericTrial();
     }
 
     public function workspaceLimit(): ?int
@@ -256,22 +317,26 @@ class Account extends Model
             return false;
         }
 
-        return (bool) $this->subscription(self::SUBSCRIPTION_NAME)?->pastDue();
+        return (bool) $this->subscription()?->pastDue();
     }
 
     public function isOnTrial(): bool
     {
-        return $this->onGenericTrial() || (bool) $this->subscription(self::SUBSCRIPTION_NAME)?->onTrial();
+        return $this->onGenericTrial() || (bool) $this->subscription()?->onTrial();
     }
 
     public function activeTrialEndsAt(): ?CarbonInterface
     {
-        $subscription = $this->subscription(self::SUBSCRIPTION_NAME);
+        $subscription = $this->subscription();
 
         if ($subscription?->onTrial()) {
             return $subscription->trial_ends_at;
         }
 
-        return $this->onGenericTrial() ? $this->trial_ends_at : null;
+        if ($this->onGenericTrial()) {
+            return $this->trial_ends_at;
+        }
+
+        return null;
     }
 }

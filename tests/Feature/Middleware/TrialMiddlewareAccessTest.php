@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Actions\User\CreateUser;
+use App\Enums\Billing\SubscriptionStatus;
 use App\Models\Account;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
 use Database\Seeders\PlanSeeder;
@@ -48,11 +50,10 @@ test('user with active subscription can access the app', function () {
     $workspace->members()->attach($user->id, membershipPivot('member'));
     $user->update(['current_workspace_id' => $workspace->id]);
 
-    $user->account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($user->account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $response = $this->actingAs($user->fresh())->get(route('app.workspace.channels'));
@@ -63,16 +64,15 @@ test('user with active subscription can access the app', function () {
 test('user on trialing subscription (legacy trial-with-card) can access the app', function () {
     $account = Account::factory()->create([
         'trial_ends_at' => null,
-        'stripe_id' => 'cus_test_'.fake()->uuid(),
+        'dodo_customer_id' => 'cus_test_'.fake()->uuid(),
     ]);
     $user = User::factory()->create(['account_id' => $account->id]);
     $account->update(['owner_id' => $user->id]);
 
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'trialing',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::Active,
+        'dodo_product_id' => 'pdt_123',
         'trial_ends_at' => now()->addDays(5),
     ]);
 
@@ -91,16 +91,15 @@ test('user on trialing subscription (legacy trial-with-card) can access the app'
 test('user with past_due subscription can access the app instead of being forced to subscribe', function () {
     $account = Account::factory()->create([
         'trial_ends_at' => null,
-        'stripe_id' => 'cus_test_'.fake()->uuid(),
+        'dodo_customer_id' => 'cus_test_'.fake()->uuid(),
     ]);
     $user = User::factory()->create(['account_id' => $account->id]);
     $account->update(['owner_id' => $user->id]);
 
-    $account->subscriptions()->create([
-        'type' => Account::SUBSCRIPTION_NAME,
-        'stripe_id' => 'sub_test_'.fake()->uuid(),
-        'stripe_status' => 'past_due',
-        'stripe_price' => 'price_123',
+    Subscription::factory()->for($account)->create([
+        'dodo_subscription_id' => 'sub_test_'.fake()->uuid(),
+        'status' => SubscriptionStatus::PastDue,
+        'dodo_product_id' => 'pdt_123',
     ]);
 
     $workspace = Workspace::factory()->create([

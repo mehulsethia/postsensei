@@ -23,8 +23,8 @@ class PlanFactory extends Factory
         return [
             'slug' => Slug::Socials,
             'name' => 'Socials',
-            'stripe_monthly_price_id' => null,
-            'stripe_yearly_price_id' => null,
+            'dodo_monthly_product_id' => null,
+            'dodo_yearly_product_id' => null,
             'workspace_limit' => 1,
             'sort' => 0,
             'is_archived' => false,

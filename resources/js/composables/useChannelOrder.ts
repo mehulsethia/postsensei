@@ -76,7 +76,10 @@ const saveChannelOrder = (orderedIds: string[]): void => {
         queuedOrder = null;
         optimisticOrder.value = null;
         toast.error(message, { testId: 'channels-reorder-error-toast' });
-        router.reload({ only: CHANNEL_ORDER_PROPS, reset: CHANNEL_ORDER_RESET });
+        router.reload({
+            only: CHANNEL_ORDER_PROPS,
+            reset: CHANNEL_ORDER_RESET,
+        });
     };
 
     router.put(
@@ -201,10 +204,7 @@ export const useChannelOrder = (options: {
         stopEscape = cancelDragOnEscape(endPreview);
     };
 
-    const dropPreview = (
-        channelId: string,
-        overList: boolean,
-    ): void => {
+    const dropPreview = (channelId: string, overList: boolean): void => {
         const preview = dragPreview.value;
 
         endPreview();
@@ -327,7 +327,10 @@ export const useChannelOrder = (options: {
                 pointer = null;
 
                 if (dragPreview.value) {
-                    dragPreview.value = { ...dragPreview.value, index: startIndex };
+                    dragPreview.value = {
+                        ...dragPreview.value,
+                        index: startIndex,
+                    };
                 }
             },
         });
@@ -376,7 +379,9 @@ export const useChannelOrder = (options: {
             return;
         }
 
-        saveChannelOrder(reorder({ list: order, startIndex: from, finishIndex }));
+        saveChannelOrder(
+            reorder({ list: order, startIndex: from, finishIndex }),
+        );
         focusHandle(list, channelId);
     };
 
