@@ -115,5 +115,8 @@ return [
         'page_title' => '处理中…',
         'title' => '正在处理你的订阅',
         'description' => '正在为你设置账户，请稍候。这只需片刻。',
+        'failed_title' => '付款未成功',
+        'failed_description' => '未扣除任何费用。请换一张卡重试。',
+        'try_again' => '重试',
     ],
 ];

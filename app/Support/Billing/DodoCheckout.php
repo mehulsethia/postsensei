@@ -8,7 +8,10 @@ use App\Models\Offer;
 
 /**
  * What a Dodo checkout session gets from the offer (DECISIONS.md 030, offers in AGENTS.md):
- * the discount code, the trial and the discount code field. Without an offer the account
+ * the discount code, the trial and the discount code field. Every session bills in
+ * `trypost.dodo.currency` (USD) without a currency picker: Dodo would otherwise price an
+ * Indian visitor in INR, where a subscription needs an RBI mandate (UPI or RuPay) and an
+ * ordinary card is refused. Without an offer the account
  * pays the full price and may type a code. An offer's code wins over the field, as its
  * coupon did with Stripe, so a code from support cannot stack on an offer.
  */
@@ -25,13 +28,19 @@ final class DodoCheckout
     public const string OFFER_SLUG_METADATA_KEY = 'postsensei_offer_slug';
 
     /**
-     * The offer's part of a `POST /checkouts` body.
+     * The offer's and the currency's part of a `POST /checkouts` body.
      *
      * @return array<string, mixed>
      */
     public static function offerFields(?Offer $offer): array
     {
-        $fields = ['feature_flags' => ['allow_discount_code' => self::allowsDiscountCodeField($offer)]];
+        $fields = [
+            'billing_currency' => (string) config('trypost.dodo.currency'),
+            'feature_flags' => [
+                'allow_discount_code' => self::allowsDiscountCodeField($offer),
+                'allow_currency_selection' => false,
+            ],
+        ];
 
         if (filled($offer?->dodo_discount_code)) {
             $fields['discount_codes'] = [$offer->dodo_discount_code];

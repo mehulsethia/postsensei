@@ -557,6 +557,40 @@ test('the plan step sends the current offer', function () {
         );
 });
 
+test('without an offer of their own, a new owner gets the default trial at the plan step', function () {
+    config(['trypost.default_offer' => 'ft7d']);
+    completeWelcomeThroughSoftware($this->user);
+    Offer::factory()->freeTrial()->create();
+
+    $this->actingAs($this->user->fresh())
+        ->get(route('app.welcome.plan'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('offer.key', 'ft7d'));
+
+    expect($this->user->account->offers()->where('slug', 'ft7d')->exists())->toBeTrue();
+});
+
+test('an offer the owner claimed wins over the default trial, and a former customer gets no trial', function () {
+    config(['trypost.default_offer' => 'ft7d']);
+    completeWelcomeThroughSoftware($this->user);
+    Offer::factory()->freeTrial()->create();
+    $blackFriday = Offer::factory()->blackFriday()->create();
+    $this->user->account->offers()->attach($blackFriday, ['claimed_at' => now()]);
+
+    $this->actingAs($this->user->fresh())
+        ->get(route('app.welcome.plan'))
+        ->assertInertia(fn ($page) => $page->where('offer.key', 'bf26'));
+
+    $former = User::factory()->create();
+    completeWelcomeThroughSoftware($former);
+    $former->account->forceFill(['first_paid_at' => now()->subYear()])->save();
+    Subscription::factory()->for($former->account)->status(SubscriptionStatus::Expired)->create();
+
+    $this->actingAs($former->fresh())
+        ->get(route('app.welcome.plan'))
+        ->assertInertia(fn ($page) => $page->where('offer', null));
+});
+
 test('the plan step sends no offer once it expired', function () {
     completeWelcomeThroughSoftware($this->user);
     $offer = Offer::factory()->create(['ends_at' => now()->addHour()]);

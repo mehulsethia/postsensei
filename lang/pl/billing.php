@@ -115,5 +115,8 @@ return [
         'page_title' => 'Przetwarzanie...',
         'title' => 'Przetwarzanie Twojej subskrypcji',
         'description' => 'Poczekaj, aż skonfigurujemy Twoje konto. Zajmie to tylko chwilę.',
+        'failed_title' => 'Płatność nie powiodła się',
+        'failed_description' => 'Nic nie zostało pobrane. Spróbuj ponownie inną kartą.',
+        'try_again' => 'Spróbuj ponownie',
     ],
 ];

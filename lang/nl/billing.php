@@ -115,5 +115,8 @@ return [
         'page_title' => 'Verwerken...',
         'title' => 'Je abonnement wordt verwerkt',
         'description' => 'Wacht even terwijl we je account instellen. Dit duurt maar een moment.',
+        'failed_title' => 'Je betaling is niet gelukt',
+        'failed_description' => 'Er is niets afgeschreven. Probeer het opnieuw met een andere kaart.',
+        'try_again' => 'Opnieuw proberen',
     ],
 ];

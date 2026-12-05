@@ -115,5 +115,8 @@ return [
         'page_title' => 'Procesando...',
         'title' => 'Procesando tu suscripción',
         'description' => 'Espera mientras configuramos tu cuenta. Solo tomará un momento.',
+        'failed_title' => 'Tu pago no se completó',
+        'failed_description' => 'No se cobró nada. Vuelve a intentarlo con otra tarjeta.',
+        'try_again' => 'Reintentar',
     ],
 ];

@@ -96,7 +96,13 @@ return [
 
     'dodo' => [
         'api' => ConfigEnvironment::baseUrl('DODO_PAYMENTS_API_URL', 'https://test.dodopayments.com'),
+        // Checkout always bills in this currency, matching the prices on /pricing.
+        'currency' => env('DODO_BILLING_CURRENCY', 'USD'),
     ],
+
+    // The offer every owner without one of their own gets at the plan step (ClaimDefaultOffer),
+    // e.g. ft7d for the 7-day trial that makes "Start for $0" true. Unset: full price.
+    'default_offer' => env('DEFAULT_OFFER'),
 
     /*
     |--------------------------------------------------------------------------

@@ -115,5 +115,8 @@ return [
         'page_title' => 'Wird verarbeitet...',
         'title' => 'Dein Abonnement wird verarbeitet',
         'description' => 'Bitte warte, während wir dein Konto einrichten. Das dauert nur einen Moment.',
+        'failed_title' => 'Deine Zahlung ist fehlgeschlagen',
+        'failed_description' => 'Es wurde nichts abgebucht. Versuche es mit einer anderen Karte erneut.',
+        'try_again' => 'Erneut versuchen',
     ],
 ];

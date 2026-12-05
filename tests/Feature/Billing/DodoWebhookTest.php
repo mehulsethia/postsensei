@@ -286,3 +286,24 @@ test('the signature check accepts any of several signatures, as during a secret 
 test('Account has no Dodo customer until a checkout creates one', function () {
     expect(Account::factory()->create()->hasDodoCustomer())->toBeFalse();
 });
+
+test('a checkout Dodo returns as failed shows the failure and the way back, instead of waiting', function () {
+    $owner = $this->account->owner;
+    dodoHas(['status' => 'failed']);
+
+    $this->actingAs($owner)
+        ->get(route('app.billing.processing', ['from' => 'welcome', 'subscription_id' => 'sub_hook', 'status' => 'failed']))
+        ->assertInertia(fn ($page) => $page
+            ->where('ready', false)
+            ->where('failed', true)
+            ->where('retryUrl', route('app.welcome.plan'))
+        );
+
+    $this->actingAs($owner)
+        ->get(route('app.billing.processing', ['from' => 'billing', 'status' => 'failed']))
+        ->assertInertia(fn ($page) => $page->where('failed', true)->where('retryUrl', route('app.billing.index')));
+
+    $this->actingAs($owner)
+        ->get(route('app.billing.processing', ['from' => 'welcome']))
+        ->assertInertia(fn ($page) => $page->where('failed', false));
+});

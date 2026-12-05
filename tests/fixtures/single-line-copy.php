@@ -62,6 +62,7 @@ return [
     'auth.register.password_requirements.number' => 21,
     'auth.register.password_requirements.symbol' => 26,
     'auth.register.title' => 30,
+    'billing.processing.try_again' => 17,
     'billing.plans.features.accounts_unlimited' => 35,
     'billing.plans.features.ai' => 30,
     'billing.plans.features.analytics' => 25,

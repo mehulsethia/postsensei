@@ -443,15 +443,15 @@ function fakeDodoBilling(Account $account, ?array $discount = null, ?string $car
     $account->forceFill(['dodo_customer_id' => 'cus_fake'])->save();
     Subscription::factory()->for($account)->create(['dodo_subscription_id' => 'sub_fake', 'dodo_product_id' => 'pdt_month']);
 
-    $card = fn (string $id, string $network): array => [
+    $card = fn (string $id, string $network, string $last4, int $year): array => [
         'payment_method_id' => $id,
         'payment_method' => 'card',
-        'card' => ['card_network' => $network, 'last4_digits' => '4242', 'expiry_month' => 4, 'expiry_year' => 2044],
+        'card' => ['card_network' => $network, 'last4_digits' => $last4, 'expiry_month' => 4, 'expiry_year' => $year],
     ];
 
     $cards = array_values(array_filter([
-        filled($cardNetwork) ? $card('pm_fake', $cardNetwork) : null,
-        filled($secondCardNetwork) ? $card('pm_fake_second', $secondCardNetwork) : null,
+        filled($cardNetwork) ? $card('pm_fake', $cardNetwork, '4242', 2044) : null,
+        filled($secondCardNetwork) ? $card('pm_fake_second', $secondCardNetwork, '5454', 2055) : null,
     ]));
 
     $payments = collect(range(1, $paidInvoices))

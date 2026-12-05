@@ -8,11 +8,6 @@ use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\Workspace;
-use Stripe\ApiRequestor;
-
-afterEach(function () {
-    ApiRequestor::setHttpClient(null);
-});
 
 function billingPageOwner(bool $subscribed = true): User
 {
@@ -91,12 +86,11 @@ test('the billing page explains a discount and lists every card, the default fir
     config(['trypost.self_hosted' => false]);
 
     $user = billingPageOwner(subscribed: false);
-    fakeStripeBilling(
+    fakeDodoBilling(
         $user->account,
-        ['percent_off' => 50, 'amount_off' => null, 'currency' => null, 'duration' => 'repeating', 'duration_in_months' => 3],
-        now()->addMonths(3)->timestamp,
-        'visa',
-        secondCardBrand: 'mastercard',
+        ['type' => 'percentage', 'amount' => 5000, 'subscription_cycles' => 3, 'expires_at' => now()->addMonths(3)->toIso8601String()],
+        cardNetwork: 'Visa',
+        secondCardNetwork: 'Mastercard',
     );
     $this->actingAs($user->fresh());
 
@@ -128,13 +122,13 @@ test('the billing page shows the generic card for a brand without its own logo',
     config(['trypost.self_hosted' => false]);
 
     $user = billingPageOwner(subscribed: false);
-    fakeStripeBilling($user->account, cardBrand: 'eftpos_au');
+    fakeDodoBilling($user->account, cardNetwork: 'Elo');
     $this->actingAs($user->fresh());
 
     $page = visit(route('app.billing.index'));
     waitFor($page, '@billing-card-label');
 
-    $page->assertSeeIn('@billing-card-label', 'eftpos')
+    $page->assertSeeIn('@billing-card-label', 'Elo')
         ->assertAttribute('@billing-card-logo-pm_fake', 'src', '/images/card-brands/generic.svg')
         ->assertMissing('@billing-current-plan-discount')
         ->assertNoJavaScriptErrors();
@@ -144,7 +138,7 @@ test('the invoices tab lists the paid invoices and loads more on scroll', functi
     config(['trypost.self_hosted' => false, 'app.pagination.default' => 10]);
 
     $user = billingPageOwner(subscribed: false);
-    fakeStripeBilling($user->account, paidInvoices: 12);
+    fakeDodoBilling($user->account, paidInvoices: 12);
     $this->actingAs($user->fresh());
 
     $page = visit(route('app.billing.index'));
@@ -152,17 +146,17 @@ test('the invoices tab lists the paid invoices and loads more on scroll', functi
 
     $page->assertMissing('@billing-invoices')
         ->click('@billing-tab-invoices');
-    waitFor($page, '@billing-invoice-in_fake_012');
+    waitFor($page, '@billing-invoice-pay_fake_1');
     waitForCondition($page, "new URLSearchParams(location.search).get('tab') === 'invoices'");
 
-    $page->assertSeeIn('@billing-invoice-in_fake_012', '$19.00')
-        ->assertSeeIn('@billing-invoice-in_fake_012', 'Paid')
-        ->assertVisible('@billing-invoice-download-in_fake_012');
+    $page->assertSeeIn('@billing-invoice-pay_fake_1', '$19.00')
+        ->assertSeeIn('@billing-invoice-pay_fake_1', 'Paid')
+        ->assertVisible('@billing-invoice-download-pay_fake_1');
 
     $page->script('window.scrollTo(0, document.body.scrollHeight)');
-    waitFor($page, '@billing-invoice-in_fake_001');
+    waitFor($page, '@billing-invoice-pay_fake_12');
 
-    $page->assertVisible('@billing-invoice-in_fake_001')
+    $page->assertVisible('@billing-invoice-pay_fake_12')
         ->assertMissing('@billing-current-plan')
         ->assertNoJavaScriptErrors();
 });
@@ -171,7 +165,7 @@ test('the invoices tab opens from the link and says when there are none yet', fu
     config(['trypost.self_hosted' => false]);
 
     $user = billingPageOwner(subscribed: false);
-    fakeStripeBilling($user->account);
+    fakeDodoBilling($user->account);
     $this->actingAs($user->fresh());
 
     $page = visit(route('app.billing.index', ['tab' => 'invoices']));
@@ -226,7 +220,7 @@ test('a trial without a card shows when it ends and offers to subscribe', functi
         ->assertNoJavaScriptErrors();
 });
 
-test('a trial cancelled in Stripe shows when it ends instead of the trial', function () {
+test('a trial cancelled at Dodo shows when it ends instead of the trial', function () {
     config(['trypost.self_hosted' => false]);
 
     $user = billingPageOwner(subscribed: false);

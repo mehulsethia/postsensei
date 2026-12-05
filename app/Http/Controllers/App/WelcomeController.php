@@ -6,6 +6,7 @@ namespace App\Http\Controllers\App;
 
 use App\Actions\Billing\StartGenericTrial;
 use App\Actions\Billing\StartSubscriptionCheckout;
+use App\Actions\Offer\ClaimDefaultOffer;
 use App\Enums\Billing\CheckoutOrigin;
 use App\Enums\Billing\Interval;
 use App\Enums\Plan\Slug;
@@ -152,6 +153,7 @@ class WelcomeController extends Controller
         }
 
         $plan = Plan::active()->where('slug', Slug::Socials)->firstOrFail();
+        ClaimDefaultOffer::execute($request->user()->account);
         $offer = $request->user()->account->currentOffer();
 
         return Inertia::render('welcome/Plan', [
@@ -172,6 +174,7 @@ class WelcomeController extends Controller
         $plan = Plan::active()->where('slug', Slug::Socials)->firstOrFail();
         abort_if(blank(Interval::Monthly->productIdFor($plan)), Response::HTTP_INTERNAL_SERVER_ERROR, 'The plan has no Dodo product.');
 
+        ClaimDefaultOffer::execute($user->account);
         $offer = $user->account->currentOffer();
 
         if ($offer?->startsWithoutCard()) {

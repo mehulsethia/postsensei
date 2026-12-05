@@ -115,5 +115,8 @@ return [
         'page_title' => 'Traitement...',
         'title' => 'Traitement de votre abonnement',
         'description' => 'Veuillez patienter pendant que nous configurons votre compte. Cela ne prendra qu\'un instant.',
+        'failed_title' => 'Votre paiement n\'a pas abouti',
+        'failed_description' => 'Rien n\'a été débité. Réessayez avec une autre carte.',
+        'try_again' => 'Réessayer',
     ],
 ];

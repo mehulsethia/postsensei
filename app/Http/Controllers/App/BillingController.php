@@ -11,12 +11,14 @@ use App\Actions\Billing\ShowSubscriptionDiscount;
 use App\Actions\Billing\SyncDodoSubscription;
 use App\Enums\Billing\CheckoutOrigin;
 use App\Enums\Billing\Interval;
+use App\Enums\Billing\SubscriptionStatus;
 use App\Exceptions\Billing\DodoException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\App\Billing\ChangePlanRequest;
 use App\Http\Resources\App\PlanResource;
 use App\Models\Account;
 use App\Models\Plan;
+use App\Models\Subscription;
 use App\Services\Billing\DodoClient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +28,9 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class BillingController extends Controller
 {
+    /** Return statuses Dodo sends when the checkout's payment did not go through. */
+    private const array FAILED_RETURN_STATUSES = ['failed', 'cancelled', 'expired', 'requires_payment_method'];
+
     public function subscribe(): RedirectResponse
     {
         return redirect()->route('app.welcome.plan');
@@ -45,11 +50,13 @@ class BillingController extends Controller
         $account = $request->user()->accountOrFail();
         $returnsToBilling = $request->query('from') === CheckoutOrigin::Billing->value;
 
-        $this->syncReturnedSubscription($account, $request->query('subscription_id'), $dodo);
+        $returned = $this->syncReturnedSubscription($account, $request->query('subscription_id'), $dodo);
 
         return Inertia::render('billing/Processing', [
             'ready' => $returnsToBilling ? $account->refresh()->planMatchesSubscription() : $account->refresh()->hasAppAccess(),
             'returnsToBilling' => $returnsToBilling,
+            'failed' => $this->checkoutFailed($request->query('status'), $returned),
+            'retryUrl' => $returnsToBilling ? route('app.billing.index') : route('app.welcome.plan'),
         ]);
     }
 
@@ -157,20 +164,33 @@ class BillingController extends Controller
         ]);
     }
 
-    private function syncReturnedSubscription(Account $account, mixed $subscriptionId, DodoClient $dodo): void
+    private function syncReturnedSubscription(Account $account, mixed $subscriptionId, DodoClient $dodo): ?Subscription
     {
         if (! is_string($subscriptionId) || blank($subscriptionId) || ! $account->hasDodoCustomer()) {
-            return;
+            return null;
         }
 
-        rescue(function () use ($account, $subscriptionId, $dodo): void {
+        return rescue(function () use ($account, $subscriptionId, $dodo): ?Subscription {
             $remote = $dodo->subscription($subscriptionId);
 
             if (data_get($remote, 'customer.customer_id') !== $account->dodo_customer_id) {
-                return;
+                return null;
             }
 
-            SyncDodoSubscription::execute($account, $remote);
+            return SyncDodoSubscription::execute($account, $remote);
         });
+    }
+
+    /**
+     * Dodo sent the owner back after a payment that did not go through: its return `status`
+     * says so, or the subscription it returned failed. Processing then stops waiting.
+     */
+    private function checkoutFailed(mixed $status, ?Subscription $returned): bool
+    {
+        if (in_array($status, self::FAILED_RETURN_STATUSES, true)) {
+            return true;
+        }
+
+        return $returned?->status === SubscriptionStatus::Failed;
     }
 }

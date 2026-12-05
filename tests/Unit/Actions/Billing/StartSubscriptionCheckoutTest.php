@@ -130,14 +130,14 @@ test('a discount offer sends its code and turns the code field off', function ()
 
     expect(sentCheckout())->toMatchArray([
         'discount_codes' => ['FM1'],
-        'feature_flags' => ['allow_discount_code' => false],
+        'feature_flags' => ['allow_discount_code' => false, 'allow_currency_selection' => false],
     ]);
 });
 
 test('without an offer the full price is charged and a code may be typed', function () {
     startCheckout($this->account, $this->plan);
 
-    expect(sentCheckout())->toMatchArray(['feature_flags' => ['allow_discount_code' => true]])
+    expect(sentCheckout())->toMatchArray(['feature_flags' => ['allow_discount_code' => true, 'allow_currency_selection' => false]])
         ->and(sentCheckout())->not->toHaveKeys(['discount_codes', 'subscription_data']);
 });
 
@@ -148,7 +148,7 @@ test('a trial offer sends its trial days, and the code field only when the offer
 
     expect(sentCheckout())->toMatchArray([
         'subscription_data' => ['trial_period_days' => 7],
-        'feature_flags' => ['allow_discount_code' => $allowsCodes],
+        'feature_flags' => ['allow_discount_code' => $allowsCodes, 'allow_currency_selection' => false],
     ]);
 })->with(['codes allowed' => true, 'codes not allowed' => false]);
 
@@ -179,4 +179,11 @@ test('checkout.started is tracked on the owner with the plan, interval and offer
     Queue::assertPushed(CaptureAccountEvent::class, fn (CaptureAccountEvent $job): bool => $job->event === CheckoutEvent::Started
         && $job->distinctId === $this->owner->id
         && $job->properties === ['plan_name' => 'Socials', 'interval' => 'monthly', 'offer' => 'fm1']);
+});
+
+test('checkout always bills in USD, the currency of the pricing page, without a currency picker', function () {
+    startCheckout($this->account, $this->plan);
+
+    expect(sentCheckout())->toMatchArray(['billing_currency' => 'USD'])
+        ->and(sentCheckout()['feature_flags']['allow_currency_selection'])->toBeFalse();
 });

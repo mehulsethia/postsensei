@@ -115,5 +115,8 @@ return [
         'page_title' => '처리 중...',
         'title' => '구독을 처리하는 중',
         'description' => '계정을 설정하는 동안 잠시 기다려 주세요. 잠깐이면 됩니다.',
+        'failed_title' => '결제가 완료되지 않았습니다',
+        'failed_description' => '청구된 금액은 없습니다. 다른 카드로 다시 시도하세요.',
+        'try_again' => '다시 시도',
     ],
 ];

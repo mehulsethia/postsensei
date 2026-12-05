@@ -115,5 +115,8 @@ return [
         'page_title' => 'İşleniyor...',
         'title' => 'Aboneliğiniz işleniyor',
         'description' => 'Hesabınızı ayarlarken lütfen bekleyin. Bu yalnızca bir an sürecek.',
+        'failed_title' => 'Ödemeniz gerçekleşmedi',
+        'failed_description' => 'Herhangi bir ücret alınmadı. Başka bir kartla tekrar deneyin.',
+        'try_again' => 'Tekrar dene',
     ],
 ];

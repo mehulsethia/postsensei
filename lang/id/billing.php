@@ -115,5 +115,8 @@ return [
         'page_title' => 'Memproses...',
         'title' => 'Memproses langgananmu',
         'description' => 'Tunggu sebentar, kami sedang menyiapkan akunmu. Ini hanya butuh beberapa saat.',
+        'failed_title' => 'Pembayaranmu tidak berhasil',
+        'failed_description' => 'Tidak ada yang ditagih. Coba lagi dengan kartu lain.',
+        'try_again' => 'Coba lagi',
     ],
 ];

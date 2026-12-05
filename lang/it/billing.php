@@ -115,5 +115,8 @@ return [
         'page_title' => 'Elaborazione...',
         'title' => 'Elaborazione del tuo abbonamento',
         'description' => 'Attendi mentre configuriamo il tuo account. Ci vorrà solo un momento.',
+        'failed_title' => 'Il pagamento non è andato a buon fine',
+        'failed_description' => 'Non è stato addebitato nulla. Riprova con un\'altra carta.',
+        'try_again' => 'Riprova',
     ],
 ];

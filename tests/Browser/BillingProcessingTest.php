@@ -39,7 +39,7 @@ test('a subscription started from billing returns to billing, not the onboarding
     config(['trypost.self_hosted' => false]);
 
     $user = billingProcessingSubscriber();
-    Plan::query()->whereKey($user->account->plan_id)->update(['dodo_monthly_product_id' => 'pdt_month']);
+    Plan::query()->whereKey($user->account->plan_id)->update(['dodo_monthly_product_id' => 'pdt_socials_monthly']);
     $this->actingAs($user->fresh());
 
     $billingPath = route('app.billing.index', absolute: false);
@@ -86,5 +86,19 @@ test('while checkout settles the processing page uses the neutral auth layout, n
         ->assertVisible('@auth-logo')
         ->assertMissing('@welcome-back')
         ->assertMissing('@welcome-step-plan')
+        ->assertNoJavaScriptErrors();
+});
+
+test('a checkout Dodo returns as failed stops waiting and offers to try again', function () {
+    config(['trypost.self_hosted' => false]);
+
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    $page = visit(route('app.billing.processing', ['from' => 'welcome', 'status' => 'failed']));
+    waitFor($page, '@billing-processing-failed');
+
+    $page->assertMissing('@billing-processing')
+        ->assertAttribute('@billing-processing-retry', 'href', route('app.welcome.plan'))
         ->assertNoJavaScriptErrors();
 });

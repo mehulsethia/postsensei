@@ -115,5 +115,8 @@ return [
         'page_title' => 'Processing...',
         'title' => 'Processing your subscription',
         'description' => 'Please wait while we set up your account. This will only take a moment.',
+        'failed_title' => 'Your payment didn\'t go through',
+        'failed_description' => 'Nothing was charged. Try again with another card.',
+        'try_again' => 'Try again',
     ],
 ];

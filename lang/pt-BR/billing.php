@@ -115,5 +115,8 @@ return [
         'page_title' => 'Processando...',
         'title' => 'Processando sua assinatura',
         'description' => 'Aguarde enquanto configuramos sua conta. Isso levará apenas um momento.',
+        'failed_title' => 'Seu pagamento não foi concluído',
+        'failed_description' => 'Nada foi cobrado. Tente de novo com outro cartão.',
+        'try_again' => 'Tentar de novo',
     ],
 ];

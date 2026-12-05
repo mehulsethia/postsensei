@@ -18,6 +18,15 @@ Free tokens first, paid APIs after (decision 025). App AI features try the Exper
 
 Validation: a live Generate on the demo brand ran on `explabs / gpt-6-luna` with an actual cost of $0.00; live agent calls succeeded on the gateway, OpenAI and Claude, and a simulated `free_limit_reached` moved the shortener to OpenAI. Laravel: `tests/Feature/Ai`, `Repurpose`, the idea tests and `Intelligence` passed (307 and 106), including a new failover test that fails without the change. Service: typecheck clean, 119 tests passed (11 new: adapter and failover, the failover ones checked to fail without the change). Pint clean. Full suites not rerun.
 
+## First test payment: fixes (December 5, 2026)
+
+The founder's first test checkout failed and Processing never stopped waiting. Three causes, three fixes:
+- **No trial:** the founder signed in rather than following a Start for $0 link, so no offer was claimed and checkout charged the full price. `DEFAULT_OFFER` (`ft7d` in production) is now claimed at the Welcome plan step for any owner without an offer (`ClaimDefaultOffer`), so the plan step shows 7 days free and checkout sends the trial.
+- **Card refused:** Dodo priced the founder in INR (adaptive currency, ₹1,837); INR subscriptions need an RBI mandate (UPI, RuPay), so Dodo refused the test Visa ("This payment method can't be used here"). Checkout now sends `billing_currency: USD` and `allow_currency_selection: false`.
+- **Processing hung:** a failed return now shows "Your payment didn't go through" with Try again (16 locales).
+
+Validation: new tests for each (default trial claimed and beaten by a claimed offer, former customer excluded; USD and no picker in the session; failed return in feature and browser tests), each failing before its change; billing, Welcome, offer and checkout tests 271, billing browser tests 14 (the billing page tests still used the Stripe fake and are now on Dodo's), copy tests 83, `vue-tsc`, ESLint, Prettier, Pint clean.
+
 ## Footer, Start for $0, hero logos, MCP check (December 5, 2026)
 
 - **Footer** in TryPost's layout (`lib/footer.ts`): Features, Channels with network icons, AI Agents, MCP, Resources with Account, Company. Pages not built yet show as text until they exist; open source stays a footer line and a Source code link.
