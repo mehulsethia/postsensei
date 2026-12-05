@@ -10,7 +10,6 @@ import { show } from '@/routes/app/integrations/canva/returns';
 import type { CanvaPresetOption } from '@/types';
 import type { MediaItem } from '@/types/media';
 
-
 export interface CanvaResult {
     importId: string;
     replaces: string | null;
@@ -45,14 +44,18 @@ const openCanvaPopup = (
         return Promise.resolve(null);
     }
 
-    const http = useHttp<Record<string, never>, { import_id: string | null; replaces: string | null }>({});
+    const http = useHttp<
+        Record<string, never>,
+        { import_id: string | null; replaces: string | null }
+    >({});
 
     return waitForPopupResult<CanvaResult>({
         popup,
         source: 'canva',
         nonce,
         signal,
-        failureMessage: 'posts.composer.media_sources.errors.canva_export_failed',
+        failureMessage:
+            'posts.composer.media_sources.errors.canva_export_failed',
         fromMessage: (data) =>
             data.import_id
                 ? { importId: data.import_id, replaces: data.replaces ?? null }

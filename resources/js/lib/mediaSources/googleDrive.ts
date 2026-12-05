@@ -1,6 +1,5 @@
 import { ref } from 'vue';
 
-
 import { signInWithGoogle } from '@/lib/mediaSources/googleSignIn';
 import { loadScript } from '@/lib/mediaSources/loadScript';
 import { ALLOWED_MIME_TYPES, HEIC_MIME_TYPES } from '@/lib/mediaType';

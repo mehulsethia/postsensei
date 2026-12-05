@@ -44,4 +44,5 @@ export const surface = (): string => lightColor('var(--card)');
 export const gridColor = (): string => lightColor('var(--border)');
 
 /** A change's tone, as `MetricChange` draws it. */
-export const changeColor = (direction: keyof typeof CHANGE_TOKENS): string => lightColor(CHANGE_TOKENS[direction]);
+export const changeColor = (direction: keyof typeof CHANGE_TOKENS): string =>
+    lightColor(CHANGE_TOKENS[direction]);

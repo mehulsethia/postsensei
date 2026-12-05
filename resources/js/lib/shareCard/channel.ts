@@ -4,11 +4,23 @@ import { getPlatformLogo } from '@/composables/usePlatformLogo';
 import { surface } from '@/lib/shareCard/colors';
 import { iconPaths } from '@/lib/shareCard/icons';
 import { type ShareTint } from '@/lib/shareCard/theme';
-import type { Point, ShareChannel, ShareImages, SharePoint } from '@/lib/shareCard/types';
+import type {
+    Point,
+    ShareChannel,
+    ShareImages,
+    SharePoint,
+} from '@/lib/shareCard/types';
 import type { VerifiedBadge } from '@/types/social-account';
 
 /** A channel's avatar beside its name, at most the page's 24px at 2x, with the network badge at its corner. */
-export const AVATAR = { size: 48, fill: 0.8, radius: 0.25, gap: 14, badge: 0.5, verified: 0.42 };
+export const AVATAR = {
+    size: 48,
+    fill: 0.8,
+    radius: 0.25,
+    gap: 14,
+    badge: 0.5,
+    verified: 0.42,
+};
 
 /** The network badge's white ring (a share of the badge, never thinner than `ringMin`) and how far it sits in from the avatar's corner. */
 const BADGE = { ring: 0.12, ringMin: 1.5, insetX: 0.66, insetY: 0.8 };
@@ -17,7 +29,11 @@ const BADGE = { ring: 0.12, ringMin: 1.5, insetX: 0.66, insetY: 0.8 };
 const VERIFIED = { overhang: 0.7, rise: 0.3, backing: 0.42, grid: 24 };
 
 /** `VerifiedBadge`'s colors. */
-const VERIFIED_COLORS: Record<VerifiedBadge, string> = { blue: '#1d9bf0', business: '#e2b719', government: '#829aab' };
+const VERIFIED_COLORS: Record<VerifiedBadge, string> = {
+    blue: '#1d9bf0',
+    business: '#e2b719',
+    government: '#829aab',
+};
 
 /** A channel's own color, the one the page draws it in, else the tint's strong color. */
 export const rowColor = (point: SharePoint, tint: ShareTint): string => {
@@ -28,7 +44,10 @@ export const rowColor = (point: SharePoint, tint: ShareTint): string => {
     return point.color;
 };
 
-const avatarImage = (channel: ShareChannel, images: ShareImages): HTMLImageElement | undefined => {
+const avatarImage = (
+    channel: ShareChannel,
+    images: ShareImages,
+): HTMLImageElement | undefined => {
     if (!channel.avatar) {
         return undefined;
     }
@@ -37,16 +56,32 @@ const avatarImage = (channel: ShareChannel, images: ShareImages): HTMLImageEleme
 };
 
 /** An image scaled to cover a square, cropped to its middle, inside the current clip. */
-const drawCover = (context: CanvasRenderingContext2D, image: HTMLImageElement, at: Point, size: number): void => {
+const drawCover = (
+    context: CanvasRenderingContext2D,
+    image: HTMLImageElement,
+    at: Point,
+    size: number,
+): void => {
     const scale = size / Math.min(image.naturalWidth, image.naturalHeight);
     const width = image.naturalWidth * scale;
     const height = image.naturalHeight * scale;
 
-    context.drawImage(image, at.x + (size - width) / 2, at.y + (size - height) / 2, width, height);
+    context.drawImage(
+        image,
+        at.x + (size - width) / 2,
+        at.y + (size - height) / 2,
+        width,
+        height,
+    );
 };
 
 /** An image in a rounded square, on a white ground so a transparent logo reads on any tint. */
-const paintTile = (context: CanvasRenderingContext2D, image: HTMLImageElement, at: Point, size: number): void => {
+const paintTile = (
+    context: CanvasRenderingContext2D,
+    image: HTMLImageElement,
+    at: Point,
+    size: number,
+): void => {
     context.save();
     context.beginPath();
     context.roundRect(at.x, at.y, size, size, size * AVATAR.radius);
@@ -58,25 +93,53 @@ const paintTile = (context: CanvasRenderingContext2D, image: HTMLImageElement, a
 };
 
 /** The network's logo on the avatar's bottom-end corner, ringed in white like `ChannelAvatar`'s badge. */
-const paintNetworkBadge = (context: CanvasRenderingContext2D, logo: HTMLImageElement, avatar: Point, size: number): void => {
+const paintNetworkBadge = (
+    context: CanvasRenderingContext2D,
+    logo: HTMLImageElement,
+    avatar: Point,
+    size: number,
+): void => {
     const badge = size * AVATAR.badge;
     const ring = Math.max(BADGE.ringMin, badge * BADGE.ring);
-    const at = { x: avatar.x + size - badge * BADGE.insetX, y: avatar.y + size - badge * BADGE.insetY };
+    const at = {
+        x: avatar.x + size - badge * BADGE.insetX,
+        y: avatar.y + size - badge * BADGE.insetY,
+    };
 
     context.beginPath();
-    context.roundRect(at.x - ring, at.y - ring, badge + ring * 2, badge + ring * 2, (badge + ring * 2) * AVATAR.radius);
+    context.roundRect(
+        at.x - ring,
+        at.y - ring,
+        badge + ring * 2,
+        badge + ring * 2,
+        (badge + ring * 2) * AVATAR.radius,
+    );
     context.fillStyle = surface();
     context.fill();
     paintTile(context, logo, at, badge);
 };
 
 /** The verified rosette on the avatar's top-end corner, on a white disc like `VerifiedBadge`. */
-const paintVerified = (context: CanvasRenderingContext2D, badge: VerifiedBadge, avatar: Point, size: number): void => {
+const paintVerified = (
+    context: CanvasRenderingContext2D,
+    badge: VerifiedBadge,
+    avatar: Point,
+    size: number,
+): void => {
     const mark = size * AVATAR.verified;
-    const at = { x: avatar.x + size - mark * VERIFIED.overhang, y: avatar.y - mark * VERIFIED.rise };
+    const at = {
+        x: avatar.x + size - mark * VERIFIED.overhang,
+        y: avatar.y - mark * VERIFIED.rise,
+    };
 
     context.beginPath();
-    context.arc(at.x + mark / 2, at.y + mark / 2, mark * VERIFIED.backing, 0, Math.PI * 2);
+    context.arc(
+        at.x + mark / 2,
+        at.y + mark / 2,
+        mark * VERIFIED.backing,
+        0,
+        Math.PI * 2,
+    );
     context.fillStyle = surface();
     context.fill();
 
@@ -84,7 +147,9 @@ const paintVerified = (context: CanvasRenderingContext2D, badge: VerifiedBadge, 
     context.translate(at.x, at.y);
     context.scale(mark / VERIFIED.grid, mark / VERIFIED.grid);
     context.fillStyle = VERIFIED_COLORS[badge];
-    iconPaths(IconRosetteDiscountCheckFilled).forEach((path) => context.fill(new Path2D(path)));
+    iconPaths(IconRosetteDiscountCheckFilled).forEach((path) =>
+        context.fill(new Path2D(path)),
+    );
     context.restore();
 };
 

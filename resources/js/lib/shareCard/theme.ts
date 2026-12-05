@@ -31,16 +31,20 @@ export const SHARE_EXPORT_SCALE = 2;
 export const BORDER = 2.5;
 
 /** The app's body face, for labels and ticks. */
-const SANS = "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
+const SANS =
+    "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
 
 /** The app's heading face (`--font-heading`), for names and numbers. */
-const HEADING = "Outfit, Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
+const HEADING =
+    "Outfit, Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
 
 /** A body font at `weight` and `size`. */
-export const sans = (weight: number, size: number): string => `${weight} ${size}px ${SANS}`;
+export const sans = (weight: number, size: number): string =>
+    `${weight} ${size}px ${SANS}`;
 
 /** A heading font at `weight` and `size`. */
-export const heading = (weight: number, size: number): string => `${weight} ${size}px ${HEADING}`;
+export const heading = (weight: number, size: number): string =>
+    `${weight} ${size}px ${HEADING}`;
 
 /**
  * The app's charts (`ChartContainer`, `ChannelMetricsChart`) at twice their
@@ -65,16 +69,39 @@ export const CHART = {
 };
 
 /** `MetricChange`'s tones, as the app's text tokens. */
-export const CHANGE_TOKENS = { up: 'var(--success-text)', down: 'var(--destructive-text)', flat: 'var(--muted-foreground)' } as const;
+export const CHANGE_TOKENS = {
+    up: 'var(--success-text)',
+    down: 'var(--destructive-text)',
+    flat: 'var(--muted-foreground)',
+} as const;
 
 /** The white surface, inset from the tint like a cover's panel, over the signature's band. */
 export const PANEL = { x: 56, y: 48, radius: 24, padding: 48, band: 92 };
 
 /** The name and what-and-when lines at the panel's top, as baselines from where they start. */
-export const IDENTITY = { top: 40, name: 34, nameSize: 36, detail: 76, detailSize: 22 };
+export const IDENTITY = {
+    top: 40,
+    name: 34,
+    nameSize: 36,
+    detail: 76,
+    detailSize: 22,
+};
 
 /** The chart card's headline: the figure at the top right and its change under it. */
-export const HEADLINE = { reserve: 380, figure: 100, figureSize: 68, change: 116, changeSize: 26 };
+export const HEADLINE = {
+    reserve: 380,
+    figure: 100,
+    figureSize: 68,
+    change: 116,
+    changeSize: 26,
+};
 
 /** The plot under the headline, with a gutter for the value ticks and room for the dates under it. */
-export const PLOT = { top: 212, bottom: 76, gutter: 72, tickGap: 18, dates: 40, dateGap: 24 };
+export const PLOT = {
+    top: 212,
+    bottom: 76,
+    gutter: 72,
+    tickGap: 18,
+    dates: 40,
+    dateGap: 24,
+};

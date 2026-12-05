@@ -42,14 +42,31 @@ export interface GoogleBusinessTopicTypeOption {
  * Local Post topic types, in the order the editor lists them: What's New,
  * Offer, Event. STANDARD is Google's API name for What's New.
  */
-export const GOOGLE_BUSINESS_TOPIC_TYPES: readonly GoogleBusinessTopicTypeOption[] = [
-    { value: GoogleBusinessTopicType.Standard, labelKey: googleBusinessTopicTypeLabelKey[GoogleBusinessTopicType.Standard] },
-    { value: GoogleBusinessTopicType.Offer, labelKey: googleBusinessTopicTypeLabelKey[GoogleBusinessTopicType.Offer] },
-    { value: GoogleBusinessTopicType.Event, labelKey: googleBusinessTopicTypeLabelKey[GoogleBusinessTopicType.Event] },
-];
+export const GOOGLE_BUSINESS_TOPIC_TYPES: readonly GoogleBusinessTopicTypeOption[] =
+    [
+        {
+            value: GoogleBusinessTopicType.Standard,
+            labelKey:
+                googleBusinessTopicTypeLabelKey[
+                    GoogleBusinessTopicType.Standard
+                ],
+        },
+        {
+            value: GoogleBusinessTopicType.Offer,
+            labelKey:
+                googleBusinessTopicTypeLabelKey[GoogleBusinessTopicType.Offer],
+        },
+        {
+            value: GoogleBusinessTopicType.Event,
+            labelKey:
+                googleBusinessTopicTypeLabelKey[GoogleBusinessTopicType.Event],
+        },
+    ];
 
 /** Event and Offer start today and run a week in the user's time zone, like the reference. */
-const seededSchedule = (event: Record<string, any> | null | undefined): Record<string, any> => {
+const seededSchedule = (
+    event: Record<string, any> | null | undefined,
+): Record<string, any> => {
     const today = dayjs().tz(date.getUserTimezone());
 
     return {
@@ -69,24 +86,37 @@ export const googleBusinessTopicMeta = (
     }
 
     if (topicType === GoogleBusinessTopicType.Event) {
-        return { ...meta, topic_type: topicType, event: seededSchedule(meta.event), offer: null };
+        return {
+            ...meta,
+            topic_type: topicType,
+            event: seededSchedule(meta.event),
+            offer: null,
+        };
     }
 
     return {
         ...meta,
         topic_type: topicType,
         call_to_action: null,
-        event: { ...seededSchedule(meta.event), start_time: null, end_time: null },
+        event: {
+            ...seededSchedule(meta.event),
+            start_time: null,
+            end_time: null,
+        },
         offer: {
             ...meta.offer,
             redeem_online_url:
-                meta.offer?.redeem_online_url ?? meta.call_to_action?.url ?? null,
+                meta.offer?.redeem_online_url ??
+                meta.call_to_action?.url ??
+                null,
         },
     };
 };
 
 /** Google ignores `callToAction` on OFFER posts. */
-export const googleBusinessAllowsCallToAction = (topicType?: string | null): boolean =>
+export const googleBusinessAllowsCallToAction = (
+    topicType?: string | null,
+): boolean =>
     resolveGoogleBusinessTopicType(topicType) !== GoogleBusinessTopicType.Offer;
 
 export interface GoogleBusinessCtaOption {
@@ -115,7 +145,9 @@ export interface GoogleBusinessEventSchedule {
  * Whether the event/offer schedule ends before it starts. Same-day times
  * count — mirrors PostPlatformMetaRules::googleBusinessEventEndsBeforeStart().
  */
-export const googleBusinessEventEndsBeforeStart = (event?: GoogleBusinessEventSchedule | null): boolean => {
+export const googleBusinessEventEndsBeforeStart = (
+    event?: GoogleBusinessEventSchedule | null,
+): boolean => {
     const startDate = event?.start_date;
     const endDate = event?.end_date;
 
@@ -138,7 +170,9 @@ export const googleBusinessEventEndsBeforeStart = (event?: GoogleBusinessEventSc
 };
 
 /** The i18n key for a CTA action type's button label, or null when it has none. */
-export const googleBusinessCtaLabelKey = (actionType?: string | null): string | null => {
+export const googleBusinessCtaLabelKey = (
+    actionType?: string | null,
+): string | null => {
     if (!actionType || actionType === GoogleBusinessCtaAction.None) {
         return null;
     }

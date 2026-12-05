@@ -99,6 +99,10 @@ export const PRICING_FEATURE_GROUPS: PricingFeatureGroup[] = [
 
 export const PRICING_FAQ: FaqEntry[] = [
     {
+        question: 'Is there a free trial?',
+        answer: 'Yes. Every new account starts with 7 days free on Socials. You add a card at checkout and pay nothing today; the first charge comes after 7 days, and nothing is charged if you cancel before then.',
+    },
+    {
         question: 'What do the plans have in common?',
         answer: 'Everything. Both plans include every feature, unlimited social accounts, posts and team members. The only difference is how many workspaces you get: one on Socials, as many as you need on Workspaces.',
     },

@@ -5,7 +5,8 @@ import {
     type WorkspaceStorage,
 } from '@/types/browser-storage';
 
-export const browserStorageKey = (userId: string): string => `trypost:${userId}`;
+export const browserStorageKey = (userId: string): string =>
+    `trypost:${userId}`;
 
 const empty = (): BrowserStorage => ({
     version: BROWSER_STORAGE_VERSION,

@@ -81,7 +81,9 @@ export interface PopupWait<T> {
  * the first two minutes, then every 30 s, backing off further while the
  * server answers 429, and never past an hour.
  */
-export const waitForPopupResult = <T>(options: PopupWait<T>): Promise<T | null> =>
+export const waitForPopupResult = <T>(
+    options: PopupWait<T>,
+): Promise<T | null> =>
     new Promise((resolve) => {
         const { popup, source, nonce, signal } = options;
         let settled = false;
@@ -125,7 +127,10 @@ export const waitForPopupResult = <T>(options: PopupWait<T>): Promise<T | null> 
                 rateLimitBackoff =
                     responseStatus(error) === TOO_MANY_REQUESTS
                         ? Math.min(
-                              Math.max(rateLimitBackoff * 2, RATE_LIMIT_BACKOFF_MS),
+                              Math.max(
+                                  rateLimitBackoff * 2,
+                                  RATE_LIMIT_BACKOFF_MS,
+                              ),
                               MAX_RATE_LIMIT_BACKOFF_MS,
                           )
                         : 0;
@@ -201,7 +206,8 @@ export const waitForPopupResult = <T>(options: PopupWait<T>): Promise<T | null> 
         window.addEventListener('message', onMessage);
         window.addEventListener('storage', onStorage);
         if (channel) {
-            channel.onmessage = (event: MessageEvent<PopupResult>) => deliver(event.data);
+            channel.onmessage = (event: MessageEvent<PopupResult>) =>
+                deliver(event.data);
         }
         signal?.addEventListener('abort', onAbort);
         schedulePoll();

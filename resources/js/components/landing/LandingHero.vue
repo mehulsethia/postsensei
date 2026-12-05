@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { IconArrowRight } from '@tabler/icons-vue';
 import Google from '@thesvg/vue/google';
 import { useIntervalFn, usePreferredReducedMotion } from '@vueuse/core';
@@ -14,8 +14,9 @@ import {
     HERO_AGENT_INTERVAL_MS,
     HERO_AGENTS,
     type LandingAgent,
+    SIGNUP_OFFER,
+    signupHref,
 } from '@/lib/landing';
-import { register } from '@/routes';
 import { redirect as googleRedirect } from '@/routes/auth/google';
 
 /**
@@ -49,7 +50,9 @@ const googleEnabled = computed((): boolean =>
 const signupQuery = useSocialSignupQuery(() => null);
 
 const googleUrl = computed((): string =>
-    googleRedirect.url({ query: signupQuery.value }),
+    googleRedirect.url({
+        query: { ...signupQuery.value, offer: SIGNUP_OFFER },
+    }),
 );
 
 const floatStyle = (delay: string): Record<string, string> => ({
@@ -102,11 +105,16 @@ const floatStyle = (delay: string): Record<string, string> => ({
                                     :is="agent.logo"
                                     :key="agent.name"
                                     class="size-[0.58em]"
+                                    :class="agent.logoClass"
                                 />
                             </Transition>
                         </span>
                         <Transition name="landing-swap" mode="out-in">
-                            <span :key="agent.name">{{ agent.name }}</span>
+                            <span
+                                :key="agent.name"
+                                data-testid="landing-hero-agent-name"
+                                >{{ agent.name }}</span
+                            >
                         </Transition>
                     </span>
                 </h1>
@@ -134,13 +142,13 @@ const floatStyle = (delay: string): Record<string, string> => ({
                         </a>
                     </Button>
                     <Button as-child size="lg">
-                        <Link
-                            :href="register()"
+                        <a
+                            :href="signupHref()"
                             data-testid="landing-get-started-hero"
                         >
-                            Get started
+                            Start for $0
                             <IconArrowRight class="size-4" />
-                        </Link>
+                        </a>
                     </Button>
                 </div>
                 <p class="mt-5 text-sm text-muted-foreground">

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { IconChevronsRight } from '@tabler/icons-vue';
 
 import AppLogo from '@/components/AppLogo.vue';
 import { Button } from '@/components/ui/button';
-import { LANDING_SECTIONS } from '@/lib/landing';
-import { login, pricing, register } from '@/routes';
+import { LANDING_SECTIONS, signupHref } from '@/lib/landing';
+import { login, pricing } from '@/routes';
 import { home } from '@/routes/app';
 
 /** The landing page's floating top bar: the logo, the sections, pricing and the way in. */
@@ -54,11 +55,12 @@ const sectionHref = (id: string): string => `${home.url()}#${id}`;
                     >
                 </Button>
                 <Button as-child>
-                    <Link
-                        :href="register()"
+                    <a
+                        :href="signupHref()"
                         data-testid="landing-get-started-header"
-                        >Get started</Link
-                    >
+                        >Start for $0
+                        <IconChevronsRight class="size-4" aria-hidden="true"
+                    /></a>
                 </Button>
             </div>
         </div>

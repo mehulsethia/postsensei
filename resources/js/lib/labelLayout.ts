@@ -1,5 +1,10 @@
 /** How close a label may sit to its placed neighbour, `step` away from it; `edge` when it has none. */
-const fromNeighbour = (placed: number[], neighbour: number | undefined, step: number, edge: number): number => {
+const fromNeighbour = (
+    placed: number[],
+    neighbour: number | undefined,
+    step: number,
+    edge: number,
+): number => {
     if (neighbour === undefined) {
         return edge;
     }
@@ -18,7 +23,9 @@ export const spreadLabels = (
     targets: number[],
     { gap, top, bottom }: { gap: number; top: number; bottom: number },
 ): number[] => {
-    const order = targets.map((_, index) => index).sort((a, b) => targets[a] - targets[b]);
+    const order = targets
+        .map((_, index) => index)
+        .sort((a, b) => targets[a] - targets[b]);
     const step = Math.min(gap, (bottom - top) / Math.max(targets.length, 1));
     const placed = [...targets];
 

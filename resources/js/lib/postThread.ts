@@ -1,9 +1,6 @@
 import { blank, filled } from '@/lib/helpers';
 import { postPollResults } from '@/lib/poll';
-import {
-    isBlankThreadReply,
-    threadRepliesOf,
-} from '@/lib/threadReplies';
+import { isBlankThreadReply, threadRepliesOf } from '@/lib/threadReplies';
 import type { PublicationThreadPoll } from '@/types/analytics';
 import { isThreadPlatform } from '@/types/network-options';
 import type { PostCard } from '@/types/publish';

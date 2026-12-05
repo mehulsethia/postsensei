@@ -12,9 +12,16 @@ const replaceDay = (
     schedule: PostingSchedule,
     day: number,
     changes: Partial<{ enabled: boolean; times: string[] }>,
-): PostingSchedule => schedule.map((entry) => (entry.day === day ? { ...entry, ...changes } : entry));
+): PostingSchedule =>
+    schedule.map((entry) =>
+        entry.day === day ? { ...entry, ...changes } : entry,
+    );
 
-export const withTime = (schedule: PostingSchedule, day: number, time: string): PostingSchedule => {
+export const withTime = (
+    schedule: PostingSchedule,
+    day: number,
+    time: string,
+): PostingSchedule => {
     const times = schedule[day].times;
 
     if (times.includes(time)) {
@@ -28,17 +35,29 @@ export const withTime = (schedule: PostingSchedule, day: number, time: string): 
     return replaceDay(schedule, day, { times: [...times, time].sort() });
 };
 
-export const withoutTime = (schedule: PostingSchedule, day: number, time: string): PostingSchedule =>
-    replaceDay(schedule, day, { times: schedule[day].times.filter((t) => t !== time) });
+export const withoutTime = (
+    schedule: PostingSchedule,
+    day: number,
+    time: string,
+): PostingSchedule =>
+    replaceDay(schedule, day, {
+        times: schedule[day].times.filter((t) => t !== time),
+    });
 
-export const withDayEnabled = (schedule: PostingSchedule, day: number, enabled: boolean): PostingSchedule =>
-    replaceDay(schedule, day, { enabled });
+export const withDayEnabled = (
+    schedule: PostingSchedule,
+    day: number,
+    enabled: boolean,
+): PostingSchedule => replaceDay(schedule, day, { enabled });
 
 export const cleared = (schedule: PostingSchedule): PostingSchedule =>
     schedule.map((entry) => ({ ...entry, times: [] }));
 
 export const slotCount = (schedule: PostingSchedule): number =>
-    schedule.reduce((total, entry) => total + (entry.enabled ? entry.times.length : 0), 0);
+    schedule.reduce(
+        (total, entry) => total + (entry.enabled ? entry.times.length : 0),
+        0,
+    );
 
 export const targetDays = (target: DayTarget): number[] => {
     if (target === 'every_day') return [0, 1, 2, 3, 4, 5, 6];

@@ -1,6 +1,11 @@
 import { getPlatformLogo } from '@/composables/usePlatformLogo';
 import { heading, sans } from '@/lib/shareCard/theme';
-import type { ShareCardOptions, ShareChannel, ShareImages, ShareMetricOption } from '@/lib/shareCard/types';
+import type {
+    ShareCardOptions,
+    ShareChannel,
+    ShareImages,
+    ShareMetricOption,
+} from '@/lib/shareCard/types';
 
 /**
  * How long a font or an image may take before the card draws without it, and
@@ -11,14 +16,31 @@ import type { ShareCardOptions, ShareChannel, ShareImages, ShareMetricOption } f
 const LOADING = { timeoutMs: 4000, retryAfterMs: 30000 };
 
 /** The faces the card writes in. */
-const FACES = [sans(500, 24), sans(600, 24), heading(500, 64), heading(600, 36)];
+const FACES = [
+    sans(500, 24),
+    sans(600, 24),
+    heading(500, 64),
+    heading(600, 36),
+];
 
 /** `promise`, or `fallback` once `ms` pass without it settling. */
-const withTimeout = <Value>(promise: Promise<Value>, ms: number, fallback: Value): Promise<Value> =>
-    Promise.race([promise, new Promise<Value>((resolve) => window.setTimeout(() => resolve(fallback), ms))]);
+const withTimeout = <Value>(
+    promise: Promise<Value>,
+    ms: number,
+    fallback: Value,
+): Promise<Value> =>
+    Promise.race([
+        promise,
+        new Promise<Value>((resolve) =>
+            window.setTimeout(() => resolve(fallback), ms),
+        ),
+    ]);
 
 /** What an option writes, so the fonts load the glyphs it needs ("ł", "ş"), not only the Latin ones. */
-const optionText = (option: Partial<ShareCardOptions> & Pick<ShareMetricOption, 'points' | 'lines'>): string =>
+const optionText = (
+    option: Partial<ShareCardOptions> &
+        Pick<ShareMetricOption, 'points' | 'lines'>,
+): string =>
     [
         option.subject,
         option.range,
@@ -27,7 +49,11 @@ const optionText = (option: Partial<ShareCardOptions> & Pick<ShareMetricOption, 
         option.figure,
         ...option.points.flatMap((point) => [point.label, point.figure]),
         ...option.lines.map((line) => line.figure),
-        ...(option.series ?? []).flatMap((series) => [series.label, series.figure, series.previousFigure]),
+        ...(option.series ?? []).flatMap((series) => [
+            series.label,
+            series.figure,
+            series.previousFigure,
+        ]),
         ...(option.tiles ?? []).flatMap((tile) => [tile.label, tile.figure]),
         ...(option.heatmap?.months ?? []).map((month) => month.label),
     ]
@@ -41,7 +67,13 @@ export const loadFonts = async (text: string): Promise<void> => {
     }
 
     await Promise.all(
-        FACES.map((face) => withTimeout(document.fonts.load(face, text).catch(() => []), LOADING.timeoutMs, [])),
+        FACES.map((face) =>
+            withTimeout(
+                document.fonts.load(face, text).catch(() => []),
+                LOADING.timeoutMs,
+                [],
+            ),
+        ),
     );
 };
 
@@ -70,7 +102,10 @@ const loadImage = (url: string): Promise<HTMLImageElement | null> => {
         null,
     ).then((loaded) => {
         if (!loaded) {
-            window.setTimeout(() => loadedImages.delete(url), LOADING.retryAfterMs);
+            window.setTimeout(
+                () => loadedImages.delete(url),
+                LOADING.retryAfterMs,
+            );
         }
 
         return loaded;
@@ -95,22 +130,28 @@ const channelImageUrls = (channel: ShareChannel): string[] => {
 type LoadedImage = { url: string; image: HTMLImageElement };
 
 /** The channels an option draws, as rows or as lines. */
-const optionChannels = (option: Pick<ShareMetricOption, 'points' | 'lines'>): ShareChannel[] =>
-    [...option.points.map((point) => point.channel), ...option.lines.map((line) => line.channel)].filter(
-        (channel): channel is ShareChannel => channel !== undefined,
-    );
+const optionChannels = (
+    option: Pick<ShareMetricOption, 'points' | 'lines'>,
+): ShareChannel[] =>
+    [
+        ...option.points.map((point) => point.channel),
+        ...option.lines.map((line) => line.channel),
+    ].filter((channel): channel is ShareChannel => channel !== undefined);
 
 /**
  * The fonts and images a card draws, loaded once per page: called while the
  * page is idle, it warms them so the first preview paints at once.
  */
 export const prepareShareCard = async (
-    option: Partial<ShareCardOptions> & Pick<ShareMetricOption, 'points' | 'lines'>,
+    option: Partial<ShareCardOptions> &
+        Pick<ShareMetricOption, 'points' | 'lines'>,
 ): Promise<ShareImages> => {
     const urls = [...new Set(optionChannels(option).flatMap(channelImageUrls))];
     const [, images] = await Promise.all([
         loadFonts(optionText(option)),
-        Promise.all(urls.map(async (url) => ({ url, image: await loadImage(url) }))),
+        Promise.all(
+            urls.map(async (url) => ({ url, image: await loadImage(url) })),
+        ),
     ]);
 
     return new Map(

@@ -2,11 +2,11 @@ import dayjs from '@/dayjs';
 import { activeLocale } from '@/language';
 import { clamp, filled, transform } from '@/lib/helpers';
 import { threadRepliesOf } from '@/lib/threadReplies';
-import type {
-    PublicationPoll,
-    PublicationThreadPoll,
-} from '@/types/analytics';
-import { type ContentTypeValue, POLL_CONTENT_TYPES } from '@/types/content-type';
+import type { PublicationPoll, PublicationThreadPoll } from '@/types/analytics';
+import {
+    type ContentTypeValue,
+    POLL_CONTENT_TYPES,
+} from '@/types/content-type';
 import type { PublishConfig } from '@/types/platform';
 import type { Poll, PollDuration, PollLimits } from '@/types/poll';
 import type { PostCard } from '@/types/publish';
@@ -104,7 +104,8 @@ export const newPoll = (limits: PollLimits): Poll => {
  * `length`), so an emoji like 🐧 counts two: X counts that way, and the server
  * counts every network's choices the same (`Poll::choiceLength()`).
  */
-export const pollChoiceLength = (choice: string): number => choice.trim().length;
+export const pollChoiceLength = (choice: string): number =>
+    choice.trim().length;
 
 /**
  * A choice cut to the longest the network accepts, counted by
@@ -186,7 +187,10 @@ const pollEndsAt = (
         return null;
     }
 
-    return dayjs.utc(publishedAt).add(poll.duration_minutes, 'minute').toISOString();
+    return dayjs
+        .utc(publishedAt)
+        .add(poll.duration_minutes, 'minute')
+        .toISOString();
 };
 
 /**
@@ -198,7 +202,10 @@ const unreadPollResult = (
     poll: Partial<Poll>,
     publishedAt: string | null,
 ): PublicationPoll => ({
-    options: storedPollOptions(poll.options).map((label) => ({ label, votes: 0 })),
+    options: storedPollOptions(poll.options).map((label) => ({
+        label,
+        votes: 0,
+    })),
     voting_status: transform(publishedAt, (): 'open' => 'open'),
     end_datetime: pollEndsAt(poll, publishedAt),
     duration_minutes: poll.duration_minutes ?? null,
@@ -289,7 +296,9 @@ export const postPollResults = (
     const unread = unreadPollsOf(post);
     const unreadReplies = unread.threadPolls.filter(
         (unreadReply) =>
-            !read.threadPolls.some((readReply) => readReply.reply === unreadReply.reply),
+            !read.threadPolls.some(
+                (readReply) => readReply.reply === unreadReply.reply,
+            ),
     );
 
     const threadPolls = [...read.threadPolls, ...unreadReplies].sort(

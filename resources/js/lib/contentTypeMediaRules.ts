@@ -76,8 +76,12 @@ let cachedRules: ContentTypeMediaRulesMap | null = null;
 let cachedDefaultCropPresets: CropPresetValue[] = [];
 
 export const syncContentTypeMediaRules = (page: Page): void => {
-    const rules = page.props.contentTypeMediaRules as ContentTypeMediaRulesMap | undefined;
-    const defaultCropPresets = page.props.defaultCropPresets as CropPresetValue[] | undefined;
+    const rules = page.props.contentTypeMediaRules as
+        | ContentTypeMediaRulesMap
+        | undefined;
+    const defaultCropPresets = page.props.defaultCropPresets as
+        | CropPresetValue[]
+        | undefined;
 
     if (rules) {
         cachedRules = rules;
@@ -89,9 +93,12 @@ export const syncContentTypeMediaRules = (page: Page): void => {
 };
 
 /** Crop presets when no channel applies: ContentType::defaultCropPresets(). */
-export const defaultCropPresets = (): CropPresetValue[] => cachedDefaultCropPresets;
+export const defaultCropPresets = (): CropPresetValue[] =>
+    cachedDefaultCropPresets;
 
-export const mediaRuleFor = (contentType: string): ContentTypeMediaRule | undefined => {
+export const mediaRuleFor = (
+    contentType: string,
+): ContentTypeMediaRule | undefined => {
     return cachedRules?.[contentType];
 };
 

@@ -55,7 +55,10 @@ export const cameFromAppPage = (): boolean => {
     const pushed = new URL(pushedUrl);
     const current = new URL(window.location.href);
 
-    if (pushed.origin !== current.origin || pushed.pathname !== current.pathname) {
+    if (
+        pushed.origin !== current.origin ||
+        pushed.pathname !== current.pathname
+    ) {
         return false;
     }
 

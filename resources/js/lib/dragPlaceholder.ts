@@ -87,9 +87,7 @@ export const createDragAutoScroller = (
     let frame = 0;
 
     const step = (): number =>
-        container && pointer
-            ? edgeScrollDelta(container, pointer, axis)
-            : 0;
+        container && pointer ? edgeScrollDelta(container, pointer, axis) : 0;
 
     const tick = (): void => {
         frame = 0;

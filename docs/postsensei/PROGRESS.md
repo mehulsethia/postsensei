@@ -18,6 +18,14 @@ Free tokens first, paid APIs after (decision 025). App AI features try the Exper
 
 Validation: a live Generate on the demo brand ran on `explabs / gpt-6-luna` with an actual cost of $0.00; live agent calls succeeded on the gateway, OpenAI and Claude, and a simulated `free_limit_reached` moved the shortener to OpenAI. Laravel: `tests/Feature/Ai`, `Repurpose`, the idea tests and `Intelligence` passed (307 and 106), including a new failover test that fails without the change. Service: typecheck clean, 119 tests passed (11 new: adapter and failover, the failover ones checked to fail without the change). Pint clean. Full suites not rerun.
 
+## Footer, Start for $0, hero logos, MCP check (December 5, 2026)
+
+- **Footer** in TryPost's layout (`lib/footer.ts`): Features, Channels with network icons, AI Agents, MCP, Resources with Account, Company. Pages not built yet show as text until they exist; open source stays a footer line and a Source code link.
+- **Start for $0**: the navbar button, and every sign-up link and Google sign-up on the marketing pages, carry `?offer=ft7d` (`SIGNUP_OFFER`): 7 days free with a card at Dodo checkout, nothing charged before day 8. The `ft7d` row (trial 7, card required, first subscription only) is in the production database. Pricing says so in its cards and FAQ.
+- **Hero logos**: OpenClaw drew nothing (the package's `openclaw` file has only a gradient; `openclaw-moltbot-clawdbot` is used) and Grok drew white on white (now follows the text color). A browser test checks each of the 8 names paints a visible logo; it failed on both before the fix.
+- **Status page**: dropped by the founder.
+- **MCP check (production)**: OAuth discovery, dynamic client registration, the authorize redirect to login and the 401 challenge all correct through Cloudflare; Cloudflare does not block AI user agents; the server reaches OpenAI's egress list; the MCP and parity suites pass (2,067). MCP answers 402 for an account without app access, so an account needs a subscription or the trial before Claude or ChatGPT can use it.
+
 ## Pricing page, rotating hero, Dodo test mode live (December 4, 2026)
 
 - **Pricing** (`/pricing`, `PricingController`, `pages/Pricing.vue`, copy in `lib/pricing.ts`): two plans with every feature in both, a monthly/yearly toggle (2 months free), what every plan includes and a pricing FAQ; linked from the landing header and footer, whose section links now go to the landing page from any page. English only like the landing page; every line is true today (no trial, chat support or testimonials).

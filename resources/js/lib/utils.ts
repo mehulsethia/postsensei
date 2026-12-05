@@ -40,7 +40,9 @@ type MaybeNumber = number | null | undefined;
 
 /** A number formatter that reads a missing value as a dash, so no caller checks for one. */
 const withDash =
-    <Args extends unknown[]>(format: (value: number, ...args: Args) => string) =>
+    <Args extends unknown[]>(
+        format: (value: number, ...args: Args) => string,
+    ) =>
     (value: MaybeNumber, ...args: Args): string => {
         if (value == null) {
             return MISSING_VALUE;
@@ -72,14 +74,18 @@ const MAX_COMPACT_DIGITS = 2;
  * still read the same ("1,000.5" next to "1,001", never two "1,001").
  */
 export const distinctCountLabels = (values: number[]): string[] => {
-    const precise = values.map((value) => formatNumberCompact(value, MAX_COMPACT_DIGITS));
+    const precise = values.map((value) =>
+        formatNumberCompact(value, MAX_COMPACT_DIGITS),
+    );
 
     if (new Set(precise).size !== precise.length) {
         return values.map((value) => formatFullNumber(value));
     }
 
     for (let digits = 0; digits < MAX_COMPACT_DIGITS; digits += 1) {
-        const labels = values.map((value) => formatNumberCompact(value, digits));
+        const labels = values.map((value) =>
+            formatNumberCompact(value, digits),
+        );
 
         if (labels.every((label, index) => label === precise[index])) {
             return labels;
@@ -99,22 +105,23 @@ export const formatPercent = withDash(
 
 /** A change in a count, signed and exact: "+1,234", "-3", "0". */
 export const formatSignedNumber = (value: number): string =>
-    new Intl.NumberFormat(activeLocale.value, { signDisplay: 'exceptZero' }).format(value);
+    new Intl.NumberFormat(activeLocale.value, {
+        signDisplay: 'exceptZero',
+    }).format(value);
 
 /** A count in the reader's language, exact: "1,234". */
-export const formatFullNumber = withDash(
-    (value: number): string => value.toLocaleString(activeLocale.value),
+export const formatFullNumber = withDash((value: number): string =>
+    value.toLocaleString(activeLocale.value),
 );
 
 /** A change in a count, signed and compact, the same in every language: "+1.2K", "-3", "0". */
-export const formatCountChange = withDash(
-    (value: number): string =>
-        new Intl.NumberFormat('en-US', {
-            notation: 'compact',
-            compactDisplay: 'short',
-            maximumFractionDigits: 1,
-            signDisplay: 'exceptZero',
-        }).format(value),
+export const formatCountChange = withDash((value: number): string =>
+    new Intl.NumberFormat('en-US', {
+        notation: 'compact',
+        compactDisplay: 'short',
+        maximumFractionDigits: 1,
+        signDisplay: 'exceptZero',
+    }).format(value),
 );
 
 export const formatPercentChange = withDash((value: number): string => {
@@ -192,9 +199,10 @@ export const downloadFile = (file: File): void => {
  * the image still a promise: Safari refuses a write that only starts once the
  * image is ready.
  */
-export const copyImageToClipboard = async (image: Promise<Blob>): Promise<void> =>
+export const copyImageToClipboard = async (
+    image: Promise<Blob>,
+): Promise<void> =>
     navigator.clipboard.write([new ClipboardItem({ 'image/png': image })]);
-
 
 /** Mirrors ContentSanitizer::stripHtml(): the text a network receives for an HTML caption. */
 export const htmlToPlainText = (html: string): string => {

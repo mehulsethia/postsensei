@@ -12,7 +12,12 @@ import {
     type SourceRect,
 } from '@/lib/imageCrop';
 import { isGif, isImage, isVideo } from '@/lib/mediaType';
-import type { CoverImage, CoverSource, MediaItem, MediaUserTag } from '@/types/media';
+import type {
+    CoverImage,
+    CoverSource,
+    MediaItem,
+    MediaUserTag,
+} from '@/types/media';
 
 export type CropPresetValue =
     | 'freeform'
@@ -164,9 +169,7 @@ const IMAGE_TABS: OptionalTab[] = [
 
 /** The tabs a network of the post offers, in order. */
 const offeredTabs = (tabs: OptionalTab[], rules: MediaRules[]): EditorTab[] =>
-    tabs
-        .filter(({ offeredBy }) => rules.some(offeredBy))
-        .map(({ tab }) => tab);
+    tabs.filter(({ offeredBy }) => rules.some(offeredBy)).map(({ tab }) => tab);
 
 /** Tabs the editor offers for an item; an empty list means no pencil. */
 export const editorTabsFor = (
@@ -242,7 +245,9 @@ export const hasCoverCropChanges = (crop: MediaEdit): boolean =>
  * Where the item's cover comes from. A cover sent without its source (the
  * API or MCP) is an uploaded image.
  */
-export const storedCoverSource = (item: Pick<MediaItem, 'meta'>): CoverSource => {
+export const storedCoverSource = (
+    item: Pick<MediaItem, 'meta'>,
+): CoverSource => {
     const source = item.meta?.cover_source;
 
     if (filled(source)) {
@@ -265,7 +270,6 @@ export const createMediaEdit = (item: MediaItem): MediaEdit => ({
     coverSource: storedCoverSource(item),
 });
 
-
 /** The source the edit saves: an image picked but never uploaded leaves the cover as it was saved, a frame. */
 export const savedCoverSource = (edit: MediaEdit): CoverSource => {
     if (!filled(edit.coverImage)) {
@@ -276,7 +280,10 @@ export const savedCoverSource = (edit: MediaEdit): CoverSource => {
 };
 
 /** Whether the edit picks another cover image than the item has. */
-export const hasCoverImageChange = (edit: MediaEdit, item: MediaItem): boolean => {
+export const hasCoverImageChange = (
+    edit: MediaEdit,
+    item: MediaItem,
+): boolean => {
     const stored = item.meta?.cover;
 
     if (!filled(edit.coverImage)) {
@@ -355,7 +362,10 @@ export const hasMetaChanges = (edit: MediaEdit, item: MediaItem): boolean => {
         return true;
     }
 
-    if (JSON.stringify(edit.userTags) !== JSON.stringify(item.meta?.user_tags ?? [])) {
+    if (
+        JSON.stringify(edit.userTags) !==
+        JSON.stringify(item.meta?.user_tags ?? [])
+    ) {
         return true;
     }
 

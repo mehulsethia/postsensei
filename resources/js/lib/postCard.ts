@@ -55,7 +55,9 @@ export const postNoTimeKey = (post: PostCard): string => {
 
 /** The first image or video of the post, shown as the card's thumbnail. */
 export const postThumbnail = (post: PostCard): MediaItem | null => {
-    const thumbnail = post.media?.find((item) => isImage(item) || isVideo(item));
+    const thumbnail = post.media?.find(
+        (item) => isImage(item) || isVideo(item),
+    );
 
     if (!filled(thumbnail)) {
         return null;

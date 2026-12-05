@@ -11,7 +11,6 @@ export const videoFrameUrl = (item: {
 }): string =>
     `${item.url}#t=${Math.max(0.1, (item.meta?.cover_offset_ms ?? 0) / 1000)}`;
 
-
 /**
  * The media as a network shows it: a network that takes no cover image
  * (TikTok, a Pinterest pin, an Instagram feed video) never shows the one
@@ -30,7 +29,10 @@ export const withCoversFor = (
             return item;
         }
 
-        return { ...item, meta: objectOmit(item.meta, ['cover', 'cover_source']) };
+        return {
+            ...item,
+            meta: objectOmit(item.meta, ['cover', 'cover_source']),
+        };
     });
 };
 
@@ -75,23 +77,40 @@ export const captureVideoFrame = (
         video.addEventListener('loadedmetadata', () => {
             video.currentTime = Math.min(milliseconds / 1000, video.duration);
         });
-        video.addEventListener('seeked', () => {
-            const scale = Math.min(1, CAPTURE_MAX_SIDE / Math.max(video.videoWidth, video.videoHeight));
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
-            canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
-            const context = canvas.getContext('2d');
+        video.addEventListener(
+            'seeked',
+            () => {
+                const scale = Math.min(
+                    1,
+                    CAPTURE_MAX_SIDE /
+                        Math.max(video.videoWidth, video.videoHeight),
+                );
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(
+                    1,
+                    Math.round(video.videoWidth * scale),
+                );
+                canvas.height = Math.max(
+                    1,
+                    Math.round(video.videoHeight * scale),
+                );
+                const context = canvas.getContext('2d');
 
-            if (!context) {
-                reject(new Error('Canvas is unavailable'));
+                if (!context) {
+                    reject(new Error('Canvas is unavailable'));
 
-                return;
-            }
+                    return;
+                }
 
-            context.drawImage(video, 0, 0, canvas.width, canvas.height);
-            releaseVideo(video);
-            canvasToFile(canvas, 'cover.jpg', 'image/jpeg', 0.92).then(resolve, reject);
-        }, { once: true });
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                releaseVideo(video);
+                canvasToFile(canvas, 'cover.jpg', 'image/jpeg', 0.92).then(
+                    resolve,
+                    reject,
+                );
+            },
+            { once: true },
+        );
 
         video.src = url;
     });

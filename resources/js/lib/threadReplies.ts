@@ -33,8 +33,7 @@ export const isBlankThreadReply = ({
     text,
     media,
     poll,
-}: ThreadReply): boolean =>
-    isEmpty(text) && blank(media) && blank(poll);
+}: ThreadReply): boolean => isEmpty(text) && blank(media) && blank(poll);
 
 /** A reply as the server stores it; `key` only exists in a draft the composer saved. */
 type StoredThreadReply = Omit<ThreadReply, 'key'> & { key?: string };

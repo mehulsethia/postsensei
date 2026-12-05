@@ -59,7 +59,10 @@ const isSundayFirstZone = (timezone: string): boolean =>
     (timezone.startsWith('America/') &&
         !MONDAY_FIRST_AMERICAS.some((prefix) => timezone.startsWith(prefix)));
 
-export const detectWeekStart = (language: string, timezone: string): WeekStart => {
+export const detectWeekStart = (
+    language: string,
+    timezone: string,
+): WeekStart => {
     const firstDay = browserWeekInfo(language)?.firstDay;
 
     if (firstDay !== undefined) {
@@ -71,8 +74,9 @@ export const detectWeekStart = (language: string, timezone: string): WeekStart =
 
 export const detectTimeFormat = (language: string): TimeFormat | null => {
     try {
-        const cycle = new Intl.DateTimeFormat(language, { hour: 'numeric' })
-            .resolvedOptions().hourCycle;
+        const cycle = new Intl.DateTimeFormat(language, {
+            hour: 'numeric',
+        }).resolvedOptions().hourCycle;
 
         if (cycle === undefined) {
             return null;
@@ -86,7 +90,9 @@ export const detectTimeFormat = (language: string): TimeFormat | null => {
 
 export const detectBrowserLanguage = (
     codes: string[],
-    browserLanguages: readonly string[] = navigator.languages ?? [navigator.language],
+    browserLanguages: readonly string[] = navigator.languages ?? [
+        navigator.language,
+    ],
 ): string | null => {
     const lower = codes.map((code) => code.toLowerCase());
     const base = (tag: string): string => tag.toLowerCase().split('-')[0];

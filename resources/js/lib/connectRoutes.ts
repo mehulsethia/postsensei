@@ -62,7 +62,9 @@ export const connectUrl = (
         return undefined;
     }
 
-    const query: Record<string, string> = { return_to: window.location.pathname };
+    const query: Record<string, string> = {
+        return_to: window.location.pathname,
+    };
 
     if (filled(reconnectId)) {
         query.reconnect = reconnectId;

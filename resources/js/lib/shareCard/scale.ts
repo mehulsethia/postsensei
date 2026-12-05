@@ -19,7 +19,8 @@ const tickFactor = (error: number): number => {
 };
 
 /** How far `value` sits from `low` to `high`, 0 to 1; a flat range puts everything at its low end's height. */
-export const shareOf = (value: number, low: number, high: number): number => (value - low) / (high - low || 1);
+export const shareOf = (value: number, low: number, high: number): number =>
+    (value - low) / (high - low || 1);
 
 type ValueAxis = {
     ticks: number[];
@@ -51,7 +52,12 @@ export const spread = (index: number, count: number): number => {
 };
 
 /** The ticks' run: the first and last multiples of `increment` inside the range, and whether the step divides (d3 keeps steps below 1 as a divisor, so 0.1 stays exact). */
-type TickSpec = { first: number; last: number; increment: number; divides: boolean };
+type TickSpec = {
+    first: number;
+    last: number;
+    increment: number;
+    divides: boolean;
+};
 
 /** One past `index` when the multiple it stands for falls before the range, as d3 nudges its first tick in. */
 const firstInside = (index: number, at: number, start: number): number => {
@@ -86,20 +92,35 @@ const tickSpec = (start: number, stop: number, count: number): TickSpec => {
 };
 
 /** The run of ticks for a step of `factor` times ten to `power`. */
-const tickRun = (start: number, stop: number, power: number, factor: number): TickSpec => {
+const tickRun = (
+    start: number,
+    stop: number,
+    power: number,
+    factor: number,
+): TickSpec => {
     if (power < 0) {
         const increment = 10 ** -power / factor;
         const first = Math.round(start * increment);
         const last = Math.round(stop * increment);
 
-        return { first: firstInside(first, first / increment, start), last: lastInside(last, last / increment, stop), increment, divides: true };
+        return {
+            first: firstInside(first, first / increment, start),
+            last: lastInside(last, last / increment, stop),
+            increment,
+            divides: true,
+        };
     }
 
     const increment = 10 ** power * factor;
     const first = Math.round(start / increment);
     const last = Math.round(stop / increment);
 
-    return { first: firstInside(first, first * increment, start), last: lastInside(last, last * increment, stop), increment, divides: false };
+    return {
+        first: firstInside(first, first * increment, start),
+        last: lastInside(last, last * increment, stop),
+        increment,
+        divides: false,
+    };
 };
 
 /** The value of the `index`-th tick of a run. */
@@ -112,7 +133,11 @@ const tickAt = (spec: TickSpec, index: number): number => {
 };
 
 /** Round ticks inside [start, stop], about `count` of them: d3-array's `ticks`, which the page's axes use. */
-export const linearTicks = (start: number, stop: number, count: number): number[] => {
+export const linearTicks = (
+    start: number,
+    stop: number,
+    count: number,
+): number[] => {
     if (!(count > 0) || stop < start) {
         return [];
     }
@@ -127,25 +152,33 @@ export const linearTicks = (start: number, stop: number, count: number): number[
         return [];
     }
 
-    return Array.from({ length: spec.last - spec.first + 1 }, (_, index) => tickAt(spec, index));
+    return Array.from({ length: spec.last - spec.first + 1 }, (_, index) =>
+        tickAt(spec, index),
+    );
 };
 
 /** Up to `CHART.maxDates` dates evenly spread over a line, like the page's date axes, on whole points only. */
 export const evenDates = (count: number): number[] =>
-    linearTicks(0, count - 1, Math.min(count, CHART.maxDates)).filter((tick) => Number.isInteger(tick));
+    linearTicks(0, count - 1, Math.min(count, CHART.maxDates)).filter((tick) =>
+        Number.isInteger(tick),
+    );
 
 /**
  * The days the channel chart dates, as its page axis does: d3's ticks over the
  * axis' `[-0.5, count - 0.5]` domain, keeping the whole days only.
  */
 export const comboDates = (count: number): number[] =>
-    linearTicks(-0.5, count - 0.5, Math.min(count, CHART.maxDates)).filter((tick) => Number.isInteger(tick));
+    linearTicks(-0.5, count - 0.5, Math.min(count, CHART.maxDates)).filter(
+        (tick) => Number.isInteger(tick),
+    );
 
 /** Which of `count` columns get a label when only `fitting` fit: all of them, else every second or third, so none overlap. */
 export const fittingColumns = (count: number, fitting: number): number[] => {
     const step = Math.ceil(count / Math.max(fitting, 1));
 
-    return Array.from({ length: count }, (_, index) => index).filter((index) => index % step === 0);
+    return Array.from({ length: count }, (_, index) => index).filter(
+        (index) => index % step === 0,
+    );
 };
 
 /**
@@ -153,7 +186,11 @@ export const fittingColumns = (count: number, fitting: number): number[] => {
  * busiest day, as d3's `scaleQuantize` over `[1, maxCount]` (the page's
  * heatmap scale) picks it; a busiest day of one post puts every day on the top step.
  */
-export const quantizeLevel = (count: number, maxCount: number, levels: number): number => {
+export const quantizeLevel = (
+    count: number,
+    maxCount: number,
+    levels: number,
+): number => {
     if (maxCount <= 1) {
         return levels - 1;
     }

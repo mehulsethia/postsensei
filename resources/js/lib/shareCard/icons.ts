@@ -8,11 +8,19 @@ export const iconPaths = (icon: Icon): string[] => {
     const svg = icon({}, { attrs: {}, slots: {}, emit: () => {} }) as VNode;
     const children = svg.children as VNode[];
 
-    return children.filter((child) => child.type === 'path').map((child) => child.props?.d);
+    return children
+        .filter((child) => child.type === 'path')
+        .map((child) => child.props?.d);
 };
 
 /** Fills a Tabler icon at `at` (its top left corner), `size` pixels square, in a color the canvas can draw. */
-export const paintIcon = (context: CanvasRenderingContext2D, icon: Icon, color: string, at: Point, size: number): void => {
+export const paintIcon = (
+    context: CanvasRenderingContext2D,
+    icon: Icon,
+    color: string,
+    at: Point,
+    size: number,
+): void => {
     context.save();
     context.translate(at.x, at.y);
     context.scale(size / 24, size / 24);

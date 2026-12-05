@@ -17,7 +17,9 @@ export const matchesSearch = (
     query: string | null | undefined,
     fields: readonly SearchField[],
 ): boolean => {
-    const words = normalize(query ?? '').split(/\s+/).filter(Boolean);
+    const words = normalize(query ?? '')
+        .split(/\s+/)
+        .filter(Boolean);
 
     if (words.length === 0) return true;
 

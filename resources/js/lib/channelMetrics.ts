@@ -147,10 +147,16 @@ const COUNTED_METRICS: readonly SeriesMetric[] = ['net_followers'];
 export type MetricDelta = { value: number; label: string };
 
 /** A count's change as the page labels it: "+7", "-3". */
-export const countDelta = (change: number): MetricDelta => ({ value: change, label: formatCountChange(change) });
+export const countDelta = (change: number): MetricDelta => ({
+    value: change,
+    label: formatCountChange(change),
+});
 
 /** A change as a percentage of the previous value, as the page labels it: "+8.5%". */
-export const percentDelta = (change: number): MetricDelta => ({ value: change, label: formatPercentChange(change) });
+export const percentDelta = (change: number): MetricDelta => ({
+    value: change,
+    label: formatPercentChange(change),
+});
 
 /**
  * The followers gained or lost over the period: the net new followers the
@@ -174,7 +180,10 @@ const followersDelta = (series: ChannelMetricSeries): MetricDelta | null => {
  * loss shrinking reads as a rise. Null for a rate, which has no previous
  * period, or when there is nothing to compare.
  */
-export const seriesDelta = (series: ChannelMetricSeries, metric: SeriesMetric): MetricDelta | null => {
+export const seriesDelta = (
+    series: ChannelMetricSeries,
+    metric: SeriesMetric,
+): MetricDelta | null => {
     if (metric === 'followers') {
         return followersDelta(series);
     }
@@ -247,8 +256,7 @@ export const seriesFor = (selection: Selection): SeriesSpec[] => {
 };
 
 export const isGrowthRate = (selection: Selection): boolean =>
-    selection.kind === 'preset' &&
-    selection.preset === 'follower_growth_rate';
+    selection.kind === 'preset' && selection.preset === 'follower_growth_rate';
 
 /**
  * The monthly growth rate in the shape the chart draws: one point per month, no previous period.
@@ -368,7 +376,8 @@ export const axisTickLabels = (
 ): string[] => {
     const values = Array.from(
         { length: AXIS_STEPS + 1 },
-        (_, step) => domain.min + (step / AXIS_STEPS) * (domain.max - domain.min),
+        (_, step) =>
+            domain.min + (step / AXIS_STEPS) * (domain.max - domain.min),
     );
     const rate = metrics.find(isPercentMetric);
 
@@ -466,10 +475,7 @@ export const bucketRangeLabel = (
     return weekLabel(bucket);
 };
 
-const direction = (
-    current: number,
-    previous: number,
-): InsightDirection => {
+const direction = (current: number, previous: number): InsightDirection => {
     if (previous === 0) {
         if (current === 0) {
             return 'flat';

@@ -67,7 +67,12 @@ export const otherMcpClient: McpClient = {
  */
 export const mcpAppLogos: McpAppLogo[] = [
     { id: 'claude-code', name: 'claude code', logo: ClaudeCode },
-    { id: 'cursor', name: 'cursor', logo: Cursor, logoClass: '[&_path]:fill-current!' },
+    {
+        id: 'cursor',
+        name: 'cursor',
+        logo: Cursor,
+        logoClass: '[&_path]:fill-current!',
+    },
     { id: 'codex', name: 'codex', logo: CodexOpenai },
     { id: 'gemini', name: 'gemini', logo: GeminiCli },
     { id: 'antigravity', name: 'antigravity', logo: AntigravityGoogle },
@@ -76,8 +81,17 @@ export const mcpAppLogos: McpAppLogo[] = [
     { id: 'open-webui', name: 'open webui', logo: OpenWebui },
     { id: 'opencode', name: 'opencode', logo: Opencode },
     { id: 'cherry-studio', name: 'cherry studio', logo: CherryStudio },
-    { id: 'composio', name: 'composio', logo: Composio, logoClass: '[&_path]:fill-current [&_path]:stroke-current' },
+    {
+        id: 'composio',
+        name: 'composio',
+        logo: Composio,
+        logoClass: '[&_path]:fill-current [&_path]:stroke-current',
+    },
     { id: 'glama', name: 'glama', logo: Glama },
     { id: 'hermes', name: 'hermes', logo: NousresearchHermes },
-    ...mcpClients.map((client) => ({ id: client.id, name: client.label.toLowerCase(), logo: client.logo })),
+    ...mcpClients.map((client) => ({
+        id: client.id,
+        name: client.label.toLowerCase(),
+        logo: client.logo,
+    })),
 ];

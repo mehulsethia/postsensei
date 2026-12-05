@@ -4,9 +4,10 @@ import Cursor from '@thesvg/vue/cursor';
 import Gemini from '@thesvg/vue/gemini';
 import Grok from '@thesvg/vue/grok';
 import OpenaiChatgpt from '@thesvg/vue/openai-chatgpt';
-import Openclaw from '@thesvg/vue/openclaw';
+import Openclaw from '@thesvg/vue/openclaw-moltbot-clawdbot';
 import type { Component } from 'vue';
 
+import { register } from '@/routes';
 import { Platform, type PlatformValue } from '@/types/platform';
 
 /**
@@ -14,6 +15,16 @@ import { Platform, type PlatformValue } from '@/types/platform';
  * DECISIONS.md 017 and 028). Every claim is something the app does today: no testimonials,
  * user counts or prices. The demos show sample content, written as a user's own posts.
  */
+/**
+ * Every sign-up from the marketing pages takes the 7-day trial with a card (`ft7d`, founder
+ * decision December 5, 2026), which is what makes "Start for $0" true: nothing is charged
+ * before day 8. The offer row must exist in each environment's database.
+ */
+export const SIGNUP_OFFER = 'ft7d';
+
+export const signupHref = (): string =>
+    register.url({ query: { offer: SIGNUP_OFFER } });
+
 export interface LandingSection {
     id: string;
     label: string;
@@ -30,6 +41,8 @@ export const LANDING_SECTIONS: LandingSection[] = [
 export interface LandingAgent {
     name: string;
     logo: Component;
+    /** Classes for a one-color logo drawn in white by its package, so it follows the text color. */
+    logoClass?: string;
 }
 
 /** The AIs the hero names and its demo switches between, one per pass. */
@@ -41,7 +54,8 @@ export const LANDING_AGENTS: LandingAgent[] = [
 /**
  * The names the hero headline cycles through on its own clock: AI agents in general first,
  * then agents that connect to PostSensei over MCP. Paperclip has no logo of its own here, so
- * it shows a paperclip.
+ * it shows a paperclip. OpenClaw uses the package's `openclaw-moltbot-clawdbot` artwork: its
+ * `openclaw` file holds only a gradient and draws nothing.
  */
 export const HERO_AGENTS: LandingAgent[] = [
     { name: 'AI agents', logo: IconRobot },
@@ -51,7 +65,11 @@ export const HERO_AGENTS: LandingAgent[] = [
     { name: 'Paperclip', logo: IconPaperclip },
     { name: 'Cursor', logo: Cursor },
     { name: 'Gemini', logo: Gemini },
-    { name: 'Grok', logo: Grok },
+    {
+        name: 'Grok',
+        logo: Grok,
+        logoClass: 'text-foreground [&_path]:fill-current',
+    },
 ];
 
 /** How long each name stays in the hero headline. */

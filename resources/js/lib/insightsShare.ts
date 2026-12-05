@@ -12,25 +12,34 @@ import {
     axisBucketLabel,
     bucketRangeLabel,
     type ChartMode,
-    formatSeriesValue,
-    type SeriesSpec,
     countDelta,
+    formatSeriesValue,
     type MetricDelta,
     seriesDelta,
+    type SeriesSpec,
     shownPeriod,
 } from '@/lib/channelMetrics';
-import { POSTING_ACTIVITY_STAT_ICONS, type PostingActivityStat, postingActivityMonths, postingActivityOffset } from '@/lib/postingActivity';
+import {
+    POSTING_ACTIVITY_STAT_ICONS,
+    postingActivityMonths,
+    postingActivityOffset,
+    type PostingActivityStat,
+} from '@/lib/postingActivity';
 import {
     periodFigure,
     type ShareChannel,
     type ShareLine,
     type ShareMetricOption,
-    type ShareSeries,
     type SharePoint,
+    type ShareSeries,
     type ShareShape,
     type ShareTile,
 } from '@/lib/shareCard';
-import { formatCountChange, formatFullNumber, formatNumberCompact } from '@/lib/utils';
+import {
+    formatCountChange,
+    formatFullNumber,
+    formatNumberCompact,
+} from '@/lib/utils';
 import type {
     AccountIdentityData,
     ChannelMetricSeries,
@@ -88,7 +97,11 @@ const sum = (values: number[]): number =>
  * it counts when the page is filtered to some ("2 – 31 Oct 2026 · 2 of 5
  * channels"), so the image and its post never pass a few channels off as all.
  */
-export const shareRangeLabel = (range: string, shown: number | null, total: number | undefined): string => {
+export const shareRangeLabel = (
+    range: string,
+    shown: number | null,
+    total: number | undefined,
+): string => {
     if (shown === null || !total) {
         return range;
     }
@@ -97,12 +110,17 @@ export const shareRangeLabel = (range: string, shown: number | null, total: numb
 };
 
 /** The post text for one metric across the workspace's channels. */
-const metricCaption = (replacements: { metric: string; value: string; range: string }): string =>
-    trans('analytics.share.caption_workspace', replacements);
+const metricCaption = (replacements: {
+    metric: string;
+    value: string;
+    range: string;
+}): string => trans('analytics.share.caption_workspace', replacements);
 
 /** Labels joined the way the reader's language lists them: "Posts and Followers". */
 const listOf = (labels: string[]): string =>
-    new Intl.ListFormat(activeLocale.value, { type: 'conjunction' }).format(labels);
+    new Intl.ListFormat(activeLocale.value, { type: 'conjunction' }).format(
+        labels,
+    );
 
 /** The Summary's numbers as one phrase in the reader's language: "Followers 1.2K, Posts 30 and Reach 5K". */
 const summaryList = (tiles: CaptionNumber[]): string =>
@@ -127,7 +145,10 @@ const summaryCaption = (
         return trans('analytics.share.caption_summary_workspace', replacements);
     }
 
-    return trans('analytics.share.caption_summary_channel', { ...replacements, channel });
+    return trans('analytics.share.caption_summary_channel', {
+        ...replacements,
+        channel,
+    });
 };
 
 /** An option with nothing drawn but what it is given, in the shape it names. */
@@ -186,7 +207,10 @@ const channelRows = <Account extends AccountIdentityData>(
     }));
 
 /** Each channel's count day by day, carrying its last known count over the days without a reading. */
-const carriedForward = (followers: Followers, key: string): (number | null)[] => {
+const carriedForward = (
+    followers: Followers,
+    key: string,
+): (number | null)[] => {
     let lastKnown: number | null = null;
 
     return followers.series.map((point) => {
@@ -201,7 +225,10 @@ const carriedForward = (followers: Followers, key: string): (number | null)[] =>
 };
 
 /** One line per channel in its color, ending in its avatar and latest count, like the page's Line view. */
-const followersLines = (followers: Followers, colors: Record<string, string>): ShareLine[] =>
+const followersLines = (
+    followers: Followers,
+    colors: Record<string, string>,
+): ShareLine[] =>
     followers.accounts.map((account) => {
         const values = carriedForward(followers, account.social_account_key);
 
@@ -215,7 +242,10 @@ const followersLines = (followers: Followers, colors: Record<string, string>): S
 
 /** The Line view's dates, the points the lines run over. */
 const followersDates = (followers: Followers): SharePoint[] =>
-    followers.series.map((point) => ({ label: date.formatMonthDay(point.date), value: null }));
+    followers.series.map((point) => ({
+        label: date.formatMonthDay(point.date),
+        value: null,
+    }));
 
 const followersPoints = (
     followers: Followers,
@@ -288,7 +318,11 @@ export const followersShareOption = (
 };
 
 /** One metric of the channel chart as the card draws it. */
-const chartSeries = (series: ChannelMetricSeries, spec: SeriesSpec, label: string): ShareSeries => {
+const chartSeries = (
+    series: ChannelMetricSeries,
+    spec: SeriesSpec,
+    label: string,
+): ShareSeries => {
     const current = series.totals.current[spec.metric];
     const previous = series.totals.previous[spec.metric];
 
@@ -298,8 +332,12 @@ const chartSeries = (series: ChannelMetricSeries, spec: SeriesSpec, label: strin
         color: spec.color,
         kind: spec.type,
         axis: spec.axis,
-        current: series.current.map((point) => point.values[spec.metric] ?? null),
-        previous: series.previous.map((point) => point.values[spec.metric] ?? null),
+        current: series.current.map(
+            (point) => point.values[spec.metric] ?? null,
+        ),
+        previous: series.previous.map(
+            (point) => point.values[spec.metric] ?? null,
+        ),
         figure: formatSeriesValue(current, spec.metric),
         previousFigure: formatSeriesValue(previous, spec.metric),
         change: seriesDelta(series, spec.metric),
@@ -307,7 +345,11 @@ const chartSeries = (series: ChannelMetricSeries, spec: SeriesSpec, label: strin
 };
 
 /** A metric's number for the post text over one period; `missing` when it has no value there, so the text leaves it out. */
-const captionNumber = (series: ChannelMetricSeries, metric: ShareSeries, period: PublicationPeriod): CaptionNumber => ({
+const captionNumber = (
+    series: ChannelMetricSeries,
+    metric: ShareSeries,
+    period: PublicationPeriod,
+): CaptionNumber => ({
     label: metric.label,
     figure: periodFigure(metric, period),
     missing: series.totals[period][metric.metric] == null,
@@ -325,14 +367,21 @@ export const channelChartShareOption = (
     channel: string,
     range: string,
 ): ShareMetricOption => {
-    const drawn = specs.map((spec) => chartSeries(series, spec, labels[spec.metric]));
+    const drawn = specs.map((spec) =>
+        chartSeries(series, spec, labels[spec.metric]),
+    );
     const period = shownPeriod(mode);
-    const numbers = drawn.map((metric) => captionNumber(series, metric, period));
+    const numbers = drawn.map((metric) =>
+        captionNumber(series, metric, period),
+    );
 
     return shareOption({
         key: 'channel',
         label: listOf(drawn.map((metric) => metric.label)),
-        points: series[period].map((point) => ({ label: axisBucketLabel(point, series.resolution), value: null })),
+        points: series[period].map((point) => ({
+            label: axisBucketLabel(point, series.resolution),
+            value: null,
+        })),
         shape: 'combo',
         series: drawn,
         chartMode: mode,
@@ -355,7 +404,10 @@ export const summaryShareOption = (
     });
 
 /** The Posts card's columns over time, each split by channel in its color. */
-const postsOverTime = (posts: Posts, colors: Record<string, string>): SharePoint[] =>
+const postsOverTime = (
+    posts: Posts,
+    colors: Record<string, string>,
+): SharePoint[] =>
     posts.buckets.map((bucket) => ({
         label: bucketRangeLabel(bucket, posts.resolution),
         value: bucket.total,
@@ -365,7 +417,11 @@ const postsOverTime = (posts: Posts, colors: Record<string, string>): SharePoint
         })),
     }));
 
-const postsPoints = (posts: Posts, mode: PostsChartMode, colors: Record<string, string>): SharePoint[] => {
+const postsPoints = (
+    posts: Posts,
+    mode: PostsChartMode,
+    colors: Record<string, string>,
+): SharePoint[] => {
     if (mode === 'stacked') {
         return postsOverTime(posts, colors);
     }
@@ -394,7 +450,8 @@ export const postsShareOption = (
 };
 
 /** A number of days as the posting activity card prints it: "9 days". */
-const streakDays = (count: number): string => transChoice('analytics.posting_activity.days', count);
+const streakDays = (count: number): string =>
+    transChoice('analytics.posting_activity.days', count);
 
 /**
  * The post text for the posting activity, a sentence that fits the moment:
@@ -408,18 +465,33 @@ const postingActivityCaption = (activity: PostingActivity): string => {
     };
 
     if (activity.current_streak === 0) {
-        return transChoice('analytics.share.caption_posting_activity.no_streak', activity.total, replacements);
+        return transChoice(
+            'analytics.share.caption_posting_activity.no_streak',
+            activity.total,
+            replacements,
+        );
     }
 
     if (activity.current_streak === activity.best_streak) {
-        return transChoice('analytics.share.caption_posting_activity.record_streak', activity.total, replacements);
+        return transChoice(
+            'analytics.share.caption_posting_activity.record_streak',
+            activity.total,
+            replacements,
+        );
     }
 
-    return transChoice('analytics.share.caption_posting_activity.on_streak', activity.total, replacements);
+    return transChoice(
+        'analytics.share.caption_posting_activity.on_streak',
+        activity.total,
+        replacements,
+    );
 };
 
 /** A number of the posting activity card, which always has a value. */
-const activityTile = (stat: PostingActivityStat, figure: string): ShareTile => ({
+const activityTile = (
+    stat: PostingActivityStat,
+    figure: string,
+): ShareTile => ({
     label: trans(`analytics.posting_activity.${stat}`),
     figure,
     missing: false,
@@ -428,7 +500,9 @@ const activityTile = (stat: PostingActivityStat, figure: string): ShareTile => (
 });
 
 /** The posting activity card: the streaks and posts as the card prints them, and the year's grid. */
-export const postingActivityShareOption = (activity: PostingActivity): ShareMetricOption => {
+export const postingActivityShareOption = (
+    activity: PostingActivity,
+): ShareMetricOption => {
     const offset = postingActivityOffset(activity.days);
     const tiles = [
         activityTile('current_streak', streakDays(activity.current_streak)),

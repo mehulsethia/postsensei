@@ -8,7 +8,6 @@ import {
 import { start } from '@/routes/app/integrations/google';
 import { claim } from '@/routes/app/integrations/google/returns';
 
-
 export type GoogleMediaSource = 'google_drive' | 'google_photos';
 
 export interface GoogleSignIn<T> {

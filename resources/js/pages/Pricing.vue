@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { IconArrowRight, IconCheck } from '@tabler/icons-vue';
 import { ref } from 'vue';
 
@@ -7,6 +7,7 @@ import LandingFaq from '@/components/landing/LandingFaq.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 import LandingHeader from '@/components/landing/LandingHeader.vue';
 import { Button } from '@/components/ui/button';
+import { signupHref } from '@/lib/landing';
 import {
     PLAN_HIGHLIGHTS,
     PRICING_FAQ,
@@ -15,7 +16,6 @@ import {
     type PricingInterval,
     type PricingPlan,
 } from '@/lib/pricing';
-import { register } from '@/routes';
 
 /** The plans of the hosted service at `/pricing` (English only, DECISIONS.md 017). */
 defineProps<{
@@ -59,7 +59,7 @@ const billingNote = (plan: PricingPlan): string => {
         return `${plan.yearly} billed yearly`;
     }
 
-    return 'Billed monthly, cancel anytime';
+    return '7 days free, then billed monthly';
 };
 
 const planCardClass = (plan: PricingPlan): string => {
@@ -190,10 +190,10 @@ const intervalTestId = (value: PricingInterval): string =>
                                 class="mt-8 w-full"
                                 :variant="planButtonVariant(plan)"
                             >
-                                <Link :href="register()">
-                                    Get started
+                                <a :href="signupHref()">
+                                    Start for $0
                                     <IconArrowRight class="size-4" />
-                                </Link>
+                                </a>
                             </Button>
 
                             <ul class="mt-8 space-y-3 text-sm">

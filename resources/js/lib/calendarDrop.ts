@@ -133,11 +133,7 @@ const instantInHour = (
     return later.isBefore(start.add(1, 'hour')) ? later : undefined;
 };
 
-const isInHourOf = (
-    post: PostCard,
-    at: string,
-    timezone: string,
-): boolean => {
+const isInHourOf = (post: PostCard, at: string, timezone: string): boolean => {
     if (!post.scheduled_at) {
         return false;
     }

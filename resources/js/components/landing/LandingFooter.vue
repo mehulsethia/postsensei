@@ -1,17 +1,24 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
 import { IconArrowRight } from '@tabler/icons-vue';
 
 import AppLogo from '@/components/AppLogo.vue';
 import PlatformBrandIcon from '@/components/PlatformBrandIcon.vue';
 import { Button } from '@/components/ui/button';
 import dayjs from '@/dayjs';
+import {
+    FOOTER_ACCOUNT,
+    FOOTER_COLUMNS,
+    type FooterColumn,
+    type FooterLink,
+    type FooterPage,
+} from '@/lib/footer';
 import { filled } from '@/lib/helpers';
-import { LANDING_AGENTS, LANDING_SECTIONS, NETWORKS } from '@/lib/landing';
-import { login, pricing, register } from '@/routes';
+import { LANDING_AGENTS, NETWORKS, signupHref } from '@/lib/landing';
+import { login, pricing } from '@/routes';
 import { home } from '@/routes/app';
+import { show as legal } from '@/routes/legal';
 
-/** The closing call to action, the footer links and the wordmark the page ends on. */
+/** The closing call to action, the footer columns and the wordmark the page ends on. */
 const props = defineProps<{
     sourceCodeUrl: string;
     docsUrl: string;
@@ -23,11 +30,102 @@ const CTA_NETWORKS = NETWORKS.slice(0, 6);
 
 const year = dayjs().year();
 
-const hasPrivacy = filled(props.privacyUrl);
-const hasTerms = filled(props.termsUrl);
+const pageHref = (page: FooterPage): string | null => {
+    if (page === 'pricing') {
+        return pricing.url();
+    }
 
-/** A section of the landing page, reached from any page that shows this footer. */
-const sectionHref = (id: string): string => `${home.url()}#${id}`;
+    if (page === 'legal') {
+        return legal.url();
+    }
+
+    if (page === 'login') {
+        return login.url();
+    }
+
+    if (page === 'register') {
+        return signupHref();
+    }
+
+    if (page === 'source') {
+        return props.sourceCodeUrl;
+    }
+
+    if (page === 'privacy') {
+        return presentUrl(props.privacyUrl);
+    }
+
+    return presentUrl(props.termsUrl);
+};
+
+const presentUrl = (url: string): string | null => {
+    if (filled(url)) {
+        return url;
+    }
+
+    return null;
+};
+
+/** Where a footer link goes, or null for a page not built yet. */
+const linkHref = (link: FooterLink): string | null => {
+    if (link.docs !== undefined) {
+        return `${props.docsUrl.replace(/\/+$/, '')}/${link.docs}`;
+    }
+
+    if (filled(link.section)) {
+        return `${home.url()}#${link.section}`;
+    }
+
+    if (filled(link.page)) {
+        return pageHref(link.page);
+    }
+
+    return null;
+};
+
+const hasHref = (link: FooterLink): boolean => linkHref(link) !== null;
+
+const anchorHref = (link: FooterLink): string | undefined => {
+    const href = linkHref(link);
+
+    if (href === null) {
+        return undefined;
+    }
+
+    return href;
+};
+
+/** The Account links sit under Resources, as one column. */
+const showsAccount = (column: FooterColumn): boolean =>
+    column.title === 'Resources';
+
+const isExternal = (link: FooterLink): boolean => link.page === 'source';
+
+const linkTarget = (link: FooterLink): string | undefined => {
+    if (isExternal(link)) {
+        return '_blank';
+    }
+
+    return undefined;
+};
+
+const linkRel = (link: FooterLink): string | undefined => {
+    if (isExternal(link)) {
+        return 'noopener noreferrer';
+    }
+
+    return undefined;
+};
+
+const linkTestId = (link: FooterLink): string | undefined => {
+    if (isExternal(link)) {
+        return 'landing-source-footer';
+    }
+
+    return undefined;
+};
+
+const columnLabel = (column: FooterColumn): string => column.title;
 </script>
 
 <template>
@@ -70,105 +168,92 @@ const sectionHref = (id: string): string => `${home.url()}#${id}`;
                     size="lg"
                     class="bg-primary-strong text-primary-strong-foreground hover:bg-primary-strong/90"
                 >
-                    <Link
-                        :href="register()"
+                    <a
+                        :href="signupHref()"
                         data-testid="landing-get-started-footer"
                     >
-                        Get started
+                        Start for $0
                         <IconArrowRight class="size-4" />
-                    </Link>
+                    </a>
                 </Button>
             </div>
         </div>
 
-        <div class="mx-auto max-w-6xl px-3 pt-16">
+        <div class="mx-auto max-w-7xl px-3 pt-16">
             <div
-                class="grid gap-10 text-sm sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]"
+                class="grid gap-10 text-sm sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(6,1fr)]"
             >
-                <div>
+                <div class="sm:col-span-2 md:col-span-4 lg:col-span-1">
                     <AppLogo class="text-xl" />
-                    <p class="mt-3 max-w-xs text-muted-foreground">
-                        Write, plan and publish as yourself, with the AI you
-                        already use.
+                    <p
+                        class="mt-3 max-w-xs leading-relaxed text-muted-foreground"
+                    >
+                        Your personal brand, run with the AI you already use.
+                        Plan once, post everywhere, in your own voice.
                     </p>
                 </div>
 
-                <nav aria-label="Product">
-                    <p class="font-semibold">Product</p>
-                    <ul class="mt-3 space-y-2 text-muted-foreground">
-                        <li
-                            v-for="section in LANDING_SECTIONS"
-                            :key="section.id"
-                        >
+                <nav
+                    v-for="column in FOOTER_COLUMNS"
+                    :key="column.title"
+                    :aria-label="columnLabel(column)"
+                >
+                    <p class="font-semibold">{{ column.title }}</p>
+                    <ul class="mt-3 space-y-2.5 text-muted-foreground">
+                        <li v-for="link in column.links" :key="link.label">
                             <a
-                                :href="sectionHref(section.id)"
-                                class="hover:text-foreground"
-                                >{{ section.label }}</a
+                                v-if="hasHref(link)"
+                                :href="anchorHref(link)"
+                                :target="linkTarget(link)"
+                                :rel="linkRel(link)"
+                                :data-testid="linkTestId(link)"
+                                class="inline-flex items-center gap-2 transition-colors hover:text-foreground"
                             >
-                        </li>
-                        <li>
-                            <Link
-                                :href="pricing()"
-                                class="hover:text-foreground"
-                                >Pricing</Link
-                            >
+                                <PlatformBrandIcon
+                                    v-if="link.platform"
+                                    :platform="link.platform"
+                                    colored
+                                    class="size-4 shrink-0"
+                                />
+                                {{ link.label }}
+                            </a>
+                            <span v-else class="inline-flex items-center gap-2">
+                                <PlatformBrandIcon
+                                    v-if="link.platform"
+                                    :platform="link.platform"
+                                    colored
+                                    class="size-4 shrink-0"
+                                />
+                                {{ link.label }}
+                            </span>
                         </li>
                     </ul>
-                </nav>
 
-                <nav aria-label="Resources">
-                    <p class="font-semibold">Resources</p>
-                    <ul class="mt-3 space-y-2 text-muted-foreground">
-                        <li>
-                            <a :href="docsUrl" class="hover:text-foreground"
-                                >Documentation</a
+                    <template v-if="showsAccount(column)">
+                        <p class="mt-8 font-semibold">
+                            {{ FOOTER_ACCOUNT.title }}
+                        </p>
+                        <ul class="mt-3 space-y-2.5 text-muted-foreground">
+                            <li
+                                v-for="link in FOOTER_ACCOUNT.links"
+                                :key="link.label"
                             >
-                        </li>
-                        <li>
-                            <a
-                                :href="sourceCodeUrl"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="hover:text-foreground"
-                                data-testid="landing-source-footer"
-                                >Source code</a
-                            >
-                        </li>
-                        <li v-if="hasPrivacy">
-                            <a :href="privacyUrl" class="hover:text-foreground"
-                                >Privacy</a
-                            >
-                        </li>
-                        <li v-if="hasTerms">
-                            <a :href="termsUrl" class="hover:text-foreground"
-                                >Terms</a
-                            >
-                        </li>
-                    </ul>
-                </nav>
-
-                <nav aria-label="Account">
-                    <p class="font-semibold">Account</p>
-                    <ul class="mt-3 space-y-2 text-muted-foreground">
-                        <li>
-                            <Link :href="login()" class="hover:text-foreground"
-                                >Log in</Link
-                            >
-                        </li>
-                        <li>
-                            <Link
-                                :href="register()"
-                                class="hover:text-foreground"
-                                >Sign up</Link
-                            >
-                        </li>
-                    </ul>
+                                <a
+                                    :href="anchorHref(link)"
+                                    class="transition-colors hover:text-foreground"
+                                    >{{ link.label }}</a
+                                >
+                            </li>
+                        </ul>
+                    </template>
                 </nav>
             </div>
 
-            <p class="mt-14 text-xs text-muted-foreground">
+            <div
+                class="mt-14 border-t border-border pt-6 text-xs text-muted-foreground"
+            >
                 © {{ year }} PostSensei. Open source under AGPL-3.0.
-            </p>
+            </div>
         </div>
 
         <p

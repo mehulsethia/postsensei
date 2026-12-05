@@ -20,7 +20,14 @@ const innerTangent = (before: Point, point: Point, after: Point): number => {
     const rightSlope = (after.y - point.y) / right;
     const weighted = (leftSlope * right + rightSlope * left) / (left + right);
 
-    return (slopeSign(leftSlope) + slopeSign(rightSlope)) * Math.min(Math.abs(leftSlope), Math.abs(rightSlope), MONOTONE.blend * Math.abs(weighted)) || 0;
+    return (
+        (slopeSign(leftSlope) + slopeSign(rightSlope)) *
+            Math.min(
+                Math.abs(leftSlope),
+                Math.abs(rightSlope),
+                MONOTONE.blend * Math.abs(weighted),
+            ) || 0
+    );
 };
 
 /** d3's `slope2`: an end point's tangent, from its segment's slope and the tangent at the segment's other end. */
@@ -31,11 +38,14 @@ const endTangent = (from: Point, to: Point, neighbour: number): number => {
         return neighbour;
     }
 
-    return (MONOTONE.handle * (to.y - from.y) / width - neighbour) / 2;
+    return ((MONOTONE.handle * (to.y - from.y)) / width - neighbour) / 2;
 };
 
 /** The line through the points as a monotone cubic, d3's `curveMonotoneX` the page's charts use. */
-export const traceMonotone = (context: CanvasRenderingContext2D, points: Point[]): void => {
+export const traceMonotone = (
+    context: CanvasRenderingContext2D,
+    points: Point[],
+): void => {
     context.beginPath();
 
     if (points.length === 0) {

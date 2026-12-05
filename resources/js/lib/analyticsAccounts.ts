@@ -9,7 +9,10 @@ import { channelName } from '@/types/channel';
 export const accountLabel = (
     account: Pick<AccountIdentityData, 'username' | 'name' | 'platform'>,
 ): string => {
-    const name = channelName({ display_name: account.name, username: account.username });
+    const name = channelName({
+        display_name: account.name,
+        username: account.username,
+    });
 
     if (name) {
         return name;

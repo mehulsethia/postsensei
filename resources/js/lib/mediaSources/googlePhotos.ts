@@ -4,7 +4,6 @@ import dayjs from '@/dayjs';
 import { signInWithGoogle } from '@/lib/mediaSources/googleSignIn';
 import { destroy, show } from '@/routes/app/media/google-photos/sessions';
 
-
 export interface GooglePhotosPick {
     sessionId: string;
 }

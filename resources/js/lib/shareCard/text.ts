@@ -23,7 +23,11 @@ export const writeText = (
 };
 
 /** The width of the widest of `texts` in `font`. */
-export const widest = (context: CanvasRenderingContext2D, texts: string[], font: string): number => {
+export const widest = (
+    context: CanvasRenderingContext2D,
+    texts: string[],
+    font: string,
+): number => {
     context.font = font;
 
     return Math.max(0, ...texts.map((text) => context.measureText(text).width));
@@ -42,9 +46,15 @@ export const ellipsise = (
         return text;
     }
 
-    const characters = Array.from(new Intl.Segmenter().segment(text), (piece) => piece.segment);
+    const characters = Array.from(
+        new Intl.Segmenter().segment(text),
+        (piece) => piece.segment,
+    );
 
-    while (characters.length > 1 && context.measureText(`${characters.join('')}…`).width > limit) {
+    while (
+        characters.length > 1 &&
+        context.measureText(`${characters.join('')}…`).width > limit
+    ) {
         characters.pop();
     }
 
