@@ -1,4 +1,6 @@
-import { Platform, type PlatformValue } from '@/types/platform';
+import { type AgentSlug, MARKETING_AGENTS } from '@/lib/agents';
+import { MARKETING_NETWORKS, type NetworkSlug } from '@/lib/networks';
+import type { PlatformValue } from '@/types/platform';
 
 /**
  * The marketing footer's columns (English only, like the landing page). A link names where it
@@ -7,6 +9,8 @@ import { Platform, type PlatformValue } from '@/types/platform';
  */
 export type FooterPage =
     | 'pricing'
+    | 'agents'
+    | 'networks'
     | 'legal'
     | 'privacy'
     | 'terms'
@@ -20,6 +24,8 @@ export interface FooterLink {
     section?: string;
     page?: FooterPage;
     platform?: PlatformValue;
+    agent?: AgentSlug;
+    network?: NetworkSlug;
 }
 
 export interface FooterColumn {
@@ -45,80 +51,26 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     {
         title: 'Channels',
         links: [
-            {
-                label: 'LinkedIn',
-                platform: Platform.LinkedIn,
-                docs: 'platforms/linkedin',
-            },
-            {
-                label: 'Threads',
-                platform: Platform.Threads,
-                docs: 'platforms/threads',
-            },
-            {
-                label: 'X (Twitter)',
-                platform: Platform.X,
-                docs: 'platforms/x-twitter',
-            },
-            {
-                label: 'Instagram',
-                platform: Platform.Instagram,
-                docs: 'platforms/instagram',
-            },
-            {
-                label: 'Facebook',
-                platform: Platform.Facebook,
-                docs: 'platforms/facebook',
-            },
-            {
-                label: 'YouTube',
-                platform: Platform.YouTube,
-                docs: 'platforms/youtube',
-            },
-            {
-                label: 'TikTok',
-                platform: Platform.TikTok,
-                docs: 'platforms/tiktok',
-            },
-            {
-                label: 'Pinterest',
-                platform: Platform.Pinterest,
-                docs: 'platforms/pinterest',
-            },
-            {
-                label: 'Bluesky',
-                platform: Platform.Bluesky,
-                docs: 'platforms/bluesky',
-            },
-            {
-                label: 'Mastodon',
-                platform: Platform.Mastodon,
-                docs: 'platforms/mastodon',
-            },
-            {
-                label: 'Discord',
-                platform: Platform.Discord,
-                docs: 'platforms/discord',
-            },
-            {
-                label: 'Telegram',
-                platform: Platform.Telegram,
-                docs: 'platforms/telegram',
-            },
-            {
-                label: 'Google Business Profile',
-                platform: Platform.GoogleBusiness,
-            },
+            ...MARKETING_NETWORKS.map(
+                (network): FooterLink => ({
+                    label: network.name,
+                    platform: network.platform,
+                    network: network.slug,
+                }),
+            ),
+            { label: 'All networks', page: 'networks' },
         ],
     },
     {
         title: 'AI Agents',
         links: [
-            { label: 'OpenClaw' },
-            { label: 'Hermes Agent' },
-            { label: 'Paperclip' },
-            { label: 'NanoClaw' },
-            { label: 'Grok' },
+            ...MARKETING_AGENTS.map(
+                (agent): FooterLink => ({
+                    label: agent.name,
+                    agent: agent.slug,
+                }),
+            ),
+            { label: 'All AI agents', page: 'agents' },
         ],
     },
     {

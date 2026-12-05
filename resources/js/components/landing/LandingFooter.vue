@@ -15,8 +15,10 @@ import {
 import { filled } from '@/lib/helpers';
 import { LANDING_AGENTS, NETWORKS, signupHref } from '@/lib/landing';
 import { login, pricing } from '@/routes';
+import { show as agentShow, index as agentsIndex } from '@/routes/agents';
 import { home } from '@/routes/app';
 import { show as legal } from '@/routes/legal';
+import { show as networkShow, index as networksIndex } from '@/routes/networks';
 
 /** The closing call to action, the footer columns and the wordmark the page ends on. */
 const props = defineProps<{
@@ -33,6 +35,14 @@ const year = dayjs().year();
 const pageHref = (page: FooterPage): string | null => {
     if (page === 'pricing') {
         return pricing.url();
+    }
+
+    if (page === 'networks') {
+        return networksIndex.url();
+    }
+
+    if (page === 'agents') {
+        return agentsIndex.url();
     }
 
     if (page === 'legal') {
@@ -70,6 +80,14 @@ const presentUrl = (url: string): string | null => {
 const linkHref = (link: FooterLink): string | null => {
     if (link.docs !== undefined) {
         return `${props.docsUrl.replace(/\/+$/, '')}/${link.docs}`;
+    }
+
+    if (filled(link.network)) {
+        return networkShow.url(link.network);
+    }
+
+    if (filled(link.agent)) {
+        return agentShow.url(link.agent);
     }
 
     if (filled(link.section)) {

@@ -3,12 +3,14 @@ import { Link } from '@inertiajs/vue3';
 import { IconChevronsRight } from '@tabler/icons-vue';
 
 import AppLogo from '@/components/AppLogo.vue';
+import LandingAgentsMenu from '@/components/landing/LandingAgentsMenu.vue';
+import LandingNetworksMenu from '@/components/landing/LandingNetworksMenu.vue';
 import { Button } from '@/components/ui/button';
 import { LANDING_SECTIONS, signupHref } from '@/lib/landing';
 import { login, pricing } from '@/routes';
 import { home } from '@/routes/app';
 
-/** The landing page's floating top bar: the logo, the sections, pricing and the way in. */
+/** The marketing pages' floating top bar: the logo, the sections, the networks, the AI agents, pricing and the way in. */
 
 /** A section of the landing page, reached from any page that shows this header. */
 const sectionHref = (id: string): string => `${home.url()}#${id}`;
@@ -30,19 +32,21 @@ const sectionHref = (id: string): string => `${home.url()}#${id}`;
             </Link>
 
             <nav
-                class="hidden flex-1 items-center justify-center gap-6 text-sm text-muted-foreground lg:flex"
+                class="hidden flex-1 items-center justify-center gap-5 text-sm text-muted-foreground lg:flex"
                 aria-label="Sections"
             >
                 <a
                     v-for="section in LANDING_SECTIONS"
                     :key="section.id"
                     :href="sectionHref(section.id)"
-                    class="rounded-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    class="hidden rounded-sm whitespace-nowrap transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring xl:inline"
                     >{{ section.label }}</a
                 >
+                <LandingNetworksMenu />
+                <LandingAgentsMenu />
                 <Link
                     :href="pricing()"
-                    class="rounded-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    class="rounded-sm whitespace-nowrap transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     data-testid="landing-pricing-link"
                     >Pricing</Link
                 >

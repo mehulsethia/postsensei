@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\Analytics\ExportFormat;
+use App\Http\Controllers\AgentPageController;
 use App\Http\Controllers\App\ApiKeyController;
 use App\Http\Controllers\App\BillingController;
 use App\Http\Controllers\App\BrandBrainController;
@@ -101,6 +102,7 @@ use App\Http\Controllers\Auth\YouTubeController;
 use App\Http\Controllers\FaviconController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\NetworkPageController;
 use App\Http\Controllers\PricingController;
 use App\Http\Middleware\App\EnsureAccountReady;
 use App\Http\Middleware\App\EnsureHasWorkspace;
@@ -110,6 +112,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingController::class)->name('app.home');
 Route::get('pricing', PricingController::class)->name('pricing');
+Route::get('agents', [AgentPageController::class, 'index'])->name('agents.index');
+Route::get('agents/{agent}', [AgentPageController::class, 'show'])->name('agents.show');
+Route::get('channels', [NetworkPageController::class, 'index'])->name('networks.index');
+Route::get('channels/{network}', [NetworkPageController::class, 'show'])->name('networks.show');
 Route::get('legal/{page?}', LegalController::class)->where('page', '[a-z0-9-]+')->name('legal.show');
 
 Route::middleware(['auth'])->group(function () {

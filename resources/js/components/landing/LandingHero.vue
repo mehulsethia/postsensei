@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
 import { IconArrowRight } from '@tabler/icons-vue';
 import Google from '@thesvg/vue/google';
 import { useIntervalFn, usePreferredReducedMotion } from '@vueuse/core';
@@ -8,23 +7,20 @@ import { computed, ref } from 'vue';
 import LandingAgentDemo from '@/components/landing/LandingAgentDemo.vue';
 import PlatformBrandIcon from '@/components/PlatformBrandIcon.vue';
 import { Button } from '@/components/ui/button';
-import { useSocialSignupQuery } from '@/composables/useSocialSignupQuery';
+import { useGoogleSignup } from '@/composables/landing/useGoogleSignup';
 import {
     FLOATING_NETWORKS,
     HERO_AGENT_INTERVAL_MS,
     HERO_AGENTS,
     type LandingAgent,
-    SIGNUP_OFFER,
     signupHref,
 } from '@/lib/landing';
-import { redirect as googleRedirect } from '@/routes/auth/google';
 
 /**
  * The first screen: the promise, with the headline cycling through the AI agents that work
  * with PostSensei, network tiles floating around, and the desktop where the AI plans a week in
  * PostSensei. A visitor who prefers reduced motion keeps "AI agents".
  */
-const page = usePage();
 const agentIndex = ref(0);
 const headlineIndex = ref(0);
 const reducedMotion = usePreferredReducedMotion();
@@ -43,17 +39,7 @@ const nextHeadlineAgent = (): void => {
 
 useIntervalFn(nextHeadlineAgent, HERO_AGENT_INTERVAL_MS);
 
-const googleEnabled = computed((): boolean =>
-    Boolean(page.props.googleAuthEnabled),
-);
-
-const signupQuery = useSocialSignupQuery(() => null);
-
-const googleUrl = computed((): string =>
-    googleRedirect.url({
-        query: { ...signupQuery.value, offer: SIGNUP_OFFER },
-    }),
-);
+const { googleEnabled, googleUrl } = useGoogleSignup();
 
 const floatStyle = (delay: string): Record<string, string> => ({
     animationDelay: delay,

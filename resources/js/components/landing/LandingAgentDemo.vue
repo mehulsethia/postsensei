@@ -52,6 +52,14 @@ const RAIL_CHANNELS = [
 
 const TYPE_DELAY_MS = 22;
 
+const props = withDefaults(
+    defineProps<{
+        /** The AIs the demo switches between, one per pass; an agent page passes its own. */
+        agents?: LandingAgent[];
+    }>(),
+    { agents: () => LANDING_AGENTS },
+);
+
 const agentIndex = defineModel<number>('agent', { required: true });
 
 const root = ref<HTMLElement | null>(null);
@@ -63,8 +71,7 @@ const postsShown = ref(0);
 const done = ref(false);
 
 const agent = computed(
-    (): LandingAgent =>
-        LANDING_AGENTS[agentIndex.value % LANDING_AGENTS.length],
+    (): LandingAgent => props.agents[agentIndex.value % props.agents.length],
 );
 
 const isTyping = computed((): boolean => {
@@ -127,7 +134,7 @@ const chipClass = (index: number): string => {
 };
 
 const agentTabClass = (index: number): string => {
-    if (index === agentIndex.value % LANDING_AGENTS.length) {
+    if (index === agentIndex.value % props.agents.length) {
         return 'bg-muted text-foreground';
     }
 
@@ -199,7 +206,7 @@ const scene = async (isCurrent: () => boolean): Promise<void> => {
         return;
     }
 
-    agentIndex.value = (agentIndex.value + 1) % LANDING_AGENTS.length;
+    agentIndex.value = (agentIndex.value + 1) % props.agents.length;
 };
 
 const pickAgent = (index: number): void => {
@@ -231,14 +238,18 @@ useDemoPlayback(root, scene, showFinal);
             <IconChevronRight class="size-4 text-muted-foreground" />
             <div class="ml-auto flex items-center gap-1">
                 <button
-                    v-for="(item, index) in LANDING_AGENTS"
+                    v-for="(item, index) in agents"
                     :key="item.name"
                     type="button"
                     class="flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors"
                     :class="agentTabClass(index)"
                     @click="pickAgent(index)"
                 >
-                    <component :is="item.logo" class="size-3.5" />
+                    <component
+                        :is="item.logo"
+                        class="size-3.5"
+                        :class="item.logoClass"
+                    />
                     {{ item.name }}
                 </button>
             </div>
@@ -280,6 +291,7 @@ useDemoPlayback(root, scene, showFinal);
                         <component
                             :is="agent.logo"
                             class="mt-0.5 size-4 shrink-0"
+                            :class="agent.logoClass"
                         />
                         <p>Here is your week, written in your voice.</p>
                     </div>
