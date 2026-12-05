@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import PlatformBrandIcon from '@/components/PlatformBrandIcon.vue';
-import { AUDIENCES } from '@/lib/landing';
+import { useComingSoon } from '@/composables/useComingSoon';
+import { AUDIENCES, type Audience } from '@/lib/landing';
+import type { PlatformValue } from '@/types/platform';
 
 /** Who PostSensei is for, as four tinted cards with the networks each one lives on. */
+const { availableOf } = useComingSoon();
+
+/** The audience's networks PostSensei publishes to today. */
+const audiencePlatforms = (audience: Audience): PlatformValue[] =>
+    availableOf(audience.platforms);
 </script>
 
 <template>
@@ -26,7 +33,7 @@ import { AUDIENCES } from '@/lib/landing';
             >
                 <div class="flex -space-x-2">
                     <span
-                        v-for="platform in audience.platforms"
+                        v-for="platform in audiencePlatforms(audience)"
                         :key="platform"
                         class="flex size-12 items-center justify-center rounded-2xl border-2 border-white bg-card shadow-sm"
                     >

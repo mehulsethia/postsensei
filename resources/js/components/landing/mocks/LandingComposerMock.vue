@@ -27,8 +27,8 @@ const showsThread = computed((): boolean => props.active === 1);
 
 const showsApproval = computed((): boolean => props.active === 2);
 
-const isX = (version: NetworkVersion): boolean =>
-    version.platform === Platform.X;
+const isThreadVersion = (version: NetworkVersion): boolean =>
+    version.platform === Platform.Bluesky;
 
 const showsPoll = (version: NetworkVersion): boolean => {
     if (!showsThread.value) {
@@ -43,7 +43,7 @@ const showsThreadSteps = (version: NetworkVersion): boolean => {
         return false;
     }
 
-    return isX(version);
+    return isThreadVersion(version);
 };
 
 const versionStyle = (index: number): Record<string, string> => ({

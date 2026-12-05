@@ -12,6 +12,16 @@ Last updated December 2, 2026. The founder accepted Phases 0 and 1 and authorize
 
 Recent changes are documentation, shared agent entry points and a scoped ignore exception for the documentation directory. Phase 1 carries forward those records. [Founder handoff](USER_HANDOFF.md)
 
+## Coming-soon networks (December 5, 2026)
+
+- Networks are released one by one. A network whose `*_ENABLED` flag is false on Cloud is "Coming soon" (`Platform::comingSoon()`, shared as the `comingSoonPlatforms` once prop; never on a self-hosted install). Turning the flag on releases it everywhere at once.
+- In the app, the connect grid shows each one as a dashed card with a translated "Coming soon" badge (`channels.coming_soon`, 16 locales) that cannot be picked.
+- On the marketing pages, a "Coming soon" pill appears in the networks menu, on the networks page and its cards, in the footer and in the network page's hero (with a note). The network FAQ answers, the composer and inbox lines, the analytics count and the Instagram repurpose list are built from the list (`useComingSoon()`, `answerFor` / `bodyFor`). Sample mocks use only live networks.
+- Google Business Profile is retired on Cloud (founder decision December 5, 2026): `GOOGLE_BUSINESS_ENABLED=false`, never listed as coming soon, no network page (`/channels/google-business-profile` is 404) and gone from every marketing list. Its backend code stays.
+- Static copy to restore when the network ships: the LinkedIn page's tagline, title, intro and first-comment lines (now profile only, until `linkedin-page` is on).
+- Production `.env` must set `X_ENABLED`, `TIKTOK_ENABLED`, `YOUTUBE_ENABLED`, `PINTEREST_ENABLED`, `TELEGRAM_ENABLED`, `DISCORD_ENABLED` and `GOOGLE_BUSINESS_ENABLED` to `false` (`LINKEDIN_PAGE_ENABLED` already is). LinkedIn, Threads, Instagram, Facebook, Bluesky and Mastodon stay live (the last two need no app credentials).
+- Tests: Feature (networks, agents, single-line copy, localization parity, Unit) 2312 passed; Browser (networks, connect dialog, agents, landing) 34 passed. Lint, types, Pint and the build are clean.
+
 ## Social network pages (December 5, 2026)
 
 Modelled on TryPost's `/channels` pages and rewritten for PostSensei (English only). `/channels` groups the 13 networks with their formats, then one post per network, analytics and an FAQ; `/channels/{network}` is one template: hero with formats and a scheduled-post preview, the network's own features (settings mock, points), analytics (only the 9 networks with a collector, listing the metrics that collector reads), posting times, Repurpose (not on X or Google Business Profile, as on TryPost), a "let your AI run it" band linking to the agent pages, an FAQ and the other networks. Slugs are `App\Enums\Landing\NetworkPage` (`networks.index` / `networks.show` at `/channels`, no clash with the app's `channels/{account}/…` routes); copy is `resources/js/lib/networks.ts`. Formats, limits and media counts were checked against `ContentType` and `Platform`. The header gained a "Social Networks" menu; the landing's section links now show from `xl` so the header no longer wraps at 1024px. The footer's Channels column links the pages instead of the docs. LinkedIn copy names Company Pages, which need `LINKEDIN_PAGE_ENABLED` (off locally until LinkedIn approves the Community Management API).

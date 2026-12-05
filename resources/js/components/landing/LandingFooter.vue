@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { IconArrowRight } from '@tabler/icons-vue';
+import { computed } from 'vue';
 
 import AppLogo from '@/components/AppLogo.vue';
 import PlatformBrandIcon from '@/components/PlatformBrandIcon.vue';
 import { Button } from '@/components/ui/button';
+import { useComingSoon } from '@/composables/useComingSoon';
 import dayjs from '@/dayjs';
 import {
     FOOTER_ACCOUNT,
@@ -28,7 +30,23 @@ const props = defineProps<{
     termsUrl: string;
 }>();
 
-const CTA_NETWORKS = NETWORKS.slice(0, 6);
+const { availableOf, isComingSoon } = useComingSoon();
+
+/** Six networks PostSensei publishes to today, for the closing call to action. */
+const ctaNetworks = computed(() => availableOf(NETWORKS).slice(0, 6));
+
+/** A channel link to a network PostSensei does not publish to yet. */
+const linkIsComingSoon = (link: FooterLink): boolean => {
+    if (link.network === undefined) {
+        return false;
+    }
+
+    if (link.platform === undefined) {
+        return false;
+    }
+
+    return isComingSoon(link.platform);
+};
 
 const year = dayjs().year();
 
@@ -160,7 +178,7 @@ const columnLabel = (column: FooterColumn): string => column.title;
                     <component :is="agent.logo" class="size-7" />
                 </span>
                 <span
-                    v-for="network in CTA_NETWORKS"
+                    v-for="network in ctaNetworks"
                     :key="network"
                     class="flex size-14 items-center justify-center rounded-2xl border-2 border-primary bg-card shadow-md"
                 >
@@ -234,6 +252,11 @@ const columnLabel = (column: FooterColumn): string => column.title;
                                     class="size-4 shrink-0"
                                 />
                                 {{ link.label }}
+                                <span
+                                    v-if="linkIsComingSoon(link)"
+                                    class="text-xs text-muted-foreground/70"
+                                    >Soon</span
+                                >
                             </a>
                             <span v-else class="inline-flex items-center gap-2">
                                 <PlatformBrandIcon

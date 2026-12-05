@@ -45,6 +45,7 @@ return [
         ],
     ],
 
+    'coming_soon' => 'Yakında',
     'platforms' => [
         'linkedin' => 'Sayfa veya profil',
         'x' => 'Profil',

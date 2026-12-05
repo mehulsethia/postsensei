@@ -461,3 +461,23 @@ test('closing the network list does not ask for confirmation', function () {
         ->assertMissing('@connect-channel-exit-confirm')
         ->assertNoJavaScriptErrors();
 });
+
+test('a network switched off shows in the grid as coming soon and cannot be picked', function () {
+    config([
+        'trypost.self_hosted' => false,
+        'trypost.platforms.x.enabled' => false,
+    ]);
+    $user = connectDialogAdmin();
+    subscribeAccount($user->account);
+    $this->actingAs($user);
+
+    $page = visit(route('app.workspace.channels'));
+    waitFor($page, '@channels-empty-connect');
+    $page->click('@channels-empty-connect');
+    waitFor($page, '@coming-soon-channel-x');
+
+    $page->assertMissing('@connect-channel-x')
+        ->assertPresent('@connect-channel-linkedin')
+        ->assertMissing('@coming-soon-channel-linkedin-page')
+        ->assertNoJavaScriptErrors();
+});

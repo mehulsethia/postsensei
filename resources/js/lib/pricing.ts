@@ -43,7 +43,7 @@ export const PRICING_PLANS: PricingPlan[] = [
 export const PLAN_HIGHLIGHTS: string[] = [
     'Unlimited social accounts and posts',
     'Unlimited team members, with approvals',
-    'All 13 networks, LinkedIn and Threads first',
+    'Every network, and each new one as it ships',
     'Brand Brain: your voice, stories and facts',
     'Connect Claude, ChatGPT or any MCP agent',
     'Remix, carousels, Saved and the media library',

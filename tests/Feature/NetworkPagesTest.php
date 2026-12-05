@@ -47,3 +47,44 @@ test('the network pages copy covers exactly the networks with a page', function 
 
     expect($matches[1])->toEqualCanonicalizing(array_column(NetworkPage::cases(), 'value'));
 });
+
+test('networks switched off are shared as coming soon', function () {
+    config([
+        'trypost.landing.enabled' => true,
+        'trypost.self_hosted' => false,
+        'trypost.platforms.x.enabled' => false,
+        'trypost.platforms.linkedin-page.enabled' => false,
+    ]);
+
+    $this->get(route('networks.show', NetworkPage::X))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('comingSoonPlatforms', fn ($platforms): bool => collect($platforms)->contains('x')
+                && collect($platforms)->contains('linkedin-page')
+                && ! collect($platforms)->contains('linkedin')));
+});
+
+test('a self-hosted install never shows a network as coming soon', function () {
+    config([
+        'trypost.landing.enabled' => true,
+        'trypost.self_hosted' => true,
+        'trypost.platforms.x.enabled' => false,
+    ]);
+
+    $this->get(route('networks.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('comingSoonPlatforms', []));
+});
+
+test('google business profile is never announced and has no page', function () {
+    config([
+        'trypost.landing.enabled' => true,
+        'trypost.self_hosted' => false,
+        'trypost.platforms.google_business.enabled' => false,
+    ]);
+
+    $this->get(route('networks.show', 'google-business-profile'))->assertNotFound();
+
+    $this->get(route('networks.index'))
+        ->assertInertia(fn ($page) => $page->where('comingSoonPlatforms', fn ($platforms): bool => ! collect($platforms)->contains('google_business')));
+});

@@ -45,6 +45,7 @@ return [
         ],
     ],
 
+    'coming_soon' => 'Binnenkort',
     'platforms' => [
         'linkedin' => 'Pagina of profiel',
         'x' => 'Profiel',

@@ -6,12 +6,15 @@ import {
     IconPlus,
 } from '@tabler/icons-vue';
 import Google from '@thesvg/vue/google';
+import { computed } from 'vue';
 
 import AppLogo from '@/components/AppLogo.vue';
+import ComingSoonPill from '@/components/landing/ComingSoonPill.vue';
 import NetworkTile from '@/components/landing/networks/NetworkTile.vue';
 import PlatformBrandIcon from '@/components/PlatformBrandIcon.vue';
 import { Button } from '@/components/ui/button';
 import { useGoogleSignup } from '@/composables/landing/useGoogleSignup';
+import { useComingSoon } from '@/composables/useComingSoon';
 import { signupHref } from '@/lib/landing';
 import type { MarketingNetwork } from '@/lib/networks';
 
@@ -19,9 +22,20 @@ import type { MarketingNetwork } from '@/lib/networks';
  * A network page's first screen: the network and PostSensei side by side, the promise, the
  * ways in, the formats PostSensei publishes there, and a scheduled post in its preview.
  */
-defineProps<{
+const props = defineProps<{
     network: MarketingNetwork;
 }>();
+
+const { isComingSoon } = useComingSoon();
+
+const comingSoon = computed((): boolean =>
+    isComingSoon(props.network.platform),
+);
+
+const comingSoonNote = computed(
+    (): string =>
+        `PostSensei does not publish to ${props.network.name} yet. Start today with your other networks, and ${props.network.name} shows up in your account the day it ships.`,
+);
 
 const { googleEnabled, googleUrl } = useGoogleSignup();
 </script>
@@ -47,6 +61,13 @@ const { googleEnabled, googleUrl } = useGoogleSignup();
                         <AppLogo variant="mark" />
                     </span>
                 </div>
+                <div
+                    v-if="comingSoon"
+                    class="mt-6 flex justify-center"
+                    data-testid="network-coming-soon"
+                >
+                    <ComingSoonPill />
+                </div>
                 <h1
                     class="mt-8 text-[clamp(2.4rem,6vw,4.6rem)] leading-[0.98] font-bold tracking-[-0.045em] text-balance"
                     data-testid="network-hero-title"
@@ -57,6 +78,13 @@ const { googleEnabled, googleUrl } = useGoogleSignup();
                     class="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl"
                 >
                     {{ network.intro }}
+                </p>
+                <p
+                    v-if="comingSoon"
+                    class="mx-auto mt-4 max-w-2xl rounded-2xl bg-card/70 px-5 py-3 text-base leading-relaxed"
+                    data-testid="network-coming-soon-note"
+                >
+                    {{ comingSoonNote }}
                 </p>
 
                 <div

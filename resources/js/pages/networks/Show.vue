@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import { IconArrowDown, IconArrowRight, IconRepeat } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
+import ComingSoonPill from '@/components/landing/ComingSoonPill.vue';
 import LandingFaq from '@/components/landing/LandingFaq.vue';
 import LandingFeature from '@/components/landing/LandingFeature.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
@@ -13,6 +14,8 @@ import NetworkPanel from '@/components/landing/networks/NetworkPanel.vue';
 import NetworkPoints from '@/components/landing/networks/NetworkPoints.vue';
 import NetworkTile from '@/components/landing/networks/NetworkTile.vue';
 import PlatformBrandIcon from '@/components/PlatformBrandIcon.vue';
+import { useComingSoon } from '@/composables/useComingSoon';
+import { getPlatformLabel } from '@/composables/usePlatformLogo';
 import { filled } from '@/lib/helpers';
 import {
     findNetwork,
@@ -100,16 +103,27 @@ const repurposeHeading = computed((): string => {
 });
 
 /** Instagram is the source, so its page sends Reels to other networks. */
-const REPURPOSE_FROM_INSTAGRAM = [
-    { platform: Platform.TikTok, name: 'TikTok' },
-    { platform: Platform.YouTube, name: 'YouTube' },
-    { platform: Platform.Threads, name: 'Threads' },
+/** Where an Instagram Reel can go; only the networks live today are shown. */
+const REPURPOSE_FROM_INSTAGRAM: PlatformValue[] = [
+    Platform.TikTok,
+    Platform.YouTube,
+    Platform.Threads,
+    Platform.Facebook,
+    Platform.LinkedIn,
 ];
+
+const { availableOf, availableNames, isComingSoon } = useComingSoon();
+
+const networkIsComingSoon = (network: MarketingNetwork): boolean =>
+    isComingSoon(network.platform);
 
 const repurposeDestinations = computed(
     (): { platform: PlatformValue; name: string }[] => {
         if (current.value.platform === Platform.Instagram) {
-            return REPURPOSE_FROM_INSTAGRAM;
+            return availableOf(REPURPOSE_FROM_INSTAGRAM).map((platform) => ({
+                platform,
+                name: getPlatformLabel(platform),
+            }));
         }
 
         return [{ platform: current.value.platform, name: current.value.name }];
@@ -118,7 +132,7 @@ const repurposeDestinations = computed(
 
 const repurposeBody = computed((): string => {
     if (current.value.platform === Platform.Instagram) {
-        return "PostSensei watches your Instagram for new Reels and sends each one to TikTok, YouTube and the other channels you pick, on its own or as a draft. A caption over a network's limit is fitted to it.";
+        return `PostSensei watches your Instagram for new Reels and sends each one to ${availableNames(REPURPOSE_FROM_INSTAGRAM)} or the other channels you pick, on its own or as a draft. A caption over a network's limit is fitted to it.`;
     }
 
     return `PostSensei watches your Instagram or Facebook for new Reels and sends each one to ${current.value.name} and the other channels you pick, on its own or as a draft. A caption over a network's limit is fitted to it.`;
@@ -387,9 +401,12 @@ const networkTestId = (network: MarketingNetwork): string =>
                                 class="size-10"
                             />
                             <span class="min-w-0">
-                                <span class="block font-semibold">{{
-                                    network.name
-                                }}</span>
+                                <span
+                                    class="flex items-center gap-2 font-semibold"
+                                    >{{ network.name }}
+                                    <ComingSoonPill
+                                        v-if="networkIsComingSoon(network)"
+                                /></span>
                                 <span
                                     class="block text-sm text-muted-foreground"
                                     >{{ network.tagline }}</span

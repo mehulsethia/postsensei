@@ -1,4 +1,10 @@
-import type { FaqEntry } from '@/lib/landing';
+import type { ComingSoon } from '@/composables/useComingSoon';
+import { blank } from '@/lib/helpers';
+import {
+    type FaqEntry,
+    networkListAnswer,
+    networksAnswer,
+} from '@/lib/landing';
 import { Platform, type PlatformValue } from '@/types/platform';
 
 /**
@@ -20,8 +26,7 @@ export type NetworkSlug =
     | 'mastodon'
     | 'pinterest'
     | 'discord'
-    | 'telegram'
-    | 'google-business-profile';
+    | 'telegram';
 
 export type NetworkGroup =
     | 'video'
@@ -37,7 +42,7 @@ export interface NetworkGroupInfo {
 
 /** The index page's groups, in order. */
 export const NETWORK_GROUPS: NetworkGroupInfo[] = [
-    { key: 'professional', title: 'Professional and local' },
+    { key: 'professional', title: 'Professional' },
     { key: 'conversation', title: 'Text and conversation' },
     { key: 'photos', title: 'Photos and Reels' },
     { key: 'video', title: 'Video' },
@@ -90,12 +95,12 @@ export const MARKETING_NETWORKS: MarketingNetwork[] = [
         slug: 'linkedin',
         name: 'LinkedIn',
         platform: Platform.LinkedIn,
-        tagline: 'Personal profiles and company pages',
+        tagline: 'Your personal profile, Pages soon',
         group: 'professional',
         formats: ['Post', 'Document', 'First comment'],
-        title: 'LinkedIn scheduler for profiles and Pages',
+        title: 'LinkedIn scheduler for your profile',
         headline: 'Schedule LinkedIn posts in your own voice, with your AI.',
-        intro: 'Plan posts with photos, a video or a PDF for your profile and the Company Pages you manage. Your AI writes them from your Brand Brain, and PostSensei publishes them on time.',
+        intro: 'Plan posts with photos, a video or a PDF for your LinkedIn profile. Your AI writes them from your Brand Brain, and PostSensei publishes them on time.',
         sample: 'A customer told me today our onboarding felt "like a friend set it up." We used to measure activation. Now we also ask: did it feel human?',
         features: [
             {
@@ -115,10 +120,10 @@ export const MARKETING_NETWORKS: MarketingNetwork[] = [
             },
             {
                 heading: 'Add a first comment to every post',
-                body: 'Put the link or the extra detail in a first comment. PostSensei posts it from the same profile or Page right after the post goes live.',
+                body: 'Put the link or the extra detail in a first comment. PostSensei posts it from your profile right after the post goes live.',
                 points: [
                     'Posted right after the post',
-                    'From the same profile or Page',
+                    'From the same profile',
                     'Shown under the post in the preview',
                 ],
                 panelTitle: 'First comment',
@@ -155,6 +160,7 @@ export const MARKETING_NETWORKS: MarketingNetwork[] = [
             {
                 question: 'Can I post to my profile and to Company Pages?',
                 answer: 'Yes. Connect your profile and the Company Pages you manage, and schedule to each one, from PostSensei or from your AI.',
+                answerFor: (comingSoon) => linkedInPagesAnswer(comingSoon),
             },
             {
                 question: 'What can a LinkedIn post carry?',
@@ -162,7 +168,7 @@ export const MARKETING_NETWORKS: MarketingNetwork[] = [
             },
             {
                 question: 'Can I add a first comment?',
-                answer: 'Yes. Add one comment to the post and PostSensei publishes it from the same profile or Page right after the post.',
+                answer: 'Yes. Add one comment to the post and PostSensei publishes it from the same profile right after the post.',
             },
             {
                 question: 'Does PostSensei show LinkedIn analytics?',
@@ -866,72 +872,6 @@ export const MARKETING_NETWORKS: MarketingNetwork[] = [
             OFFICIAL_API('Discord'),
         ],
     },
-    {
-        slug: 'google-business-profile',
-        name: 'Google Business Profile',
-        platform: Platform.GoogleBusiness,
-        tagline: 'Schedule Local Posts and offers',
-        group: 'professional',
-        formats: ["What's New", 'Offer', 'Event'],
-        title: 'Google Business Profile scheduler for posts, offers and events',
-        headline:
-            'Schedule posts, offers and events on Google Business Profile, with your AI.',
-        intro: 'Plan updates, offers and events for each location, preview them, and let PostSensei or your AI publish them to Google Search and Maps on time.',
-        sample: 'Open late this Friday for our spring launch. Come say hi.',
-        features: [
-            {
-                heading: 'Schedule offers',
-                body: 'Give an offer its dates, a coupon code, a link and terms. Google adds a View offer button.',
-                points: [
-                    'Start and end dates',
-                    'Coupon code, link and terms',
-                    'Shown on Search and Maps',
-                ],
-                panelTitle: 'Offer',
-                panel: [
-                    { label: 'Title', value: 'Spring launch: 20% off' },
-                    { label: 'Dates', value: 'Mar 1 – Mar 15' },
-                    { label: 'Coupon', value: 'SPRING20' },
-                ],
-            },
-            {
-                heading: 'Promote your events',
-                body: 'Add the event with its dates and a button such as Book, Order online, Buy, Learn more, Sign up or Call now.',
-                points: [
-                    'A title up to 58 characters',
-                    'Start and end, with or without times',
-                    'A button on What’s New posts and events',
-                ],
-                panelTitle: 'Event',
-                panel: [
-                    { label: 'Title', value: 'Friday open evening' },
-                    { label: 'When', value: 'Fri 18:00 – 21:00' },
-                    { label: 'Button', value: 'Sign up' },
-                ],
-            },
-        ],
-        metrics: null,
-        repurpose: false,
-        faq: [
-            {
-                question: 'Can I post to my Google Business Profile?',
-                answer: 'Yes, to every location you connect. Each one has its own queue.',
-            },
-            {
-                question: 'Which kinds of posts can I schedule?',
-                answer: "What's New posts, offers and events.",
-            },
-            {
-                question: 'Can I add a button?',
-                answer: "Yes, on What's New posts and events. Offers get Google's View offer button.",
-            },
-            {
-                question: 'Why is my post "In review by Google"?',
-                answer: 'Google reviews posts before they go live. PostSensei shows the review and tells you if Google rejects a post.',
-            },
-            OFFICIAL_API('Google'),
-        ],
-    },
 ];
 
 export const findNetwork = (slug: string): MarketingNetwork => {
@@ -987,10 +927,53 @@ export const SAMPLE_QUEUE: { day: string; times: string[] }[] = [
     { day: 'Sun', times: [] },
 ];
 
+/** Whether Company Pages can be scheduled yet (`linkedin-page` in the coming-soon list). */
+const linkedInPagesAnswer = (comingSoon: ComingSoon): string => {
+    if (comingSoon.isComingSoon(Platform.LinkedInPage)) {
+        return 'Your profile, today. Company Pages are coming soon: once they ship, you connect the Pages you manage and schedule to each one, from PostSensei or from your AI.';
+    }
+
+    return 'Yes. Connect your profile and the Company Pages you manage, and schedule to each one, from PostSensei or from your AI.';
+};
+
+/** Which networks have analytics today, which are coming, and which publish only. */
+const analyticsAnswer = (comingSoon: ComingSoon): string => {
+    const withAnalytics = networksWithAnalytics().map((item) => item.platform);
+    const publishOnly = MARKETING_NETWORKS.filter(
+        (item) => item.metrics === null,
+    ).map((item) => item.platform);
+
+    return [
+        networkListAnswer(withAnalytics, comingSoon, 'Analytics come with'),
+        ...publishOnlySentence(comingSoon.availableOf(publishOnly), comingSoon),
+    ].join(' ');
+};
+
+/** "LinkedIn is publish only for now." for the live networks without analytics, or nothing. */
+const publishOnlySentence = (
+    platforms: PlatformValue[],
+    comingSoon: ComingSoon,
+): string[] => {
+    if (blank(platforms)) {
+        return [];
+    }
+
+    if (platforms.length === 1) {
+        return [
+            `${comingSoon.availableNames(platforms)} is publish only for now.`,
+        ];
+    }
+
+    return [
+        `${comingSoon.availableNames(platforms)} are publish only for now.`,
+    ];
+};
+
 export const NETWORK_INDEX_FAQ: FaqEntry[] = [
     {
         question: 'Which social networks does PostSensei publish to?',
-        answer: 'LinkedIn, X, Threads, Instagram, Facebook, Pinterest, YouTube, TikTok, Bluesky, Mastodon, Telegram, Discord and Google Business Profile. Connect each account once.',
+        answer: 'LinkedIn, X, Threads, Instagram, Facebook, Pinterest, YouTube, TikTok, Bluesky, Mastodon, Telegram and Discord. Connect each account once.',
+        answerFor: networksAnswer,
     },
     {
         question: 'Can I publish the same post to several networks?',
@@ -1002,7 +985,8 @@ export const NETWORK_INDEX_FAQ: FaqEntry[] = [
     },
     {
         question: 'Which networks have analytics?',
-        answer: 'Instagram, Facebook, Threads, X, Pinterest, YouTube, TikTok, Bluesky and Mastodon. LinkedIn, Discord, Telegram and Google Business Profile are publish only for now.',
+        answer: 'Instagram, Facebook, Threads, X, Pinterest, YouTube, TikTok, Bluesky and Mastodon. LinkedIn, Discord and Telegram are publish only for now.',
+        answerFor: (comingSoon) => analyticsAnswer(comingSoon),
     },
     {
         question: 'Are all networks in every plan?',

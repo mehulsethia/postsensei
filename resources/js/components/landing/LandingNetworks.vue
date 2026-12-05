@@ -1,12 +1,28 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+
 import PlatformBrandIcon from '@/components/PlatformBrandIcon.vue';
+import { useComingSoon } from '@/composables/useComingSoon';
 import { getPlatformLabel } from '@/composables/usePlatformLogo';
 import { NETWORKS } from '@/lib/landing';
 
 /**
- * Every network PostSensei publishes to, as a row that drifts sideways. The row is drawn twice
- * so the loop has no seam; the copy is hidden from screen readers.
+ * Every network PostSensei publishes to, as a row that drifts sideways, the ones still coming
+ * marked "Soon". The row is drawn twice so the loop has no seam; the copy is hidden from
+ * screen readers.
  */
+const { availableOf, isComingSoon } = useComingSoon();
+
+const heading = computed((): string => {
+    const available = availableOf(NETWORKS).length;
+
+    if (available === NETWORKS.length) {
+        return `Publishes to ${available} networks`;
+    }
+
+    return `Publishes to ${available} networks, with more coming soon`;
+});
+
 const COPIES: { id: string; hidden: boolean }[] = [
     { id: 'shown', hidden: false },
     { id: 'loop', hidden: true },
@@ -23,7 +39,7 @@ const COPIES: { id: string; hidden: boolean }[] = [
             id="landing-networks-title"
             class="text-center text-sm font-medium text-muted-foreground"
         >
-            Publishes to 13 networks
+            {{ heading }}
         </p>
         <div
             class="mt-6 flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
@@ -45,6 +61,11 @@ const COPIES: { id: string; hidden: boolean }[] = [
                         class="size-6"
                     />
                     {{ getPlatformLabel(network) }}
+                    <span
+                        v-if="isComingSoon(network)"
+                        class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                        >Soon</span
+                    >
                 </li>
             </ul>
         </div>

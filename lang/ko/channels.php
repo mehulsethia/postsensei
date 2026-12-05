@@ -45,6 +45,7 @@ return [
         ],
     ],
 
+    'coming_soon' => '곧 출시',
     'platforms' => [
         'linkedin' => '페이지 또는 프로필',
         'x' => '프로필',

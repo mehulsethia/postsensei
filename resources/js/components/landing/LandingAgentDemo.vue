@@ -45,9 +45,9 @@ const RAIL_ICONS_AFTER: Component[] = [IconInbox, IconTrendingUp, IconRepeat];
 
 const RAIL_CHANNELS = [
     Platform.LinkedIn,
-    Platform.X,
     Platform.Threads,
     Platform.Instagram,
+    Platform.Facebook,
 ];
 
 const TYPE_DELAY_MS = 22;

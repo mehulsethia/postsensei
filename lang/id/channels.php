@@ -45,6 +45,7 @@ return [
         ],
     ],
 
+    'coming_soon' => 'Segera hadir',
     'platforms' => [
         'linkedin' => 'Halaman atau Profil',
         'x' => 'Profil',

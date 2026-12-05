@@ -45,6 +45,7 @@ return [
         ],
     ],
 
+    'coming_soon' => '近日公開',
     'platforms' => [
         'linkedin' => 'ページまたはプロフィール',
         'x' => 'プロフィール',

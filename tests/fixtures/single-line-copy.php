@@ -94,6 +94,7 @@ return [
     'calendar.reschedule.custom_time.confirm' => 26,
     'calendar.reschedule.custom_time.dont_show_again' => 21,
     'calendar.title' => 10,
+    'channels.coming_soon' => 12,
     'channels.description' => 43,
     'channels.goal_dialog.description' => 57,
     'channels.link_facebook_page' => 35,

@@ -1,14 +1,28 @@
 <script setup lang="ts">
 import { IconPlus } from '@tabler/icons-vue';
+import { computed } from 'vue';
 
-import { FAQ, type FaqEntry } from '@/lib/landing';
+import { useComingSoon } from '@/composables/useComingSoon';
+import { FAQ, faqAnswer, type FaqEntry } from '@/lib/landing';
 
-/** Questions people ask before signing up, each one opening in place. */
-withDefaults(
+/**
+ * Questions people ask before signing up, each one opening in place. An entry with `answerFor`
+ * builds its answer from the coming-soon list, so it stays true as each network ships.
+ */
+const props = withDefaults(
     defineProps<{
         entries?: FaqEntry[];
     }>(),
     { entries: () => FAQ },
+);
+
+const comingSoon = useComingSoon();
+
+const shownEntries = computed((): FaqEntry[] =>
+    props.entries.map((entry) => ({
+        ...entry,
+        answer: faqAnswer(entry, comingSoon),
+    })),
 );
 
 const entryTestId = (index: number): string => `landing-faq-entry-${index}`;
@@ -32,7 +46,7 @@ const questionTestId = (index: number): string =>
 
         <div class="border-t border-foreground">
             <details
-                v-for="(entry, index) in entries"
+                v-for="(entry, index) in shownEntries"
                 :key="entry.question"
                 class="group border-b border-border"
                 :data-testid="entryTestId(index)"

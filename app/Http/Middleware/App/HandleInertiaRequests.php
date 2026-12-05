@@ -99,6 +99,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::shareOnce($request),
             'connectablePlatforms' => fn (): array => SocialPlatform::connectableOptions(),
+            'comingSoonPlatforms' => fn (): array => SocialPlatform::comingSoon(),
             'contentTypeMediaRules' => fn (): array => ContentType::mediaRulesForFrontend(),
             'defaultCropPresets' => fn (): array => ContentType::defaultCropPresets(),
             'plans' => function (): array {

@@ -8,8 +8,10 @@ import LandingAgentDemo from '@/components/landing/LandingAgentDemo.vue';
 import PlatformBrandIcon from '@/components/PlatformBrandIcon.vue';
 import { Button } from '@/components/ui/button';
 import { useGoogleSignup } from '@/composables/landing/useGoogleSignup';
+import { useComingSoon } from '@/composables/useComingSoon';
 import {
     FLOATING_NETWORKS,
+    type FloatingNetwork,
     HERO_AGENT_INTERVAL_MS,
     HERO_AGENTS,
     type LandingAgent,
@@ -21,6 +23,13 @@ import {
  * with PostSensei, network tiles floating around, and the desktop where the AI plans a week in
  * PostSensei. A visitor who prefers reduced motion keeps "AI agents".
  */
+const { isComingSoon } = useComingSoon();
+
+/** Only the networks PostSensei publishes to today float around the hero. */
+const floatingNetworks = computed((): FloatingNetwork[] =>
+    FLOATING_NETWORKS.filter((network) => !isComingSoon(network.platform)),
+);
+
 const agentIndex = ref(0);
 const headlineIndex = ref(0);
 const reducedMotion = usePreferredReducedMotion();
@@ -59,7 +68,7 @@ const floatStyle = (delay: string): Record<string, string> => ({
                 aria-hidden="true"
             >
                 <span
-                    v-for="network in FLOATING_NETWORKS"
+                    v-for="network in floatingNetworks"
                     :key="network.platform"
                     class="landing-float absolute hidden size-16 items-center justify-center rounded-2xl border border-white bg-card shadow-[0_14px_30px_-14px_rgb(22_22_22/0.35)] xl:flex"
                     :class="network.position"

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { IconArrowRight } from '@tabler/icons-vue';
+import { computed } from 'vue';
 
+import ComingSoonPill from '@/components/landing/ComingSoonPill.vue';
 import NetworkTile from '@/components/landing/networks/NetworkTile.vue';
 import PlatformBrandIcon from '@/components/PlatformBrandIcon.vue';
 import {
@@ -12,11 +14,22 @@ import {
     NavigationMenuList,
     NavigationMenuTrigger,
 } from '@/components/ui/navigation-menu';
+import { useComingSoon } from '@/composables/useComingSoon';
 import { MARKETING_NETWORKS, type MarketingNetwork } from '@/lib/networks';
 import { show as networkShow, index as networksIndex } from '@/routes/networks';
 
 /** The header's "Social Networks" menu: every network page, and a way to all of them. */
-const PROMO_NETWORKS = MARKETING_NETWORKS.slice(0, 4);
+const { isComingSoon } = useComingSoon();
+
+/** Four networks PostSensei publishes to today, for the promo card. */
+const promoNetworks = computed((): MarketingNetwork[] =>
+    MARKETING_NETWORKS.filter(
+        (network) => !isComingSoon(network.platform),
+    ).slice(0, 4),
+);
+
+const networkIsComingSoon = (network: MarketingNetwork): boolean =>
+    isComingSoon(network.platform);
 
 const networkHref = (network: MarketingNetwork): string =>
     networkShow.url(network.slug);
@@ -56,9 +69,15 @@ const networkTestId = (network: MarketingNetwork): string =>
                                         />
                                         <span class="min-w-0">
                                             <span
-                                                class="block font-medium text-foreground"
-                                                >{{ network.name }}</span
-                                            >
+                                                class="flex items-center gap-2 font-medium text-foreground"
+                                                >{{ network.name }}
+                                                <ComingSoonPill
+                                                    v-if="
+                                                        networkIsComingSoon(
+                                                            network,
+                                                        )
+                                                    "
+                                            /></span>
                                             <span
                                                 class="block text-xs text-muted-foreground"
                                                 >{{ network.tagline }}</span
@@ -76,7 +95,7 @@ const networkTestId = (network: MarketingNetwork): string =>
                             >
                                 <span class="flex gap-1.5" aria-hidden="true">
                                     <span
-                                        v-for="network in PROMO_NETWORKS"
+                                        v-for="network in promoNetworks"
                                         :key="network.slug"
                                         class="flex size-8 items-center justify-center rounded-lg bg-card"
                                     >

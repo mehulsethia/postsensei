@@ -45,6 +45,7 @@ return [
         ],
     ],
 
+    'coming_soon' => '即将推出',
     'platforms' => [
         'linkedin' => '主页或个人资料',
         'x' => '个人资料',

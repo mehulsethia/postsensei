@@ -7,6 +7,8 @@ import OpenaiChatgpt from '@thesvg/vue/openai-chatgpt';
 import Openclaw from '@thesvg/vue/openclaw-moltbot-clawdbot';
 import type { Component } from 'vue';
 
+import type { ComingSoon } from '@/composables/useComingSoon';
+import { blank } from '@/lib/helpers';
 import { register } from '@/routes';
 import { Platform, type PlatformValue } from '@/types/platform';
 
@@ -150,7 +152,7 @@ export const DEMO_POSTS: DemoPost[] = [
         title: 'What one customer call taught me about onboarding',
     },
     {
-        platform: Platform.X,
+        platform: Platform.Bluesky,
         day: 1,
         slot: 1,
         time: 'Tue 12:00',
@@ -216,18 +218,49 @@ export const AUDIENCES: Audience[] = [
         description:
             'A workspace per brand, and nothing goes out until someone approves it.',
         tint: 'bg-landing-sage',
-        platforms: [
-            Platform.Facebook,
-            Platform.Pinterest,
-            Platform.GoogleBusiness,
-        ],
+        platforms: [Platform.Facebook, Platform.Pinterest, Platform.LinkedIn],
     },
 ];
 
 export interface AccordionItem {
     title: string;
     body: string;
+    /** Builds the body from the coming-soon list, so it names only networks that work today. */
+    bodyFor?: (comingSoon: ComingSoon) => string;
 }
+
+/** The body to show: built from the coming-soon list when the item has a builder. */
+export const accordionBody = (
+    item: AccordionItem,
+    comingSoon: ComingSoon,
+): string => {
+    if (item.bodyFor === undefined) {
+        return item.body;
+    }
+
+    return item.bodyFor(comingSoon);
+};
+
+const THREAD_NETWORKS: PlatformValue[] = [
+    Platform.X,
+    Platform.Bluesky,
+    Platform.Mastodon,
+];
+
+const POLL_NETWORKS: PlatformValue[] = [
+    Platform.X,
+    Platform.Mastodon,
+    Platform.Threads,
+];
+
+const INBOX_NETWORKS: PlatformValue[] = [
+    Platform.X,
+    Platform.Threads,
+    Platform.Bluesky,
+    Platform.Mastodon,
+    Platform.Facebook,
+    Platform.Instagram,
+];
 
 export const BRAND_BRAIN_ITEMS: AccordionItem[] = [
     {
@@ -296,11 +329,13 @@ export const BRAND_ENTRIES: BrandEntry[] = [
 export const COMPOSER_ITEMS: AccordionItem[] = [
     {
         title: 'Every network in its own format',
-        body: 'One idea becomes a long LinkedIn post, an X thread and a short Threads post. Your AI can write each version for you.',
+        body: 'One idea becomes a long LinkedIn post, a Bluesky thread and a short Threads post. Your AI can write each version for you.',
     },
     {
         title: 'Threads, polls and first comments',
         body: 'Threads on X, Bluesky and Mastodon, polls on X, Mastodon and Threads, and a first comment on LinkedIn.',
+        bodyFor: (comingSoon) =>
+            `Threads on ${comingSoon.availableNames(THREAD_NETWORKS)}, polls on ${comingSoon.availableNames(POLL_NETWORKS)}, and a first comment on LinkedIn.`,
     },
     {
         title: 'Approval before publishing',
@@ -324,8 +359,8 @@ export const COMPOSER_VERSIONS: NetworkVersion[] = [
         text: 'A customer told me today our onboarding felt "like a friend set it up." We used to measure activation. Now we also ask: did it feel human?',
     },
     {
-        platform: Platform.X,
-        label: 'X thread, 1 of 3',
+        platform: Platform.Bluesky,
+        label: 'Bluesky thread, 1 of 3',
         text: 'The best onboarding feedback I ever got was 7 words long. 🧵',
     },
     {
@@ -422,6 +457,8 @@ export const CALENDAR_ITEMS: AccordionItem[] = [
     {
         title: 'One inbox for replies',
         body: 'Read and answer comments and replies from X, Threads, Bluesky, Mastodon, Facebook and Instagram in one place.',
+        bodyFor: (comingSoon) =>
+            `Read and answer comments and replies from ${comingSoon.availableNames(INBOX_NETWORKS)} in one place.`,
     },
 ];
 
@@ -453,7 +490,7 @@ export const CALENDAR_CHIPS: CalendarChip[] = [
         item: 1,
     },
     {
-        platform: Platform.TikTok,
+        platform: Platform.Facebook,
         day: 0,
         row: 3,
         time: '15:05',
@@ -461,7 +498,7 @@ export const CALENDAR_CHIPS: CalendarChip[] = [
         item: 1,
     },
     {
-        platform: Platform.X,
+        platform: Platform.Bluesky,
         day: 1,
         row: 1,
         time: '12:00',
@@ -477,7 +514,7 @@ export const CALENDAR_CHIPS: CalendarChip[] = [
         item: 2,
     },
     {
-        platform: Platform.YouTube,
+        platform: Platform.Instagram,
         day: 2,
         row: 2,
         time: '16:00',
@@ -501,7 +538,7 @@ export const CALENDAR_CHIPS: CalendarChip[] = [
         item: 2,
     },
     {
-        platform: Platform.X,
+        platform: Platform.Mastodon,
         day: 4,
         row: 1,
         time: '11:00',
@@ -557,7 +594,6 @@ export const NETWORKS: PlatformValue[] = [
     Platform.Pinterest,
     Platform.Telegram,
     Platform.Discord,
-    Platform.GoogleBusiness,
 ];
 
 /** MCP tools a connected AI calls, by their real names. */
@@ -596,8 +632,77 @@ export const ASSISTANT_STEPS: AssistantStep[] = [
 
 export interface FaqEntry {
     question: string;
+    /** The answer, or what is shown while the coming-soon list is unknown when `answerFor` is set. */
     answer: string;
+    /** Builds the answer from the coming-soon list, so it stays true as each network ships. */
+    answerFor?: (comingSoon: ComingSoon) => string;
 }
+
+/** The answer to show: built from the coming-soon list when the entry has a builder. */
+export const faqAnswer = (entry: FaqEntry, comingSoon: ComingSoon): string => {
+    if (entry.answerFor === undefined) {
+        return entry.answer;
+    }
+
+    return entry.answerFor(comingSoon);
+};
+
+/** Names of the networks of the list that work today, ending with " today" when some are still coming. */
+const todayClause = (
+    platforms: PlatformValue[],
+    comingSoon: ComingSoon,
+): string => {
+    const available = comingSoon.availableNames(platforms);
+
+    if (blank(comingSoon.comingSoonNames(platforms))) {
+        return available;
+    }
+
+    return `${available} today`;
+};
+
+/** "X is coming soon." or "X and Y are coming soon." for the list's networks still coming, or nothing. */
+const comingSoonSentence = (
+    platforms: PlatformValue[],
+    comingSoon: ComingSoon,
+): string[] => {
+    const soon = comingSoon.comingSoonOf(platforms);
+
+    if (blank(soon)) {
+        return [];
+    }
+
+    if (soon.length === 1) {
+        return [`${comingSoon.comingSoonNames(soon)} is coming soon.`];
+    }
+
+    return [`${comingSoon.comingSoonNames(soon)} are coming soon.`];
+};
+
+/** The networks PostSensei publishes to today, then the ones still coming (`Platform::comingSoon()`). */
+export const networksAnswer = (comingSoon: ComingSoon): string => {
+    const sentences = [
+        `${todayClause(NETWORKS, comingSoon)}.`,
+        ...comingSoonSentence(NETWORKS, comingSoon),
+    ];
+
+    if (comingSoon.isComingSoon(Platform.LinkedInPage)) {
+        sentences.push('LinkedIn Company Pages are coming soon too.');
+    }
+
+    return sentences.join(' ');
+};
+
+/** One sentence listing the given networks that work today, then the ones still coming. */
+export const networkListAnswer = (
+    platforms: PlatformValue[],
+    comingSoon: ComingSoon,
+    lead: string,
+): string =>
+    [
+        `${lead} ${todayClause(platforms, comingSoon)}.`,
+        ...comingSoonSentence(platforms, comingSoon),
+    ].join(' ');
 
 export const FAQ: FaqEntry[] = [
     {
@@ -622,7 +727,8 @@ export const FAQ: FaqEntry[] = [
     },
     {
         question: 'Which networks can I publish to?',
-        answer: 'LinkedIn, X, Threads, Instagram, Facebook, TikTok, YouTube, Bluesky, Mastodon, Pinterest, Telegram, Discord and Google Business Profile.',
+        answer: 'LinkedIn, X, Threads, Instagram, Facebook, TikTok, YouTube, Bluesky, Mastodon, Pinterest, Telegram and Discord.',
+        answerFor: networksAnswer,
     },
     {
         question: 'What does the Chrome extension do?',

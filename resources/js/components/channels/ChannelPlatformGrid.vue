@@ -1,10 +1,21 @@
 <script setup lang="ts">
 import { IconInfoCircle } from '@tabler/icons-vue';
+import { computed } from 'vue';
 
 import PlatformLogo from '@/components/PlatformLogo.vue';
+import { Badge } from '@/components/ui/badge';
+import { useComingSoon } from '@/composables/useComingSoon';
+import { getPlatformLabel } from '@/composables/usePlatformLogo';
+import { Platform } from '@/types/platform';
 import type { AvailablePlatform } from '@/types/social-account';
 
-withDefaults(
+/** Reached through another network's card (LinkedIn, Instagram), never a card of their own. */
+const VARIANT_PLATFORMS: string[] = [
+    Platform.LinkedInPage,
+    Platform.InstagramFacebook,
+];
+
+const props = withDefaults(
     defineProps<{
         platforms: AvailablePlatform[];
         withDetails?: boolean;
@@ -16,6 +27,21 @@ const emit = defineEmits<{
     select: [platform: string];
     details: [platform: string];
 }>();
+
+const { platforms: comingSoonPlatforms } = useComingSoon();
+
+/** Networks switched off on Cloud, shown after the others as cards that cannot be picked yet. */
+const comingSoon = computed((): string[] => {
+    const offered = props.platforms.map((platform) => platform.value);
+
+    return comingSoonPlatforms.value.filter((platform) => {
+        if (VARIANT_PLATFORMS.includes(platform)) {
+            return false;
+        }
+
+        return !offered.includes(platform);
+    });
+});
 </script>
 
 <template>
@@ -53,12 +79,44 @@ const emit = defineEmits<{
                 :aria-label="
                     $t('channels.details.more', { network: platform.label })
                 "
-                :title="$t('channels.details.more', { network: platform.label })"
+                :title="
+                    $t('channels.details.more', { network: platform.label })
+                "
                 :data-testid="`connect-info-${platform.value}`"
                 @click="emit('details', platform.value)"
             >
                 <IconInfoCircle class="size-4" aria-hidden="true" />
             </button>
+        </div>
+        <div
+            v-for="platform in comingSoon"
+            :key="platform"
+            class="flex"
+            :data-testid="`coming-soon-channel-${platform}`"
+        >
+            <div
+                class="relative flex w-full flex-col items-center gap-4 rounded-lg border border-dashed border-border bg-card/60 px-3 pt-6 pb-5 text-center sm:px-4 sm:pt-[39px] sm:pb-6"
+                aria-disabled="true"
+            >
+                <Badge variant="secondary" class="absolute top-3 right-3">
+                    {{ $t('channels.coming_soon') }}
+                </Badge>
+                <PlatformLogo
+                    :platform="platform"
+                    size="sm"
+                    class="opacity-50 grayscale"
+                />
+                <span class="flex min-w-0 flex-col gap-1">
+                    <span
+                        class="text-base leading-5 font-emphasis text-muted-foreground"
+                        >{{ getPlatformLabel(platform) }}</span
+                    >
+                    <span
+                        class="px-1 text-base leading-5 text-muted-foreground"
+                        >{{ $t(`channels.platforms.${platform}`) }}</span
+                    >
+                </span>
+            </div>
         </div>
     </div>
 </template>

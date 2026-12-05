@@ -15,7 +15,7 @@ import Openai from '@thesvg/vue/openai';
 import Openclaw from '@thesvg/vue/openclaw-moltbot-clawdbot';
 import type { Component } from 'vue';
 
-import type { FaqEntry } from '@/lib/landing';
+import { type FaqEntry, networksAnswer } from '@/lib/landing';
 import { Platform, type PlatformValue } from '@/types/platform';
 
 /**
@@ -339,7 +339,7 @@ export const AGENT_TOP_POSTS: AgentTopPost[] = [
         reactions: '1.9K',
     },
     {
-        platform: Platform.X,
+        platform: Platform.Bluesky,
         text: '18 months of building in public, in 6 posts',
         reactions: '1.2K',
     },
@@ -368,7 +368,7 @@ export const AGENT_APPROVALS: AgentApproval[] = [
         notes: 3,
     },
     {
-        platform: Platform.X,
+        platform: Platform.Threads,
         text: 'Five mistakes I see in every founder bio, and how to fix each one.',
         when: 'Friday, 14:30',
         author: 'Emily Davis',
@@ -392,7 +392,7 @@ export const AGENT_ASKS: AgentAsk[] = [
     {
         title: 'Repurpose on autopilot',
         body: (name) =>
-            `${name} sets PostSensei to send each new Instagram or Facebook reel to TikTok, YouTube and your other channels, from then on.`,
+            `${name} sets PostSensei to send each new Instagram or Facebook reel to your other channels, from then on.`,
         icon: IconRepeat,
     },
     {
@@ -428,7 +428,8 @@ export const agentFaq = (agent: MarketingAgent): FaqEntry[] => [
     },
     {
         question: 'Which networks can it post to?',
-        answer: 'LinkedIn, X, Threads, Instagram, Facebook, TikTok, YouTube, Bluesky, Mastodon, Pinterest, Telegram, Discord and Google Business Profile.',
+        answer: 'LinkedIn, X, Threads, Instagram, Facebook, TikTok, YouTube, Bluesky, Mastodon, Pinterest, Telegram and Discord.',
+        answerFor: networksAnswer,
     },
     {
         question: 'What does it cost?',

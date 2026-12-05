@@ -30,7 +30,7 @@ test('a network with analytics shows them, and the networks page links to it', f
 
     $page = visit(route('networks.index'));
     waitFor($page, '@networks-card-x');
-    $page->assertCount('[data-testid^="networks-card-"]', 13);
+    $page->assertCount('[data-testid^="networks-card-"]', 12);
 
     $page->click('@networks-card-x');
     waitFor($page, '@network-page');
@@ -40,4 +40,28 @@ test('a network with analytics shows them, and the networks page links to it', f
         ->assertMissing('@network-repurpose')
         ->assertDontSee('TryPost')
         ->assertNoJavaScriptErrors();
+});
+
+test('a network switched off is marked coming soon, and the FAQ lists it apart', function () {
+    config([
+        'trypost.landing.enabled' => true,
+        'trypost.self_hosted' => false,
+        'trypost.platforms.x.enabled' => false,
+    ]);
+
+    $page = visit(route('networks.show', 'x'));
+    waitFor($page, '@network-coming-soon');
+
+    $page->assertSeeIn('@network-coming-soon-note', 'does not publish to X (Twitter) yet');
+
+    $page = visit(route('networks.index'));
+    waitFor($page, '@networks-card-x');
+
+    $page->assertPresent('[data-testid="networks-card-x"] [data-testid="coming-soon-pill"]')
+        ->assertMissing('[data-testid="networks-card-linkedin"] [data-testid="coming-soon-pill"]');
+
+    $page->click('@landing-faq-question-0');
+    waitForText($page, '@landing-faq-entry-0', 'X is coming soon.');
+
+    $page->assertNoJavaScriptErrors();
 });

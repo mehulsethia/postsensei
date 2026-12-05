@@ -45,6 +45,7 @@ return [
         ],
     ],
 
+    'coming_soon' => 'Скоро',
     'platforms' => [
         'linkedin' => 'Страница или профиль',
         'x' => 'Профиль',

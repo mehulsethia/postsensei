@@ -518,6 +518,29 @@ enum Platform: string
     }
 
     /**
+     * Platforms switched off on PostSensei Cloud (their `*_ENABLED` flag is false), shown as
+     * "Coming soon" in the connect grid and on the marketing pages, so turning a flag on
+     * releases the network everywhere at once. A self-hosted install that switches a network
+     * off chose to, so it never sees one. Google Business Profile is switched off for good on
+     * Cloud (founder decision December 5, 2026), so it is never announced as coming.
+     *
+     * @return list<string>
+     */
+    public static function comingSoon(): array
+    {
+        if (config('trypost.self_hosted')) {
+            return [];
+        }
+
+        return collect(self::cases())
+            ->reject(fn (self $platform): bool => $platform->isEnabled())
+            ->reject(fn (self $platform): bool => $platform === self::GoogleBusiness)
+            ->map(fn (self $platform): string => $platform->value)
+            ->values()
+            ->all();
+    }
+
+    /**
      * OAuth entry points for the Instagram connect dialog. Only enabled methods
      * are returned so self-hosters who disable one variant do not see that option.
      *

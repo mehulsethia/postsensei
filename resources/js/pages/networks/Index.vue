@@ -2,7 +2,9 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { IconArrowRight } from '@tabler/icons-vue';
 import Google from '@thesvg/vue/google';
+import { computed } from 'vue';
 
+import ComingSoonPill from '@/components/landing/ComingSoonPill.vue';
 import LandingFaq from '@/components/landing/LandingFaq.vue';
 import LandingFeature from '@/components/landing/LandingFeature.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
@@ -12,6 +14,7 @@ import NetworkTile from '@/components/landing/networks/NetworkTile.vue';
 import PlatformBrandIcon from '@/components/PlatformBrandIcon.vue';
 import { Button } from '@/components/ui/button';
 import { useGoogleSignup } from '@/composables/landing/useGoogleSignup';
+import { useComingSoon } from '@/composables/useComingSoon';
 import { COMPOSER_SOURCE, COMPOSER_VERSIONS, signupHref } from '@/lib/landing';
 import {
     type MarketingNetwork,
@@ -30,7 +33,14 @@ defineProps<{
     termsUrl: string;
 }>();
 
-const ANALYTICS_NETWORKS = networksWithAnalytics();
+const { isComingSoon } = useComingSoon();
+
+/** Networks with analytics that PostSensei publishes to today. */
+const analyticsNetworks = computed((): MarketingNetwork[] =>
+    networksWithAnalytics().filter(
+        (network) => !isComingSoon(network.platform),
+    ),
+);
 
 const ONE_POST_POINTS = [
     'Every channel in one post',
@@ -38,11 +48,14 @@ const ONE_POST_POINTS = [
     'A live preview for every network',
 ];
 
-const ANALYTICS_POINTS = [
-    `Analytics for ${ANALYTICS_NETWORKS.length} networks`,
+const analyticsPoints = computed((): string[] => [
+    `Analytics for ${analyticsNetworks.value.length} networks, with more on the way`,
     'Your top posts, and the change from the period before',
     'Ask your AI what worked and plan the next week from it',
-];
+]);
+
+const networkIsComingSoon = (network: MarketingNetwork): boolean =>
+    isComingSoon(network.platform);
 
 const { googleEnabled, googleUrl } = useGoogleSignup();
 
@@ -61,10 +74,10 @@ const formatsLine = (network: MarketingNetwork): string =>
         class="min-h-screen bg-background text-foreground antialiased"
         data-testid="networks-page"
     >
-        <Head title="Every major social network in one scheduler">
+        <Head title="Your social networks in one scheduler">
             <meta
                 name="description"
-                content="Plan, write and schedule posts to LinkedIn, X, Threads, Instagram, TikTok, YouTube and every other network from one calendar, with the AI you already use."
+                content="Plan, write and schedule posts to LinkedIn, Threads, Instagram, Facebook and more from one calendar, with the AI you already use."
             />
         </Head>
 
@@ -78,14 +91,14 @@ const formatsLine = (network: MarketingNetwork): string =>
                     <h1
                         class="mx-auto max-w-4xl text-[clamp(2.6rem,6.4vw,5rem)] leading-[0.98] font-bold tracking-[-0.045em] text-balance"
                     >
-                        Every major social network in one scheduler
+                        Your social networks in one scheduler
                     </h1>
                     <p
                         class="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl"
                     >
-                        Plan, write and schedule posts to LinkedIn, X, Threads,
-                        Instagram, TikTok, YouTube and every other network from
-                        one calendar, with the AI you already use.
+                        Plan, write and schedule posts to LinkedIn, Threads,
+                        Instagram, Facebook and more from one calendar, with the
+                        AI you already use. New networks arrive one by one.
                     </p>
                     <div
                         class="mt-9 flex flex-wrap items-center justify-center gap-3"
@@ -153,9 +166,12 @@ const formatsLine = (network: MarketingNetwork): string =>
                                     class="size-12"
                                 />
                                 <span class="min-w-0 flex-1">
-                                    <span class="block font-semibold">{{
-                                        network.name
-                                    }}</span>
+                                    <span
+                                        class="flex items-center gap-2 font-semibold"
+                                        >{{ network.name }}
+                                        <ComingSoonPill
+                                            v-if="networkIsComingSoon(network)"
+                                    /></span>
                                     <span
                                         class="block text-sm text-muted-foreground"
                                         >{{ formatsLine(network) }}</span
@@ -213,7 +229,7 @@ const formatsLine = (network: MarketingNetwork): string =>
                         aria-hidden="true"
                     >
                         <li
-                            v-for="network in ANALYTICS_NETWORKS"
+                            v-for="network in analyticsNetworks"
                             :key="network.slug"
                             class="flex aspect-square items-center justify-center rounded-2xl border border-border bg-card shadow-md"
                         >
@@ -228,7 +244,7 @@ const formatsLine = (network: MarketingNetwork): string =>
                 <NetworkPoints
                     heading="Analytics for every network, side by side"
                     body="Followers, reach and engagement for each channel in one report, next to the period before."
-                    :points="ANALYTICS_POINTS"
+                    :points="analyticsPoints"
                 />
             </LandingFeature>
 

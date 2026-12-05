@@ -24,5 +24,4 @@ enum NetworkPage: string
     case Pinterest = 'pinterest';
     case Discord = 'discord';
     case Telegram = 'telegram';
-    case GoogleBusinessProfile = 'google-business-profile';
 }

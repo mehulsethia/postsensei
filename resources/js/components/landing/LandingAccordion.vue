@@ -5,9 +5,10 @@ import {
     useIntervalFn,
     usePreferredReducedMotion,
 } from '@vueuse/core';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
-import type { AccordionItem } from '@/lib/landing';
+import { useComingSoon } from '@/composables/useComingSoon';
+import { accordionBody, type AccordionItem } from '@/lib/landing';
 
 /**
  * A feature's points, one open at a time. While on screen it moves to the next point on its
@@ -24,6 +25,15 @@ const props = withDefaults(
 );
 
 const active = defineModel<number>('active', { required: true });
+
+const comingSoon = useComingSoon();
+
+const shownItems = computed((): AccordionItem[] =>
+    props.items.map((item) => ({
+        ...item,
+        body: accordionBody(item, comingSoon),
+    })),
+);
 
 const TICK_MS = 100;
 
@@ -131,7 +141,7 @@ const resume = (): void => {
         @focusout="resume"
     >
         <div
-            v-for="(item, index) in items"
+            v-for="(item, index) in shownItems"
             :key="item.title"
             class="relative border-b border-border"
             :data-testid="itemTestId(index)"
