@@ -52,6 +52,7 @@
         "paulocastellano/laravel-database-backup": "^1.0",
         "posthog/posthog-php": "^4.1",
         "predis/predis": "^3.3",
+        "resend/resend-php": "^1.0",
         "sendkit/sendkit-laravel": "^1.1",
         "socialiteproviders/facebook": "^4.1",
         "socialiteproviders/instagram": "^5.1",
