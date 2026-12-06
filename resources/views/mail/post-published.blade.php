@@ -72,8 +72,8 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
               </td>
             </tr>
             <tr>
-              <td align="{{ $direction === 'rtl' ? 'right' : 'left' }}" class="sm-p-6" style="border-radius: 12px; border: 1px solid #eae8e5; background-color: #ffffff; padding: 32px; font-size: 16px; line-height: 24px; color: #292928">
-                <h1 style="margin: 0 0 24px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 600; line-height: 32px; color: #292928"> {{ __('mail.post_published.heading') }}</h1>
+              <td align="{{ $direction === 'rtl' ? 'right' : 'left' }}" class="sm-p-6" style="border-radius: 12px; border: 1px solid #eae8e5; background-color: #ffffff; padding: 32px; font-size: 16px; line-height: 24px; color: #161616">
+                <h1 style="margin: 0 0 24px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 600; line-height: 32px; color: #161616"> {{ __('mail.post_published.heading') }}</h1>
                 <p style="margin: 0; line-height: 24px">
                   {{ __('mail.post_published.body', ['workspace' => $workspaceName]) }}
                 </p>
@@ -89,14 +89,14 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
                             <img src="{{ asset('images/accounts/'.$emailChannelPlatform->network().'.png') }}" width="32" height="32" alt style="max-width: 100%; vertical-align: middle; display: block; border-radius: 8px">
                           </td>
                           <td style="vertical-align: middle">
-                            <p style="margin: 0; font-size: 16px; font-weight: 600; line-height: 20px; color: #292928">{{ $emailChannelName }}</p>
+                            <p style="margin: 0; font-size: 16px; font-weight: 600; line-height: 20px; color: #161616">{{ $emailChannelName }}</p>
                             @if($emailChannelName !== $emailChannelPlatform->label())
                             <p style="margin: 2px 0 0; font-size: 13px; line-height: 18px; color: #5a5a59">{{ $emailChannelPlatform->label() }}</p>
                             @endif
                           </td>
                         </tr>
                       </table> @if($postPreview['text'] !== '')
-                      <p style="white-space: pre-line; margin: 20px 0 0; line-height: 24px; color: #292928">{{ $postPreview['text'] }}</p>
+                      <p style="white-space: pre-line; margin: 20px 0 0; line-height: 24px; color: #161616">{{ $postPreview['text'] }}</p>
                       @endif
                       @if($postPreview['image'])
                       <img src="{{ $postPreview['image']['url'] }}" alt="{{ $postPreview['image']['alt'] }}" width="{{ $postPreview['image']['width'] }}" style="vertical-align: middle; margin-top: 20px; height: auto; max-width: 100%; border-radius: 8px" height="auto">
@@ -111,7 +111,7 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
                   <tr>
                     <td style="vertical-align: middle">
                       <div style="text-align: center">
-                        <a href="{{ $publishedUrl }}" class="sm-px-1_5 sm-text-xs" style="display: inline-block; text-decoration: none; font-weight: 600; border-radius: 8px; white-space: nowrap; border: 1px solid #ddd6fe; background-color: #ddd6fe; padding: 10px 16px; text-align: center; font-size: 14px; line-height: 20px; color: #292928">
+                        <a href="{{ $publishedUrl }}" class="sm-px-1_5 sm-text-xs" style="display: inline-block; text-decoration: none; font-weight: 600; border-radius: 8px; white-space: nowrap; border: 1px solid #d4f53c; background-color: #d4f53c; padding: 10px 16px; text-align: center; font-size: 14px; line-height: 20px; color: #161616">
                           <!--[if mso]><i style="mso-font-width: 150%; mso-text-raise: 31px" hidden>&emsp;</i><![endif]-->
                           <span style="mso-text-raise: 16px">{{ __('mail.post_published.button') }}</span>
                           <!--[if mso]><i hidden style="mso-font-width: 150%">&emsp;&#8203;</i><![endif]-->
@@ -121,7 +121,7 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
                     <td class="sm-w-2" aria-hidden="true" style="width: 12px">&nbsp;</td>
                     <td style="vertical-align: middle">
                       <div style="text-align: center">
-                        <a href="{{ $url }}" class="sm-px-1_5 sm-text-xs" style="display: inline-block; text-decoration: none; font-weight: 600; border-radius: 8px; white-space: nowrap; border: 1px solid #eae8e5; background-color: #ffffff; padding: 10px 16px; text-align: center; font-size: 14px; line-height: 20px; color: #292928">
+                        <a href="{{ $url }}" class="sm-px-1_5 sm-text-xs" style="display: inline-block; text-decoration: none; font-weight: 600; border-radius: 8px; white-space: nowrap; border: 1px solid #eae8e5; background-color: #ffffff; padding: 10px 16px; text-align: center; font-size: 14px; line-height: 20px; color: #161616">
                           <!--[if mso]><i style="mso-font-width: 150%; mso-text-raise: 31px" hidden>&emsp;</i><![endif]-->
                           <span style="mso-text-raise: 16px">{{ __('mail.post_published.open_in_app') }}</span>
                           <!--[if mso]><i hidden style="mso-font-width: 150%">&emsp;&#8203;</i><![endif]-->
@@ -131,7 +131,7 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
                   </tr>
                 </table>
                 @else<div style="text-align: center">
-                  <a href="{{ $url }}" style="display: inline-block; text-decoration: none; font-weight: 600; border-radius: 8px; border: 1px solid #ddd6fe; background-color: #ddd6fe; padding: 12px 24px; text-align: center; font-size: 16px; line-height: 24px; color: #292928">
+                  <a href="{{ $url }}" style="display: inline-block; text-decoration: none; font-weight: 600; border-radius: 8px; border: 1px solid #d4f53c; background-color: #d4f53c; padding: 12px 24px; text-align: center; font-size: 16px; line-height: 24px; color: #161616">
                     <!--[if mso]><i style="mso-font-width: 150%; mso-text-raise: 31px" hidden>&emsp;</i><![endif]-->
                     <span style="mso-text-raise: 16px">{{ __('mail.post_published.open_in_app') }}</span>
                     <!--[if mso]><i hidden style="mso-font-width: 150%">&emsp;&#8203;</i><![endif]-->

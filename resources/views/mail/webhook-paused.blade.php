@@ -59,8 +59,8 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
               </td>
             </tr>
             <tr>
-              <td align="{{ $direction === 'rtl' ? 'right' : 'left' }}" class="sm-p-6" style="border-radius: 12px; border: 1px solid #eae8e5; background-color: #ffffff; padding: 32px; font-size: 16px; line-height: 24px; color: #292928">
-                <h1 style="margin: 0 0 24px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 600; line-height: 32px; color: #292928"> {{ __('mail.webhook_paused.heading') }}</h1>
+              <td align="{{ $direction === 'rtl' ? 'right' : 'left' }}" class="sm-p-6" style="border-radius: 12px; border: 1px solid #eae8e5; background-color: #ffffff; padding: 32px; font-size: 16px; line-height: 24px; color: #161616">
+                <h1 style="margin: 0 0 24px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 600; line-height: 32px; color: #161616"> {{ __('mail.webhook_paused.heading') }}</h1>
                 <p style="margin: 0; line-height: 24px">
                   {{ __('mail.webhook_paused.body') }}
                 </p>
@@ -68,7 +68,7 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
                   <p style="margin: 0; font-size: 14px; color: #5a5a59">
                     {{ __('webhooks.create.endpoint') }}
                   </p>
-                  <p dir="ltr" style="margin: 8px 0 0; word-break: break-all; font-size: 14px; font-weight: 600; color: #292928">
+                  <p dir="ltr" style="margin: 8px 0 0; word-break: break-all; font-size: 14px; font-weight: 600; color: #161616">
                     {{ $endpoint }}
                   </p>
                 </div>
@@ -77,7 +77,7 @@ $direction = Locale::tryFrom(app()->getLocale())?->direction() ?? 'ltr';
                 </p>
                 <div role="separator" style="line-height: 24px">&zwj;</div>
                 <div style="text-align: center">
-                  <a href="{{ $url }}" style="display: inline-block; text-decoration: none; font-weight: 600; border-radius: 8px; border: 1px solid #ddd6fe; background-color: #ddd6fe; padding: 12px 24px; text-align: center; font-size: 16px; line-height: 24px; color: #292928">
+                  <a href="{{ $url }}" style="display: inline-block; text-decoration: none; font-weight: 600; border-radius: 8px; border: 1px solid #d4f53c; background-color: #d4f53c; padding: 12px 24px; text-align: center; font-size: 16px; line-height: 24px; color: #161616">
                     <!--[if mso]><i style="mso-font-width: 150%; mso-text-raise: 31px" hidden>&emsp;</i><![endif]-->
                     <span style="mso-text-raise: 16px">{{ __('mail.webhook_paused.button') }}</span>
                     <!--[if mso]><i hidden style="mso-font-width: 150%">&emsp;&#8203;</i><![endif]-->
