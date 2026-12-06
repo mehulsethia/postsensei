@@ -25,6 +25,10 @@ type Scope = {
 type WorkspaceOption = {
     id: string;
     name: string;
+    /** The workspace's account has a plan or a trial, so the AI can call it. */
+    has_access: boolean;
+    /** The user owns the account, so they can subscribe. */
+    can_subscribe: boolean;
 };
 
 const props = defineProps<{
@@ -40,6 +44,7 @@ const props = defineProps<{
     scopes: Scope[];
     authToken: string;
     state: string;
+    billingUrl: string;
 }>();
 
 const selectedWorkspace = ref<WorkspaceOption | undefined>(
@@ -50,7 +55,33 @@ const selectedWorkspace = ref<WorkspaceOption | undefined>(
 
 const workspaceIdForSubmit = computed(() => selectedWorkspace.value?.id ?? '');
 
-const canApprove = computed(() => workspaceIdForSubmit.value !== '');
+/**
+ * A workspace without a plan or a trial gets no Authorize: every call its AI made would be
+ * refused, so the screen says how to get a plan instead (the server refuses the form too).
+ */
+const lacksPlan = computed((): boolean => {
+    if (selectedWorkspace.value === undefined) {
+        return false;
+    }
+
+    return !selectedWorkspace.value.has_access;
+});
+
+const canSubscribe = computed((): boolean => {
+    if (selectedWorkspace.value === undefined) {
+        return false;
+    }
+
+    return selectedWorkspace.value.can_subscribe;
+});
+
+const canApprove = computed((): boolean => {
+    if (workspaceIdForSubmit.value === '') {
+        return false;
+    }
+
+    return !lacksPlan.value;
+});
 
 const approving = ref(false);
 const csrfToken =
@@ -182,15 +213,52 @@ const onDenySubmit = (): void => {
                         <div class="size-1.5 rounded-full bg-primary-strong" />
                     </div>
                     <span class="text-sm text-muted-foreground">
-                        {{ scope.id === 'mcp:use' ? $t('mcp.authorize.scope_mcp_use') : scope.description }}
+                        {{
+                            scope.id === 'mcp:use'
+                                ? $t('mcp.authorize.scope_mcp_use')
+                                : scope.description
+                        }}
                     </span>
                 </li>
             </ul>
         </div>
 
+        <div
+            v-if="lacksPlan"
+            class="space-y-3 rounded-lg border border-border bg-muted/40 p-4"
+            data-testid="mcp-authorize-no-plan"
+        >
+            <p class="text-sm font-medium">
+                {{ $t('mcp.authorize.no_access_title') }}
+            </p>
+            <p v-if="canSubscribe" class="text-sm text-muted-foreground">
+                {{
+                    $t('mcp.authorize.no_access_owner', { client: client.name })
+                }}
+            </p>
+            <p v-else class="text-sm text-muted-foreground">
+                {{
+                    $t('mcp.authorize.no_access_member', {
+                        client: client.name,
+                    })
+                }}
+            </p>
+            <Button v-if="canSubscribe" as-child class="w-full">
+                <a
+                    :href="billingUrl"
+                    target="_blank"
+                    rel="noopener"
+                    data-testid="mcp-authorize-subscribe"
+                >
+                    {{ $t('billing.current_plan.subscribe') }}
+                </a>
+            </Button>
+        </div>
+
         <div class="flex flex-col gap-3 sm:flex-row sm:justify-start">
             <!-- Native forms: Passport redirects off-site; Inertia visits would break the OAuth popup. -->
             <form
+                v-if="!lacksPlan"
                 id="authorizeForm"
                 method="POST"
                 :action="approve.url()"
