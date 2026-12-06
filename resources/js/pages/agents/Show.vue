@@ -49,7 +49,7 @@ const others = computed((): MarketingAgent[] =>
     otherAgents(current.value.slug),
 );
 
-const askBody = (ask: AgentAsk): string => ask.body(current.value.name);
+const askBody = (ask: AgentAsk): string => ask.body(current.value);
 
 const agentHref = (agent: MarketingAgent): string => agentShow.url(agent.slug);
 

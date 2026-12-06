@@ -42,8 +42,11 @@ export interface AgentSetupStep {
 }
 
 export interface MarketingAgent {
-    slug: AgentSlug;
+    slug: AgentSlug | typeof ANY_AGENT_SLUG;
+    /** The name inside a sentence ("Ask Muse", "ask your AI agent"). */
     name: string;
+    /** The name at the start of a sentence, when it differs from `name` ("Your AI agent"). */
+    sentenceName?: string;
     /** One line under the name, in the menu and on the cards. */
     tagline: string;
     logo: Component;
@@ -88,7 +91,10 @@ const standardSetup = (name: string): AgentSetupStep[] => [
     ASK_STEP(name),
 ];
 
-export const MARKETING_AGENTS: MarketingAgent[] = [
+/** An agent with a page of its own at `/agents/{slug}`. */
+export type AgentWithPage = MarketingAgent & { slug: AgentSlug };
+
+export const MARKETING_AGENTS: AgentWithPage[] = [
     {
         slug: 'muse',
         name: 'Muse AI Agent',
@@ -262,6 +268,75 @@ export const MARKETING_AGENTS: MarketingAgent[] = [
     },
 ];
 
+/** The slug of `ANY_AGENT`, the MCP page's stand-in for whichever agent the visitor uses. */
+export const ANY_AGENT_SLUG = 'any-agent';
+
+/**
+ * Any AI agent or chat app, for the MCP page at `/mcp`: the same sections and setup as an agent
+ * page, written for "your AI agent". The authorize mock shows Claude, the app most visitors use.
+ */
+export const ANY_AGENT: MarketingAgent = {
+    slug: ANY_AGENT_SLUG,
+    name: 'your AI agent',
+    sentenceName: 'Your AI agent',
+    tagline: 'Claude, ChatGPT or any MCP app',
+    logo: IconRobot,
+    headline: 'An MCP server for your whole social media.',
+    intro: "Connect PostSensei's MCP to Claude, ChatGPT or any AI agent, and it plans, writes, schedules and reports on your posts, in your voice. One URL and a sign-in, no code.",
+    about: 'MCP (Model Context Protocol) is the open standard AI apps use to call other apps. PostSensei runs an MCP server, so any AI that supports it can use your PostSensei workspace.',
+    chatName: 'Claude',
+    chatRole: 'Connected over MCP',
+    authorizes: 'Claude',
+    setup: [
+        {
+            title: 'Add the MCP URL',
+            body: "Paste PostSensei's MCP URL where your AI adds connectors or MCP servers. In Claude: Settings, Connectors, Add custom connector.",
+        },
+        {
+            title: 'Sign in to PostSensei',
+            body: 'Your AI opens PostSensei in your browser. Pick the workspace it will work in and authorize it.',
+        },
+        {
+            title: 'Ask for anything',
+            body: "Ask about last month's numbers, your calendar or next week's posts. Your AI calls PostSensei for you.",
+        },
+    ],
+    connectMessage: null,
+};
+
+/** The MCP page's questions: what MCP is, which apps work, what it needs and how safe it is. */
+export const MCP_FAQ: FaqEntry[] = [
+    {
+        question: 'What is MCP?',
+        answer: ANY_AGENT.about,
+    },
+    {
+        question: 'Why does the MCP URL show this page?',
+        answer: "Because you opened it in a browser. The URL is meant for your AI: paste it into Claude, ChatGPT or your agent's MCP settings, and the AI talks to it directly.",
+    },
+    {
+        question: 'Which AI apps can connect?',
+        answer: 'Claude (web, desktop and Claude Code), ChatGPT, Cursor, and any agent or app that supports remote MCP servers with OAuth sign-in, such as Muse and OpenClaw.',
+    },
+    {
+        question: 'Do I need a PostSensei plan?',
+        answer: 'Yes. Your AI works while your account has a plan or a trial, and PostSensei starts with 7 days free. If the plan ends, your AI is told a subscription is required until you subscribe again.',
+    },
+    {
+        question: 'Will my AI post without asking me?',
+        answer: 'Only if you ask it to. Every post lands in your PostSensei calendar, where you can review it first, and posts from members who need approval wait until someone approves them.',
+    },
+    {
+        question: 'Is it safe to connect?',
+        answer: 'Your AI signs in through PostSensei with OAuth, never with your password, and only reaches the one workspace you pick. You can disconnect it at any time from Settings, MCP.',
+    },
+    {
+        question: 'Which networks can it post to?',
+        answer: 'LinkedIn, X, Threads, Instagram, Facebook, TikTok, YouTube, Bluesky, Mastodon, Pinterest, Telegram and Discord.',
+        answerFor: networksAnswer,
+    },
+];
+
 export const findAgent = (slug: string): MarketingAgent => {
     const agent = MARKETING_AGENTS.find((item) => item.slug === slug);
 
@@ -273,7 +348,7 @@ export const findAgent = (slug: string): MarketingAgent => {
 };
 
 /** The other agents, for the links at the end of a page. */
-export const otherAgents = (slug: AgentSlug): MarketingAgent[] =>
+export const otherAgents = (slug: MarketingAgent['slug']): MarketingAgent[] =>
     MARKETING_AGENTS.filter((item) => item.slug !== slug);
 
 export const connectMessage = (
@@ -289,39 +364,48 @@ export const connectMessage = (
 
 /** One example of what to ask, with the answer shown as a mock of the app. */
 export interface AgentPromptSection {
-    heading: (name: string) => string;
+    heading: (agent: MarketingAgent) => string;
     prompt: string;
-    body: (name: string) => string;
+    body: (agent: MarketingAgent) => string;
 }
+
+/** The agent's name at the start of a sentence. */
+export const sentenceName = (agent: MarketingAgent): string => {
+    if (agent.sentenceName === undefined) {
+        return agent.name;
+    }
+
+    return agent.sentenceName;
+};
 
 export type AgentSectionKey = 'insights' | 'plan' | 'voice' | 'approvals';
 
 export const AGENT_SECTIONS: Record<AgentSectionKey, AgentPromptSection> = {
     insights: {
-        heading: (name) =>
-            `Ask ${name} what's working, and get your own numbers back.`,
+        heading: (agent) =>
+            `Ask ${agent.name} what's working, and get your own numbers back.`,
         prompt: 'How did last month go on LinkedIn and X? What should I do more of?',
-        body: (name) =>
-            `${name} reads your PostSensei insights: followers, reach, engagement and your top posts, compared with the month before. The answer comes from your numbers, not a guess.`,
+        body: (agent) =>
+            `${sentenceName(agent)} reads your PostSensei insights: followers, reach, engagement and your top posts, compared with the month before. The answer comes from your numbers, not a guess.`,
     },
     plan: {
         heading: () =>
             'Turn the answer into next week, built on what worked on each network.',
         prompt: 'Plan next week around my three best posts of the last 30 days and put them in the free slots of my queue.',
-        body: (name) =>
-            `${name} finds the free slots in each channel's queue and fills the week. Every post lands in your PostSensei calendar, where you can move it, edit it or take it out.`,
+        body: (agent) =>
+            `${sentenceName(agent)} finds the free slots in each channel's queue and fills the week. Every post lands in your PostSensei calendar, where you can move it, edit it or take it out.`,
     },
     voice: {
         heading: () => 'One idea, written for each network, in your voice.',
         prompt: 'Turn this customer quote into a LinkedIn post, an X thread and a Threads post.',
-        body: (name) =>
-            `Before it writes a word, ${name} reads your Brand Brain and each network's playbook. It writes from your own stories and facts, within each network's formats and limits.`,
+        body: (agent) =>
+            `Before it writes a word, ${agent.name} reads your Brand Brain and each network's playbook. It writes from your own stories and facts, within each network's formats and limits.`,
     },
     approvals: {
         heading: () => 'Need a teammate to approve before anything goes out?',
         prompt: 'Which posts are waiting for my approval this week? Approve the launch teaser.',
-        body: (name) =>
-            `Posts from members who need approval wait in PostSensei's Approvals tab, with notes on each one. ${name} can list them and approve or reject them for you, and an approved post goes out on its own.`,
+        body: (agent) =>
+            `Posts from members who need approval wait in PostSensei's Approvals tab, with notes on each one. ${sentenceName(agent)} can list them and approve or reject them for you, and an approved post goes out on its own.`,
     },
 };
 
@@ -378,33 +462,33 @@ export const AGENT_APPROVALS: AgentApproval[] = [
 
 export interface AgentAsk {
     title: string;
-    body: (name: string) => string;
+    body: (agent: MarketingAgent) => string;
     icon: Component;
 }
 
 export const AGENT_ASKS: AgentAsk[] = [
     {
         title: 'Bring back what worked',
-        body: (name) =>
-            `${name} brings a post that did well back in another format, and repeats it on the days you pick, on other networks too.`,
+        body: (agent) =>
+            `${sentenceName(agent)} brings a post that did well back in another format, and repeats it on the days you pick, on other networks too.`,
         icon: IconRotateClockwise,
     },
     {
         title: 'Repurpose on autopilot',
-        body: (name) =>
-            `${name} sets PostSensei to send each new Instagram or Facebook reel to your other channels, from then on.`,
+        body: (agent) =>
+            `${sentenceName(agent)} sets PostSensei to send each new Instagram or Facebook reel to your other channels, from then on.`,
         icon: IconRepeat,
     },
     {
         title: 'Keep the ideas coming',
-        body: (name) =>
-            `${name} saves ideas to your Ideas board, so your next plan starts almost done.`,
+        body: (agent) =>
+            `${sentenceName(agent)} saves ideas to your Ideas board, so your next plan starts almost done.`,
         icon: IconBulb,
     },
     {
         title: 'Learn more about you',
-        body: (name) =>
-            `${name} adds the stories and results you mention to your Brand Brain, unverified until you confirm them.`,
+        body: (agent) =>
+            `${sentenceName(agent)} adds the stories and results you mention to your Brand Brain, unverified until you confirm them.`,
         icon: IconBrain,
     },
 ];

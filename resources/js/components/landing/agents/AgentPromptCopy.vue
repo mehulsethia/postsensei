@@ -9,9 +9,9 @@ const props = defineProps<{
     section: AgentPromptSection;
 }>();
 
-const heading = (): string => props.section.heading(props.agent.name);
+const heading = (): string => props.section.heading(props.agent);
 
-const body = (): string => props.section.body(props.agent.name);
+const body = (): string => props.section.body(props.agent);
 </script>
 
 <template>
