@@ -44,6 +44,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->preventRequestForgery(except: [
             'dodo/webhook',
             'telegram/webhook',
+            'emails/unsubscribe/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

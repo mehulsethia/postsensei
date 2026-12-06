@@ -64,7 +64,7 @@ test('publication emails show the channel and escaped post content separately', 
         $appAction = $document->filter('a[href="'.route('app.posts.edit', $post).'"]');
 
         expect($publicAction->closest('tr')->getNode(0))->toBe($appAction->closest('tr')->getNode(0))
-            ->and($publicAction->attr('style'))->toContain('background-color: #ddd6fe', 'border')
+            ->and($publicAction->attr('style'))->toContain('background-color: #d4f53c', 'border')
             ->and($appAction->attr('style'))->toContain('background-color: #ffffff', 'border');
     } else {
         $mail->assertSeeInOrderInHtml([

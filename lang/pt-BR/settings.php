@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Receber um e-mail quando alguém da equipe mencionar você em uma nota ou adicionar uma nota a uma publicação que você criou ou comentou',
         'collaboration' => 'Colaboração',
         'collaboration_description' => 'Receba e-mails sobre pedidos de aprovação e posts aprovados ou rejeitados',
+        'product_tips' => 'Dicas do fundador',
+        'product_tips_description' => 'E-mails ocasionais do fundador do PostSensei para ajudar você a começar e continuar postando',
         'save_failed' => 'Não foi possível salvar as preferências de notificações. Tente novamente.',
     ],
 

@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'チームメンバーがメモであなたをメンションしたとき、またはあなたが作成・メモした投稿にメモを追加したときにメールを受け取ります',
         'collaboration' => 'コラボレーション',
         'collaboration_description' => '承認リクエストや、承認・却下された投稿についてメールを受け取る',
+        'product_tips' => '創業者からのヒント',
+        'product_tips_description' => 'PostSensei の創業者から、始め方や投稿を続けるためのメールが時々届きます',
         'save_failed' => '通知設定を保存できませんでした。もう一度お試しください。',
     ],
 

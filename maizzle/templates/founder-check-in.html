@@ -1,0 +1,39 @@
+<x-main>
+  <x-message founder="true">
+    <p class="m-0 leading-6">Hi @{{ $firstName }},</p>
+
+    @if ($step === 'connect_channel')
+    <p class="m-0 mt-4 leading-6">
+      You signed up for PostSensei a few days ago, but you haven't connected a channel yet.
+    </p>
+
+    <p class="m-0 mt-4 leading-6">
+      It's the one step that unlocks everything else. Once your LinkedIn, Instagram or Threads account is connected, your first post is a couple of minutes away.
+    </p>
+
+    <x-spacer height="24px" />
+
+    <x-button href="@{{ $url }}" align="left">Connect a channel</x-button>
+    @else
+    <p class="m-0 mt-4 leading-6">
+      Your channel is connected, nice. The next step is your first post: write it, pick a time, and PostSensei publishes it for you.
+    </p>
+
+    <p class="m-0 mt-4 leading-6">
+      Not sure what to write? Ask Claude to draft one from your Brand Brain, or remix a post you liked into your own take.
+    </p>
+
+    <x-spacer height="24px" />
+
+    <x-button href="@{{ $url }}" align="left">Schedule a post</x-button>
+    @endif
+
+    <x-spacer height="24px" />
+
+    <p class="m-0 leading-6">
+      Stuck on something? Reply and tell me. I read every email.
+    </p>
+
+    <x-founder-signoff />
+  </x-message>
+</x-main>

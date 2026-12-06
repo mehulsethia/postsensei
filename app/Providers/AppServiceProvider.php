@@ -18,6 +18,7 @@ use App\Models\Idea;
 use App\Models\IdeaStage;
 use App\Models\InboxMessage;
 use App\Models\Invite;
+use App\Models\LifecycleEmail;
 use App\Models\Media;
 use App\Models\MediaFolder;
 use App\Models\MediaSourceConnection;
@@ -133,6 +134,7 @@ class AppServiceProvider extends ServiceProvider
             'inboxMessage' => InboxMessage::class,
             'ideaStage' => IdeaStage::class,
             'invite' => Invite::class,
+            'lifecycleEmail' => LifecycleEmail::class,
             'media' => Media::class,
             'mediaFolder' => MediaFolder::class,
             'mediaSourceConnection' => MediaSourceConnection::class,

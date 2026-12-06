@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => '当团队成员在备注中提到你，或为你创建或备注过的帖子添加备注时接收邮件',
         'collaboration' => '协作',
         'collaboration_description' => '接收关于审批请求以及已批准或已拒绝帖子的邮件',
+        'product_tips' => '创始人的建议',
+        'product_tips_description' => 'PostSensei 创始人不定期发送的邮件，帮助你上手并坚持发布',
         'save_failed' => '无法保存通知偏好，请重试。',
     ],
 

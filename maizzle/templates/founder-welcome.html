@@ -1,0 +1,33 @@
+<x-main>
+  <x-message founder="true">
+    <p class="m-0 leading-6">Hi @{{ $firstName }},</p>
+
+    <p class="m-0 mt-4 leading-6">
+      I'm @{{ $signature }}, and I built PostSensei. Thanks for signing up.
+    </p>
+
+    <p class="m-0 mt-4 leading-6">
+      PostSensei helps you write, schedule and publish your posts to LinkedIn, Instagram, Threads and your other channels from one place, with your own Claude writing in your voice.
+    </p>
+
+    <p class="m-0 mt-4 leading-6">Three things worth doing first:</p>
+
+    <ol class="m-0 mt-2 pl-6 leading-6">
+      <li class="mb-1"><strong>Connect a channel.</strong> Start with the account you post from most.</li>
+      <li class="mb-1"><strong>Schedule your first post.</strong> Write it once, and adjust it for each network if you like.</li>
+      <li><strong>Connect Claude.</strong> It can draft posts from your Brand Brain and schedule them for you.</li>
+    </ol>
+
+    <x-spacer height="24px" />
+
+    <x-button href="@{{ $url }}" align="left">Open PostSensei</x-button>
+
+    <x-spacer height="24px" />
+
+    <p class="m-0 leading-6">
+      If anything is confusing or broken, just reply to this email. It comes straight to me.
+    </p>
+
+    <x-founder-signoff />
+  </x-message>
+</x-main>

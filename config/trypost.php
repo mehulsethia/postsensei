@@ -58,6 +58,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Founder emails (welcome, check-in, trial ending, stopped posting)
+    |--------------------------------------------------------------------------
+    |
+    | The personal emails PostSensei Cloud sends account owners from the
+    | founder, by `php artisan lifecycle-emails:send` every 15 minutes. Off
+    | by default, so a self-hosted install never sends them; replies go to
+    | the reply-to address.
+    |
+    */
+
+    'lifecycle_emails' => [
+        'enabled' => (bool) env('LIFECYCLE_EMAILS_ENABLED', false),
+        'from_name' => env('LIFECYCLE_EMAILS_FROM_NAME', 'Mehul from PostSensei'),
+        'signature' => env('LIFECYCLE_EMAILS_SIGNATURE', 'Mehul'),
+        'reply_to' => env('LIFECYCLE_EMAILS_REPLY_TO', env('MAIL_FROM_ADDRESS', 'hello@postsensei.app')),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Legal pages
     |--------------------------------------------------------------------------
     |

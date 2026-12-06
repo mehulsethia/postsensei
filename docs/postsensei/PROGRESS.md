@@ -12,6 +12,14 @@ Last updated December 2, 2026. The founder accepted Phases 0 and 1 and authorize
 
 Recent changes are documentation, shared agent entry points and a scoped ignore exception for the documentation directory. Phase 1 carries forward those records. [Founder handoff](USER_HANDOFF.md)
 
+## Email through Resend, and founder emails (December 6, 2026)
+
+- Production sends email through Resend (`resend/resend-php`, `MAIL_MAILER=resend`, `RESEND_API_KEY`) from `hello@postsensei.app`; the domain is verified in Resend (Tokyo region, Cloudflare records). Before this, `MAIL_MAILER=log` meant no email reached anyone: verification, password reset and invites now arrive. Incoming mail to `@postsensei.app` is forwarded to the founder's Gmail by Cloudflare Email Routing (the Namecheap forwarding records were removed). DMARC is `p=none`.
+- Every email uses the brand palette (lime buttons, ink text, olive accents: `maizzle/tailwind.config.js`).
+- Telegram and YouTube are live; Pinterest and Discord stay coming soon (Pinterest and Discord's team both need a business email or a Stripe country).
+- **Founder emails** (decision 031): welcome (10 minutes after signup), check-in (days 3 to 7, asking for a channel or a first post), trial ending (2 days before; the card trial says when and how much it charges, the no-card trial asks to subscribe) and stopped posting (14 quiet days after posting, once per quiet spell). Sent by `lifecycle-emails:send` every 15 minutes (`SendLifecycleEmails`), to account owners only, at most one a day except the trial reminder, recorded in `lifecycle_emails`. From "Mehul from PostSensei", replies to `hello@`. English only; copy in `maizzle/templates/founder-*.html`. A one-click unsubscribe (signed `emails/unsubscribe/{user}`, RFC 8058 header) turns off the new "Tips from the founder" switch in notification settings (16 locales). Off unless `LIFECYCLE_EMAILS_ENABLED=true`.
+- Tests: lifecycle (16), notification preferences, mail rendering and morph map, 79 passed. Pint, ESLint, types and the build are clean.
+
 ## Coming-soon networks (December 5, 2026)
 
 - Networks are released one by one. A network whose `*_ENABLED` flag is false on Cloud is "Coming soon" (`Platform::comingSoon()`, shared as the `comingSoonPlatforms` once prop; never on a self-hosted install). Turning the flag on releases it everywhere at once.

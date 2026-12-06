@@ -187,6 +187,16 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         };
     }
 
+    /**
+     * Whether the user still takes the founder emails (welcome, check-in, trial ending,
+     * stopped posting): the "Tips from the founder" switch, which their unsubscribe link
+     * turns off.
+     */
+    public function wantsProductTips(): bool
+    {
+        return $this->notificationPreference->product_tips ?? true;
+    }
+
     public function isConnectedTo(SocialAuthProvider $provider): bool
     {
         return (bool) $this->{"{$provider->value}_id"};

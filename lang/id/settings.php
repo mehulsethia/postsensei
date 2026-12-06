@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Terima email saat anggota tim menyebut kamu di catatan, atau menambahkan catatan ke postingan yang kamu buat atau komentari',
         'collaboration' => 'Kolaborasi',
         'collaboration_description' => 'Terima email tentang permintaan persetujuan serta postingan yang disetujui atau ditolak',
+        'product_tips' => 'Tips dari pendiri',
+        'product_tips_description' => 'Email sesekali dari pendiri PostSensei untuk membantu Anda memulai dan terus memposting',
         'save_failed' => 'Preferensi notifikasi kamu gagal disimpan. Coba lagi.',
     ],
 

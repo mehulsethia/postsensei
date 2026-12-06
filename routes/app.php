@@ -102,6 +102,7 @@ use App\Http\Controllers\Auth\YouTubeController;
 use App\Http\Controllers\FaviconController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\LifecycleEmailUnsubscribeController;
 use App\Http\Controllers\NetworkPageController;
 use App\Http\Controllers\PricingController;
 use App\Http\Middleware\App\EnsureAccountReady;
@@ -117,6 +118,10 @@ Route::get('agents/{agent}', [AgentPageController::class, 'show'])->name('agents
 Route::get('channels', [NetworkPageController::class, 'index'])->name('networks.index');
 Route::get('channels/{network}', [NetworkPageController::class, 'show'])->name('networks.show');
 Route::get('legal/{page?}', LegalController::class)->where('page', '[a-z0-9-]+')->name('legal.show');
+Route::middleware('signed')->group(function () {
+    Route::get('emails/unsubscribe/{user}', [LifecycleEmailUnsubscribeController::class, 'show'])->name('lifecycle-emails.unsubscribe.show');
+    Route::post('emails/unsubscribe/{user}', [LifecycleEmailUnsubscribeController::class, 'store'])->name('lifecycle-emails.unsubscribe.store');
+});
 
 Route::middleware(['auth'])->group(function () {
 

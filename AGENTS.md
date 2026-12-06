@@ -907,6 +907,8 @@ How that works in practice:
   `[2,*]`: `PostAtRisk` can report a count of 0 when rows disappear between
   dispatch and send, and an unmatched count renders a stray leading space.
 
+**Exception — founder emails** (`App\Mail\Lifecycle\*`, `maizzle/templates/founder-*.html`, DECISIONS.md 031): the welcome, check-in, trial-ending and stopped-posting emails are English only, sent from the founder by `SendLifecycleEmails` through `Mail::to($user)->locale('en')`. Their copy is written in the template, not in `lang/*`. Every other email keeps the rules above.
+
 New email checklist: add the template, add the `mail.<slug>` block to all 16
 locales, write a Mailable that passes data plus the three metadata strings, send
 with `Mail::to($user)`, run the Maizzle build, and cover it with a render test —

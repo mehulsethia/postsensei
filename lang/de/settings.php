@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Erhalte eine E-Mail, wenn dich ein Teammitglied in einer Notiz erwähnt oder eine Notiz zu einem Beitrag hinzufügt, den du erstellt oder kommentiert hast',
         'collaboration' => 'Zusammenarbeit',
         'collaboration_description' => 'Erhalte E-Mails zu Freigabeanfragen und freigegebenen oder abgelehnten Beiträgen',
+        'product_tips' => 'Tipps vom Gründer',
+        'product_tips_description' => 'Gelegentliche E-Mails vom Gründer von PostSensei, die dir beim Start und beim regelmäßigen Posten helfen',
         'save_failed' => 'Die Benachrichtigungseinstellungen konnten nicht gespeichert werden. Bitte versuche es erneut.',
     ],
 

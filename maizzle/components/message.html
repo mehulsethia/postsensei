@@ -1,6 +1,7 @@
 <script props>
   module.exports = {
     authenticated: props.authenticated === true || props.authenticated === 'true',
+    founder: props.founder === true || props.founder === 'true',
   }
 </script>
 
@@ -22,9 +23,12 @@
             <yield />
           </td>
         </tr>
-        <if condition="authenticated">
-          <x-footer-authenticated />
+        <if condition="founder">
+          <x-footer-founder />
         </if>
+        <elseif condition="authenticated">
+          <x-footer-authenticated />
+        </elseif>
         <else>
           <x-footer />
         </else>

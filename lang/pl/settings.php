@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Otrzymuj e-mail, gdy członek zespołu wspomni o Tobie w notatce lub doda notatkę do posta, który utworzono lub skomentowano z Twojego konta',
         'collaboration' => 'Współpraca',
         'collaboration_description' => 'Otrzymuj e-maile o prośbach o zatwierdzenie oraz zatwierdzonych lub odrzuconych postach',
+        'product_tips' => 'Porady od założyciela',
+        'product_tips_description' => 'Okazjonalne e-maile od założyciela PostSensei, które pomagają zacząć i regularnie publikować',
         'save_failed' => 'Nie udało się zapisać preferencji powiadomień. Spróbuj ponownie.',
     ],
 

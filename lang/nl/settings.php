@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Ontvang een e-mail wanneer een teamlid je noemt in een notitie of een notitie toevoegt aan een bericht dat je hebt gemaakt of becommentarieerd',
         'collaboration' => 'Samenwerking',
         'collaboration_description' => 'Ontvang e-mails over goedkeuringsverzoeken en goedgekeurde of afgewezen berichten',
+        'product_tips' => 'Tips van de oprichter',
+        'product_tips_description' => 'Af en toe e-mails van de oprichter van PostSensei om je op weg te helpen en te blijven posten',
         'save_failed' => 'De meldingsvoorkeuren konden niet worden opgeslagen. Probeer het opnieuw.',
     ],
 

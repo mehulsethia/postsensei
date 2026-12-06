@@ -1,0 +1,43 @@
+<x-main>
+  <x-message founder="true">
+    <p class="m-0 leading-6">Hi @{{ $firstName }},</p>
+
+    @if ($cardOnFile)
+    <p class="m-0 mt-4 leading-6">
+      A quick heads-up: your PostSensei trial ends on <strong>@{{ $endDate }}</strong>.
+    </p>
+
+    <p class="m-0 mt-4 leading-6">
+      On that day, we'll charge @{{ $price }} for the @{{ $planName }} plan to the card you added, and everything keeps running, including the posts you've scheduled. There's nothing you need to do to stay.
+    </p>
+
+    <p class="m-0 mt-4 leading-6">
+      If PostSensei isn't for you, you can cancel anytime from Billing before then, and you won't be charged.
+    </p>
+
+    <x-spacer height="24px" />
+
+    <x-button href="@{{ $url }}" align="left">Manage billing</x-button>
+    @else
+    <p class="m-0 mt-4 leading-6">
+      A quick heads-up: your free PostSensei trial ends on <strong>@{{ $endDate }}</strong>.
+    </p>
+
+    <p class="m-0 mt-4 leading-6">
+      After that, your scheduled posts stop publishing until you subscribe. To keep going, subscribe to the @{{ $planName }} plan for @{{ $price }}.
+    </p>
+
+    <x-spacer height="24px" />
+
+    <x-button href="@{{ $url }}" align="left">Subscribe</x-button>
+    @endif
+
+    <x-spacer height="24px" />
+
+    <p class="m-0 leading-6">
+      If something is missing, or you'd like more time to try it, reply and let me know.
+    </p>
+
+    <x-founder-signoff />
+  </x-message>
+</x-main>

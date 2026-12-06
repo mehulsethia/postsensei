@@ -44,6 +44,8 @@ return [
         'post_note_added_description' => 'Bir ekip üyesi bir notta senden bahsettiğinde veya oluşturduğun ya da not yazdığın bir gönderiye not eklediğinde e-posta al',
         'collaboration' => 'İş birliği',
         'collaboration_description' => 'Onay istekleri ile onaylanan veya reddedilen gönderiler hakkında e-posta alın',
+        'product_tips' => 'Kurucudan ipuçları',
+        'product_tips_description' => 'PostSensei kurucusundan, başlamanıza ve paylaşmaya devam etmenize yardımcı olan ara sıra e-postalar',
         'save_failed' => 'Bildirim tercihleri kaydedilemedi. Lütfen tekrar deneyin.',
     ],
 

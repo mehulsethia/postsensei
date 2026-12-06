@@ -1,0 +1,28 @@
+<x-main>
+  <x-message founder="true">
+    <p class="m-0 leading-6">Hi @{{ $firstName }},</p>
+
+    <p class="m-0 mt-4 leading-6">
+      I noticed you haven't scheduled anything on PostSensei for a couple of weeks. No judgement: posting consistently is the hard part.
+    </p>
+
+    <p class="m-0 mt-4 leading-6">Two things that make it easier:</p>
+
+    <ul class="m-0 mt-2 pl-6 leading-6">
+      <li class="mb-1"><strong>Ask Claude for next week's posts.</strong> It drafts them from your Brand Brain and can schedule them straight into your queue.</li>
+      <li><strong><a href="@{{ $remixUrl }}" target="_blank" class="text-primary-text underline">Remix</a> a post you liked.</strong> Paste a link and turn it into your own take.</li>
+    </ul>
+
+    <x-spacer height="24px" />
+
+    <x-button href="@{{ $url }}" align="left">Plan this week's posts</x-button>
+
+    <x-spacer height="24px" />
+
+    <p class="m-0 leading-6">
+      If something got in the way, I'd like to hear about it. Just reply.
+    </p>
+
+    <x-founder-signoff />
+  </x-message>
+</x-main>
