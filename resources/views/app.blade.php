@@ -43,7 +43,7 @@
         <title data-inertia>{{ config('app.name', 'PostSensei') }}</title>
 
         <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="icon" href="/favicon.png" type="image/png">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         <!-- Fonts: Helvetica Neue from the system (Helvetica / Arial fallbacks), see resources/css/app.css. No web font is loaded. -->

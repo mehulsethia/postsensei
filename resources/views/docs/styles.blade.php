@@ -6,7 +6,7 @@ a { color: var(--olive); text-underline-offset: 3px; }
 .shell { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
 nav { border-right: 1px solid var(--line); padding: 28px 22px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.03em; font-size: 18px; color: var(--ink); text-decoration: none; margin-bottom: 28px; }
-.brand svg { width: 26px; height: 26px; }
+.brand img { width: 26px; height: 26px; border-radius: 6px; }
 nav h4 { margin: 22px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 nav a.link { display: block; padding: 5px 10px; border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 15px; }
 nav a.link:hover { background: #EFEDE6; }

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ $title }} · PostSensei docs</title>
-<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+<link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
 @include('docs.styles')
 </head>
 <body>
 <div class="shell">
     <nav data-testid="docs-nav">
         <a class="brand" href="{{ route('docs.show') }}">
-            <svg viewBox="0 0 410 410" aria-hidden="true"><circle cx="205" cy="205" r="205" fill="#D4F53C"/><rect x="122" y="92" width="58" height="226" rx="29" fill="#161616"/><circle cx="218" cy="168" r="62" fill="none" stroke="#161616" stroke-width="56"/></svg>
+            <img src="{{ asset('images/logo-mark.png') }}" alt="" aria-hidden="true">
             PostSensei
         </a>
         @foreach ($navigation as $group => $links)

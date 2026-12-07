@@ -12,6 +12,10 @@ Last updated December 2, 2026. The founder accepted Phases 0 and 1 and authorize
 
 Recent changes are documentation, shared agent entry points and a scoped ignore exception for the documentation directory. Phase 1 carries forward those records. [Founder handoff](USER_HANDOFF.md)
 
+## New logo (December 7, 2026)
+
+- The founder's logo (a "P" with a paper plane on lime) replaces the drawn mark everywhere: `AppLogo.vue` shows `public/images/logo-mark.png`, a 512px crop of the source art; the docs and legal pages use the same image; `favicon.png` (192px), `favicon.ico` (16/32/48) and `apple-touch-icon.png` are cut from it; `favicon.svg` is gone; the email header `images/emails/logo-header.png` was rebuilt at the same size. The source art lives in `design/brand/` (gitignored and dockerignored, 50 MB). `ConnectConfirmationTest` now looks for the logo's `img`.
+
 ## Extension subscription message, store notes, Nightwatch (December 7, 2026)
 
 - The extension now explains a `402` (no active subscription) and links to billing (`extensions/chrome/src/api.ts`), covered by a new Playwright test. `npm run extension:test`: 18 passed (with `PLAYWRIGHT_BROWSERS_PATH` set to the project cache).

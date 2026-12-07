@@ -36,3 +36,6 @@ yarn-error.log
 !/docs/postsensei/
 /.superpowers/
 /extensions/chrome/dist
+
+# Brand source art (large, kept locally)
+/design/brand/*.png
