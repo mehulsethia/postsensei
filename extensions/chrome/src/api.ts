@@ -10,9 +10,19 @@ const headers = (settings: Settings): Record<string, string> => ({
     'X-PostSensei-Client': 'chrome-extension',
 });
 
-const failureMessage = async (response: Response): Promise<string> => {
+/** Where the account owner renews a lapsed subscription (`app.billing.index`). */
+const BILLING_PATH = '/settings/account/billing';
+
+const failureMessage = async (
+    response: Response,
+    settings: Settings,
+): Promise<string> => {
     if (response.status === 401) {
         return 'PostSensei refused the API key. Paste a new one in the extension settings.';
+    }
+
+    if (response.status === 402) {
+        return `Your PostSensei subscription isn't active, so the extension can't save posts. Renew it at ${settings.appUrl}${BILLING_PATH}`;
     }
 
     if (response.status === 403) {
@@ -68,7 +78,10 @@ export const savePosts = async (
         }
 
         if (!response.ok) {
-            return { ok: false, error: await failureMessage(response) };
+            return {
+                ok: false,
+                error: await failureMessage(response, settings),
+            };
         }
 
         const body = (await response.json()) as {
@@ -103,7 +116,7 @@ export const testConnection = async (
     }
 
     if (!response.ok) {
-        return { ok: false, error: await failureMessage(response) };
+        return { ok: false, error: await failureMessage(response, settings) };
     }
 
     const body = (await response.json()) as {

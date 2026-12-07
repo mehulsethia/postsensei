@@ -12,6 +12,12 @@ Last updated December 2, 2026. The founder accepted Phases 0 and 1 and authorize
 
 Recent changes are documentation, shared agent entry points and a scoped ignore exception for the documentation directory. Phase 1 carries forward those records. [Founder handoff](USER_HANDOFF.md)
 
+## Extension subscription message, store notes, Nightwatch (December 7, 2026)
+
+- The extension now explains a `402` (no active subscription) and links to billing (`extensions/chrome/src/api.ts`), covered by a new Playwright test. `npm run extension:test`: 18 passed (with `PLAYWRIGHT_BROWSERS_PATH` set to the project cache).
+- The extension stays open source (DECISIONS.md 036). Chrome Web Store steps, privacy answers and reviewer instructions are in User Handoff.
+- Nightwatch is live on the Oracle server: token, `LOG_CHANNEL=stack`, `LOG_STACK=single,nightwatch`; the agent listens on 127.0.0.1:2407 (version 1.30.6). `.env` backed up to `.env.bak-nightwatch`. Not committed or deployed yet: the extension change and these docs.
+
 ## Cookie consent, notes caret, commit and deploy (December 7, 2026)
 
 - **Cookie consent banner** (`CookieConsentBanner.vue`, `lib/cookieConsent.ts`, `lib/tagManager.ts`): PostHog starts and Google Tag Manager loads only once their category is granted; Accept all, Reject all, or per category; kept in the `postsensei_consent` cookie for 180 days; Cookie settings in the landing footer and the account menu. The GTM snippet and its noscript iframe left the Blade layout (`partials/consent.blade.php` now only names the container and the cookie policy URL). Copy in `lang/*/cookie_consent.php` (17 locales), button budgets in the single-line fixture, cookie policy updated. Decision 035.

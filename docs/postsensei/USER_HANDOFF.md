@@ -87,12 +87,28 @@ The drafts are at `https://postsensei.app/legal` (terms, privacy, cookies, dpa, 
 3. Add your own key in Settings > AI for your workspace; your server keys stop serving customers.
 4. In Crisp, add `postsensei.app` as the website domain and set your availability; replies come to the Crisp inbox and app.
 
+## Publish the Chrome extension (Chrome Web Store)
+
+The extension works only for accounts with an active subscription or trial: the API refuses any other key (`402`), and the extension then says the subscription isn't active and links to billing. Brave, Edge, Opera, Vivaldi and Arc install it from the Chrome Web Store too.
+
+1. Register at the Chrome Web Store developer dashboard (one-time $5 fee) with the account you want as publisher.
+2. Build it: `npm run extension:build`, then zip the contents of `extensions/chrome/dist` (the files, not the folder).
+3. New item > upload the zip. Listing: category Productivity; short description from `manifest.json`; at least one 1280x800 screenshot (a Save button on LinkedIn, the popup's import); a 128x128 icon.
+4. **Say it needs a paid account**, first line of the description: "Requires a PostSensei subscription (postsensei.app). Save posts from LinkedIn, X, Instagram and Threads to your PostSensei workspace."
+5. Privacy tab:
+   - Single purpose: "Save posts the user chooses from LinkedIn, X, Instagram and Threads to their PostSensei workspace."
+   - Permission justifications: `storage` keeps the PostSensei URL, API key and daily count; the network host permissions let the Save button and Import read the posts on the page the user is viewing; the optional host permission is asked only to reach a self-hosted PostSensei address.
+   - Remote code: none. Data use: the posts the user saves (website content) and the API key (authentication), sent only to the user's PostSensei; not sold, not used for ads or credit.
+   - Privacy policy URL: `https://postsensei.app/legal/extension-privacy`.
+6. **Reviewer instructions** (Test instructions field): give a test login with an active subscription (create one for the reviewer, never your own), and the steps: sign in at postsensei.app, Settings > Workspace > API keys > create a key, open the extension's settings, paste `https://postsensei.app` and the key, Save; open linkedin.com or x.com, click Save on a post; see it in Create > Saved. Keep that account's subscription active while the review runs, or the extension will show the "subscription isn't active" message to the reviewer.
+7. Submit. Reviews usually take a few days; every update needs a new version number in `manifest.json`.
+
 ## Turn on PostHog, Nightwatch and Google Tag Manager
 
 The cookie consent banner is built: once `GTM_ID` or the PostHog keys are set, visitors are asked first, and neither loads until they allow it. Expect fewer PostHog visitors and ad conversions than before, since only people who accept are counted. Inside Tag Manager, the `cookie_consent` dataLayer event carries `analytics_consent` and `marketing_consent` if a tag needs them.
 
 1. **PostHog**: create a project at posthog.com (choose the EU or US cloud; EU suits European users). Copy the project API key. In `/opt/postsensei/.env`: `POSTHOG_ENABLED=true`, `POSTHOG_API_KEY=phc_…`, `POSTHOG_HOST=https://eu.i.posthog.com` (or the US host). Redeploy, since the browser key is built into the app.
-2. **Nightwatch**: create an application at nightwatch.laravel.com and copy its token. In `.env`: `NIGHTWATCH_ENABLED=true`, `NIGHTWATCH_TOKEN=…`. Redeploy; the container starts the Nightwatch agent on its own.
+2. **Nightwatch**: done (December 7, 2026). The server's `.env` has `NIGHTWATCH_ENABLED=true`, the token, `LOG_CHANNEL=stack` and `LOG_STACK=single,nightwatch`, and the agent runs in the app container. Left for you in the Nightwatch dashboard: pick sampling (requests 100% while traffic is small), turn on exception alerts to your email, and regenerate the token once, since it was pasted in a chat (put the new one in `.env` and recreate `app`).
 3. **Google Tag Manager**: create a container for postsensei.app at tagmanager.google.com and copy its id (`GTM-XXXXXXX`). In `.env`: `GTM_ID=GTM-XXXXXXX`. Restart `app`. Add your Google Ads or GA4 tags inside Tag Manager, not in the code.
 4. Update the subprocessor regions on the legal page if you pick the EU PostHog cloud (it now says United States).
 

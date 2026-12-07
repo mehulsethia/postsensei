@@ -494,3 +494,28 @@ test('Import all stops at the daily limit, and does not scroll at all once it is
     assert.equal(requests.length, 0);
     await page.close();
 });
+
+test('a lapsed subscription says so and points to billing', async () => {
+    await setStorage({ dailyUsage: { day: today(), counts: {} } });
+    const lapsed = async (route: import('playwright').Route): Promise<void> => {
+        await route.fulfill({
+            status: 402,
+            contentType: 'application/json',
+            body: JSON.stringify({ message: 'Active subscription required.' }),
+        });
+    };
+
+    await context.route(`${APP}/api/saved-items`, lapsed);
+    const page = await context.newPage();
+
+    await page.goto('https://x.com/home');
+    await page.waitForSelector('.postsensei-save');
+    const response = await sendToTab('https://x.com/home', { kind: 'import' });
+
+    assert.deepEqual(response, {
+        ok: false,
+        error: `Your PostSensei subscription isn't active, so the extension can't save posts. Renew it at ${APP}/settings/account/billing`,
+    });
+    await context.unroute(`${APP}/api/saved-items`, lapsed);
+    await page.close();
+});
