@@ -23,7 +23,13 @@ PostSensei Cloud runs on one Oracle Cloud A1 server (ARM, 3 OCPUs, 14 GB, 100 GB
 
 ## Deploy a change
 
-From the repository on your Mac:
+**Normally GitHub Actions deploys** (`.github/workflows/deploy.yml`). A push to `dev` builds both images on GitHub's ARM runner, pushes them to GHCR (`ghcr.io/mehulsethia/postsensei-app` and `postsensei-intelligence`, tagged `<environment>-<sha>`) and deploys them to dev.postsensei.app. A push to `main` does the same for postsensei.app after you approve it (Actions → the run → Review deployments; the `production` environment requires your approval and only accepts `main`). The server only pulls and restarts: it writes `APP_IMAGE` / `INTELLIGENCE_IMAGE` into its `.env`, which the compose files read.
+
+- The browser bundle's public settings are repository variables `DEV_VITE_*` and `PRODUCTION_VITE_*` (Settings → Secrets and variables → Actions → Variables). Change one when the Reverb key, PostHog key or docs URL changes on the server.
+- Each environment holds `DEPLOY_SSH_KEY` (a key used only by Actions, `github-actions-deploy@postsensei` in the server's `authorized_keys`), `DEPLOY_HOST` and `DEPLOY_KNOWN_HOSTS`. To revoke it, delete that line from `~/.ssh/authorized_keys`.
+- Intelligence database migrations are not run by a deploy: after a change in `services/intelligence/db`, run `./provision-intelligence.sh` in the stack's directory.
+
+**By hand, as a fallback**, from the repository on your Mac (builds on the server):
 
 ```sh
 POSTSENSEI_HOST=130.210.69.99 deploy/oracle/deploy.sh dev          # dev branch  -> dev.postsensei.app

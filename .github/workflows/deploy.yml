@@ -1,0 +1,186 @@
+# Deploys PostSensei to the Oracle server (deploy/oracle/README.md).
+#
+#   push to dev  -> builds, then deploys to dev.postsensei.app
+#   push to main -> builds, then waits for approval in the `production` environment,
+#                   then deploys to postsensei.app
+#
+# GitHub builds both images on an ARM runner (the server is ARM) and pushes them to GHCR.
+# The server only pulls them and restarts: it never builds. The browser bundle's public
+# settings (Reverb key and host, PostHog key, docs URL) are repository variables named
+# DEV_* and PRODUCTION_*. The SSH key, host and host key are secrets of each environment.
+
+name: Deploy
+
+on:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  APP_IMAGE: ghcr.io/${{ github.repository_owner }}/postsensei-app
+  INTELLIGENCE_IMAGE: ghcr.io/${{ github.repository_owner }}/postsensei-intelligence
+
+jobs:
+  build:
+    name: Build images
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      environment: ${{ steps.target.outputs.environment }}
+      tag: ${{ steps.target.outputs.tag }}
+    steps:
+      - name: Choose the target
+        id: target
+        run: |
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            echo "environment=production" >> "$GITHUB_OUTPUT"
+            echo "prefix=PRODUCTION" >> "$GITHUB_OUTPUT"
+            echo "tag=production-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          else
+            echo "environment=dev" >> "$GITHUB_OUTPUT"
+            echo "prefix=DEV" >> "$GITHUB_OUTPUT"
+            echo "tag=dev-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the app
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: production
+          platforms: linux/arm64
+          push: true
+          tags: |
+            ${{ env.APP_IMAGE }}:${{ steps.target.outputs.tag }}
+            ${{ env.APP_IMAGE }}:${{ steps.target.outputs.environment }}
+          build-args: |
+            PHP_VERSION=8.4
+            VITE_APP_NAME=${{ vars[format('{0}_VITE_APP_NAME', steps.target.outputs.prefix)] }}
+            VITE_DOCS_URL=${{ vars[format('{0}_VITE_DOCS_URL', steps.target.outputs.prefix)] }}
+            VITE_REVERB_APP_KEY=${{ vars[format('{0}_VITE_REVERB_APP_KEY', steps.target.outputs.prefix)] }}
+            VITE_REVERB_HOST=${{ vars[format('{0}_VITE_REVERB_HOST', steps.target.outputs.prefix)] }}
+            VITE_REVERB_PORT=${{ vars[format('{0}_VITE_REVERB_PORT', steps.target.outputs.prefix)] }}
+            VITE_REVERB_SCHEME=${{ vars[format('{0}_VITE_REVERB_SCHEME', steps.target.outputs.prefix)] }}
+            VITE_POSTHOG_ENABLED=${{ vars[format('{0}_VITE_POSTHOG_ENABLED', steps.target.outputs.prefix)] }}
+            VITE_POSTHOG_API_KEY=${{ vars[format('{0}_VITE_POSTHOG_API_KEY', steps.target.outputs.prefix)] }}
+            VITE_POSTHOG_HOST=${{ vars[format('{0}_VITE_POSTHOG_HOST', steps.target.outputs.prefix)] }}
+          cache-from: type=gha,scope=app-${{ steps.target.outputs.environment }}
+          cache-to: type=gha,mode=max,scope=app-${{ steps.target.outputs.environment }}
+
+      - name: Build the Intelligence service
+        uses: docker/build-push-action@v6
+        with:
+          context: services/intelligence
+          platforms: linux/arm64
+          push: true
+          tags: |
+            ${{ env.INTELLIGENCE_IMAGE }}:${{ steps.target.outputs.tag }}
+            ${{ env.INTELLIGENCE_IMAGE }}:${{ steps.target.outputs.environment }}
+          cache-from: type=gha,scope=intelligence
+          cache-to: type=gha,mode=max,scope=intelligence
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ needs.build.outputs.environment }}
+      url: ${{ vars.SITE_URL }}
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy ~/.ssh/known_hosts
+
+      - name: Copy the compose file and scripts
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          TARGET: ${{ needs.build.outputs.environment }}
+        run: |
+          if [ "$TARGET" = production ]; then
+            dir=/opt/postsensei
+            compose=deploy/oracle/compose.yaml
+          else
+            dir=/opt/postsensei-dev
+            compose=deploy/oracle/compose.dev.yaml
+          fi
+          echo "DIR=$dir" >> "$GITHUB_ENV"
+          scp -i ~/.ssh/deploy -o BatchMode=yes "$compose" "ubuntu@$DEPLOY_HOST:$dir/compose.yaml"
+          scp -i ~/.ssh/deploy -o BatchMode=yes deploy/oracle/backup.sh deploy/oracle/provision-intelligence.sh "ubuntu@$DEPLOY_HOST:$dir/"
+
+      - name: Log the server in to GHCR for this deploy
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | ssh -i ~/.ssh/deploy -o BatchMode=yes "ubuntu@$DEPLOY_HOST" \
+            "docker login ghcr.io -u '$GITHUB_ACTOR' --password-stdin >/dev/null"
+
+      - name: Pull the images and restart
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          TARGET: ${{ needs.build.outputs.environment }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "ubuntu@$DEPLOY_HOST" \
+            "DIR='$DIR' TARGET='$TARGET' APP='$APP_IMAGE:$TAG' INTELLIGENCE='$INTELLIGENCE_IMAGE:$TAG' REVISION='$GITHUB_REF_NAME $GITHUB_SHA' sh -s" <<'REMOTE'
+          set -eu
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+          cd "$DIR"
+          sed -i '/^APP_IMAGE=/d;/^INTELLIGENCE_IMAGE=/d' .env
+          printf 'APP_IMAGE=%s\nINTELLIGENCE_IMAGE=%s\n' "$APP" "$INTELLIGENCE" >> .env
+          chmod +x backup.sh provision-intelligence.sh
+          docker compose pull app intelligence
+          docker compose up -d --no-build --remove-orphans
+          if [ "$TARGET" = production ] && grep -q '^CLOUDFLARE_TUNNEL_TOKEN="..*"' .env; then
+            docker compose --profile tunnel up -d --no-build cloudflared
+          fi
+          echo "$REVISION $(date -u +%FT%TZ)" > REVISION
+          docker image prune -af --filter "until=72h" >/dev/null
+          docker compose ps
+          REMOTE
+
+      - name: Wait until the app is healthy
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "ubuntu@$DEPLOY_HOST" "cd '$DIR' && for i in \$(seq 1 60); do
+              status=\$(docker compose ps app --format '{{.Status}}')
+              case \"\$status\" in
+                *'(healthy)'*) echo \"\$status\"; exit 0 ;;
+                *unhealthy*) echo \"\$status\"; docker compose logs --tail 80 app; exit 1 ;;
+              esac
+              sleep 5
+            done; echo 'Timed out waiting for the app'; docker compose logs --tail 80 app; exit 1"

@@ -30,7 +30,7 @@ services:
         VITE_POSTHOG_ENABLED: "false"
         VITE_POSTHOG_API_KEY: ""
         VITE_POSTHOG_HOST: https://us.i.posthog.com
-    image: postsensei-dev-app:latest
+    image: ${APP_IMAGE:-postsensei-dev-app:latest}
     restart: unless-stopped
     env_file: .env
     environment:
@@ -54,7 +54,7 @@ services:
   intelligence:
     build:
       context: ./src/services/intelligence
-    image: postsensei-dev-intelligence:latest
+    image: ${INTELLIGENCE_IMAGE:-postsensei-dev-intelligence:latest}
     restart: unless-stopped
     env_file: intelligence.env
     depends_on:
