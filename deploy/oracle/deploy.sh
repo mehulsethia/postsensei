@@ -1,6 +1,7 @@
 #!/bin/sh
 # Deploys the working tree of this checkout to the PostSensei server: copies the source,
 # rebuilds the images and restarts the containers. Migrations run when the app starts.
+# Old images and build cache past 10 GB are deleted after each build, so the disk does not fill.
 #
 #   POSTSENSEI_HOST=<server ip> deploy/oracle/deploy.sh
 #
@@ -34,4 +35,5 @@ $ssh_cmd "ubuntu@$host" "cd /opt/postsensei && echo '$revision $(date -u +%FT%TZ
     && docker compose up -d --remove-orphans \
     && (grep -q '^CLOUDFLARE_TUNNEL_TOKEN=\"..*\"' .env && docker compose --profile tunnel up -d cloudflared || true) \
     && docker image prune -f >/dev/null \
+    && docker builder prune -f --max-used-space 10GB >/dev/null \
     && docker compose ps"
