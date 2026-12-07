@@ -957,7 +957,7 @@ PostHog (browser) and Google Tag Manager load only after the visitor grants thei
 
 - **`/` is the public landing page for guests** (`LandingController`, `pages/Landing.vue`, components in `components/landing`, copy in `resources/js/lib/landing.ts`); a signed-in user goes to Home, and `LANDING_ENABLED=false` sends guests to log in. English only, like the PostSensei features (DECISIONS.md 017 and 028).
 - **Every claim on it is true today**: no testimonials, user counts or stars. Prices live only on `/pricing` (`lib/pricing.ts`), matching the Dodo products. Change the copy when a feature or a price changes.
-- **The source code link is required** (AGPL-3.0 section 13): `SOURCE_CODE_URL` (`trypost.source_code_url`) is linked from the footer of the landing and pricing pages, with the AGPL line (founder decision December 4, 2026: open source stays a footer mention, not in the hero or the navbar). Keep it pointing at the public repository that matches what is deployed. `NOTICE` records that the program is modified; keep it and `LICENSE.md`.
+- **The source code link is required** (AGPL-3.0 section 13): `SOURCE_CODE_URL` (`trypost.source_code_url`) is linked from the footer of the landing and pricing pages as "Source code" (founder decision December 4, 2026: open source stays a footer mention, not in the hero or the navbar; December 7, 2026: the footer names no license, only the link). Keep it pointing at the public repository that matches what is deployed. `NOTICE` records that the program is modified and carries the copyright of Kaizen Ventures for the changes; keep it and `LICENSE.md`, and never remove TryPost's copyright.
 
 ## Workspace experience (PostSensei milestone 8)
 

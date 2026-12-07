@@ -298,9 +298,7 @@ const openCookieSettings = (): void => {
             <div
                 class="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground"
             >
-                <span
-                    >© {{ year }} PostSensei. Open source under AGPL-3.0.</span
-                >
+                <span>© {{ year }} PostSensei</span>
                 <button
                     v-if="consentNeeded"
                     type="button"
