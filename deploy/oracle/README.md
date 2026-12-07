@@ -26,10 +26,13 @@ PostSensei Cloud runs on one Oracle Cloud A1 server (ARM, 3 OCPUs, 14 GB, 100 GB
 From the repository on your Mac:
 
 ```sh
-POSTSENSEI_HOST=130.210.69.99 deploy/oracle/deploy.sh
+POSTSENSEI_HOST=130.210.69.99 deploy/oracle/deploy.sh dev          # dev branch  -> dev.postsensei.app
+POSTSENSEI_HOST=130.210.69.99 deploy/oracle/deploy.sh production   # main branch -> postsensei.app
 ```
 
-It copies the working tree, rebuilds both images on the server and restarts the containers (a few seconds of downtime while `app` restarts; migrations run as it starts). Commit before you deploy, so `REVISION` names a real commit.
+It ships the branch as it is on GitHub (`origin/dev` or `origin/main`, never the working copy), rebuilds both images on the server and restarts the containers (a few seconds of downtime while `app` restarts; migrations run as it starts). Push before you deploy. `REVISION` names the branch and commit.
+
+Work goes to `dev` first and is checked on dev.postsensei.app; production gets it by fast-forwarding `main` to `dev`. The dev stack lives in `/opt/postsensei-dev` (`compose.dev.yaml`) with its own database, Redis, storage, images and secrets. Production's tunnel reaches it as `http://dev-app:80` over the `postsensei-edge` network. On dev, PostHog, Nightwatch, backups, Crisp, Telegram and the founder emails are off, and Dodo is in test mode.
 
 ## Everyday commands (on the server)
 
