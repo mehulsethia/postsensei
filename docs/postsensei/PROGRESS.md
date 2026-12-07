@@ -14,7 +14,7 @@ Recent changes are documentation, shared agent entry points and a scoped ignore 
 
 ## New logo (December 7, 2026)
 
-- The founder's logo (a "P" with a paper plane on lime) replaces the drawn mark everywhere: `AppLogo.vue` shows `public/images/logo-mark.png`, a 512px crop of the source art; the docs and legal pages use the same image; `favicon.png` (192px), `favicon.ico` (16/32/48) and `apple-touch-icon.png` are cut from it; `favicon.svg` is gone; the email header `images/emails/logo-header.png` was rebuilt at the same size. The source art lives in `design/brand/` (gitignored and dockerignored, 50 MB). `ConnectConfirmationTest` now looks for the logo's `img`.
+- The founder's logo (a "P" with a paper plane on lime) replaces the drawn mark everywhere: `AppLogo.vue` shows `public/images/logo-mark.png`, a 256px crop (51 KB) of the source art; the docs and legal pages use the same image; `favicon.png` (192px), `favicon.ico` (16/32/48) and `apple-touch-icon.png` are cut from it; `favicon.svg` is gone; the email header `images/emails/logo-header.png` was rebuilt at the same size. The source art lives in `design/brand/` (gitignored and dockerignored, 50 MB). `ConnectConfirmationTest` now looks for the logo's `img`.
 
 ## Extension subscription message, store notes, Nightwatch (December 7, 2026)
 
