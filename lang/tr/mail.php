@@ -136,6 +136,24 @@ return [
         'open_in_app' => 'Gönderiyi gör',
     ],
 
+    'ai_key_problem' => [
+        'workspace' => 'Çalışma alanı',
+        'key' => 'Anahtar',
+        'button' => 'Yapay zekâ ayarlarını aç',
+        'rejected' => [
+            'subject' => ':provider PostSensei yapay zekâ anahtarını reddetti',
+            'heading' => ':provider yapay zekâ anahtarını reddetti',
+            'body' => 'Anahtar değiştirilene kadar bu çalışma alanında uygulamadaki yapay zekâ kapalı.',
+            'next_steps' => ':provider\'da yeni bir anahtar oluştur ve Ayarlar > Yapay zekâ bölümüne ekle.',
+        ],
+        'out_of_credits' => [
+            'subject' => ':provider anahtarının kredisi bitti',
+            'heading' => ':provider anahtarının kredisi bitti',
+            'body' => 'Anahtarda yeniden kredi olana kadar bu çalışma alanında uygulamadaki yapay zekâ durur.',
+            'next_steps' => ':provider hesabına kredi ekle veya Ayarlar > Yapay zekâ bölümünde başka bir anahtara geç.',
+        ],
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook duraklatıldı: :endpoint',
         'title' => 'Webhook tekrarlanan hatalardan sonra duraklatıldı',

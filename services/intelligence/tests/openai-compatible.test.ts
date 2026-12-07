@@ -116,6 +116,54 @@ describe('OpenAI-compatible provider', () => {
         });
     });
 
+    it('names a refused key so the app can ask for a new one', async () => {
+        expect(await rejection(401, { error: { code: 'invalid_api_key', message: 'Incorrect API key provided' } })).toMatchObject({
+            code: 'key_rejected',
+            failover: false,
+            retriable: false,
+        });
+        expect(await rejection(403, { error: { message: 'Forbidden' } })).toMatchObject({ code: 'key_rejected' });
+        expect(await rejection(400, { error: { message: 'API key not valid. Please pass a valid API key.', status: 'INVALID_ARGUMENT' } })).toMatchObject({
+            code: 'key_rejected',
+        });
+    });
+
+    it('names a model the key cannot use', async () => {
+        expect(await rejection(404, { error: { code: 'model_not_found', message: 'The model does not exist' } })).toMatchObject({
+            code: 'model_unavailable',
+            retriable: false,
+        });
+    });
+
+    it('tells a spent quota apart from a rate limit', async () => {
+        expect(await rejection(429, { error: { code: 'insufficient_quota', message: 'You exceeded your current quota' } })).toMatchObject({
+            code: 'out_of_credits',
+            failover: true,
+            retriable: false,
+        });
+    });
+
+    it('sends the token cap as max_tokens where the endpoint asks for it', async () => {
+        const sent: Sent[] = [];
+        const gemini = createOpenAiCompatibleProvider({
+            name: 'workspace:gemini',
+            baseUrl: 'https://gemini.test/v1beta/openai',
+            apiKey: 'secret-key',
+            tokenLimitField: 'max_tokens',
+            fetch: async (url, init) => {
+                sent.push({ url: String(url), init: init ?? {} });
+
+                return new Response(JSON.stringify({ choices: [{ message: { content: '{}' }, finish_reason: 'stop' }] }), { status: 200 });
+            },
+        });
+
+        await gemini.generate(request());
+        const body = JSON.parse(String(sent[0]?.init.body)) as Record<string, unknown>;
+
+        expect(body.max_tokens).toBe(2400);
+        expect(body).not.toHaveProperty('max_completion_tokens');
+    });
+
     it('treats a response without text as a transient error', async () => {
         expect(await provider(200, { choices: [] }).generate(request()).catch((error: unknown) => error)).toMatchObject({ code: 'empty_response', retriable: true });
     });

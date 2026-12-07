@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useHttp } from '@inertiajs/vue3';
+import { trans } from 'laravel-vue-i18n';
 import { ref, watch } from 'vue';
 
 import BrandEntryProvenance from '@/components/create/brand/BrandEntryProvenance.vue';
@@ -12,7 +13,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
-import { httpErrorMessage } from '@/lib/brandBrain';
+import { httpErrorMessage, type Translate } from '@/lib/brandBrain';
 import { history } from '@/routes/app/create/brand/entries';
 import type { BrandEntry } from '@/types/brand-brain';
 
@@ -41,7 +42,7 @@ const load = async (entry: BrandEntry): Promise<void> => {
     } catch (failure) {
         error.value = httpErrorMessage(
             failure,
-            "Couldn't load the history. Try again.",
+            trans('brand_brain.history_dialog.load_failed'),
         );
     }
 };
@@ -70,8 +71,11 @@ const isCorrection = (version: BrandEntry): boolean => {
     return version.source_type === 'correction';
 };
 
-const versionTitle = (version: BrandEntry): string =>
-    `Version ${version.version}`;
+const versionTitle = (version: BrandEntry, $t: Translate): string => {
+    return $t('brand_brain.history_dialog.version', {
+        version: String(version.version),
+    });
+};
 </script>
 
 <template>
@@ -81,10 +85,11 @@ const versionTitle = (version: BrandEntry): string =>
             data-testid="brand-entry-history-dialog"
         >
             <DialogHeader>
-                <DialogTitle>Version history</DialogTitle>
+                <DialogTitle>{{
+                    $t('brand_brain.history_dialog.title')
+                }}</DialogTitle>
                 <DialogDescription>
-                    Earlier versions are kept. Drafts record the exact version
-                    they used.
+                    {{ $t('brand_brain.history_dialog.description') }}
                 </DialogDescription>
             </DialogHeader>
 
@@ -104,13 +109,13 @@ const versionTitle = (version: BrandEntry): string =>
                 >
                     <div class="flex items-center gap-2">
                         <span class="text-sm font-medium">{{
-                            versionTitle(version)
+                            versionTitle(version, $t)
                         }}</span>
                         <Badge :variant="statusVariant(version)">{{
-                            version.status
+                            $t(`brand_brain.statuses.${version.status}`)
                         }}</Badge>
                         <Badge v-if="isCorrection(version)" variant="info">
-                            correction
+                            {{ $t('brand_brain.history_dialog.correction') }}
                         </Badge>
                     </div>
                     <p class="text-sm font-medium">{{ version.title }}</p>
@@ -120,7 +125,9 @@ const versionTitle = (version: BrandEntry): string =>
                         {{ version.body }}
                     </p>
                     <p v-if="version.change_reason" class="text-sm">
-                        <span class="font-medium">Why:</span>
+                        <span class="font-medium">{{
+                            $t('brand_brain.history_dialog.why')
+                        }}</span>
                         {{ version.change_reason }}
                     </p>
                     <BrandEntryProvenance :entry="version" :people="people" />

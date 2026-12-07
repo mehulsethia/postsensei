@@ -10,6 +10,7 @@ import {
     IconScissors,
     IconSend,
 } from '@tabler/icons-vue';
+import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import CarouselPreview from '@/components/create/carousels/CarouselPreview.vue';
@@ -178,17 +179,19 @@ const templateDesign = computed((): CarouselDesign => {
     return { ...pickedDesign.value, size };
 });
 
-const designSizeLabel = computed((): string => {
+type Translate = (key: string, replacements?: Record<string, string>) => string;
+
+const designSizeLabel = ($t: Translate): string => {
     const own = props.options.sizes.find(
         (option) => option.value === pickedDesign.value.size,
     );
 
     if (own === undefined) {
-        return 'Same as the design';
+        return $t('carousels.page.same_as_design');
     }
 
-    return `Same as the design (${own.label})`;
-});
+    return $t('carousels.page.same_as_design_size', { size: own.label });
+};
 
 /** The preset the server takes: null for a template or the default design. */
 const chosenPreset = (): CarouselPresetName | null => {
@@ -250,23 +253,24 @@ const hasImportedThread = computed(
     (): boolean => importedThread.value !== null,
 );
 
-const importSummary = computed((): string => {
+const importSummary = (
+    $tChoice: (
+        key: string,
+        count: number,
+        replacements?: Record<string, string>,
+    ) => string,
+): string => {
     if (importedThread.value === null) {
         return '';
     }
 
     const thread = importedThread.value;
-    const posts = `${thread.post_count} ${postWord(thread.post_count)}`;
 
-    return `Imported ${posts} by ${authorHandleLine(thread)} on ${sourceLabel(thread)}.`;
-});
-
-const postWord = (count: number): string => {
-    if (count === 1) {
-        return 'post';
-    }
-
-    return 'posts';
+    return $tChoice('carousels.page.import_summary', thread.post_count, {
+        count: String(thread.post_count),
+        handle: authorHandleLine(thread),
+        network: sourceLabel(thread),
+    });
 };
 
 const sourceLabel = (thread: ImportedThread): string => {
@@ -277,23 +281,26 @@ const sourceLabel = (thread: ImportedThread): string => {
     return 'X';
 };
 
-const authorCreditLabel = computed((): string => {
+const authorCreditLabel = ($t: Translate): string => {
     if (importedThread.value === null) {
         return '';
     }
 
-    return `${importedThread.value.author_name} (${authorHandleLine(importedThread.value)}), who wrote it`;
-});
+    return $t('carousels.page.credit_author', {
+        name: importedThread.value.author_name,
+        handle: authorHandleLine(importedThread.value),
+    });
+};
 
-const templateCreditLabel = computed((): string => {
+const templateCreditLabel = ($t: Translate): string => {
     const name = templateDesign.value.theme.author_name;
 
     if (blank(name)) {
-        return 'Your template (no name)';
+        return $t('carousels.page.credit_template_unnamed');
     }
 
-    return `${name}, from your template`;
-});
+    return $t('carousels.page.credit_template', { name });
+};
 
 const normalizedHandle = (handle: string): string => {
     return handle.replace(/^@/, '').trim().toLowerCase();
@@ -322,17 +329,22 @@ const atSlideLimit = computed(
     (): boolean => slides.value.length >= props.limits.maxSlides,
 );
 
-const slideCountLabel = computed((): string => {
-    return `${slides.value.length} of ${props.limits.maxSlides} slides`;
-});
+const slideCountLabel = ($t: Translate): string => {
+    return $t('carousels.page.slide_count', {
+        count: String(slides.value.length),
+        max: String(props.limits.maxSlides),
+    });
+};
 
 const renderBlocker = computed((): string | null => {
     if (slides.value.length < props.limits.minSlides) {
-        return `Add at least ${props.limits.minSlides} slides.`;
+        return trans('carousels.page.min_slides', {
+            min: String(props.limits.minSlides),
+        });
     }
 
     if (slides.value.some((slide) => blank(slide.heading))) {
-        return 'Give every slide a heading.';
+        return trans('carousels.page.headings_required');
     }
 
     return null;
@@ -363,7 +375,7 @@ const downloadLabel = (item: MediaItem): string => {
         return String(item.original_filename);
     }
 
-    return 'Download';
+    return trans('carousels.page.download');
 };
 
 const split = (): void => {
@@ -429,7 +441,12 @@ const composerCaption = (): string => {
         return sourceText.value;
     }
 
-    return `${sourceText.value}\n\nOriginal thread by ${authorHandleLine(thread)}: ${thread.url}`;
+    const credit = trans('carousels.page.original_thread', {
+        handle: authorHandleLine(thread),
+        url: thread.url,
+    });
+
+    return `${sourceText.value}\n\n${credit}`;
 };
 
 const addSlide = (): void => {
@@ -489,7 +506,7 @@ const firstError = (errors: Record<string, string | undefined>): string => {
     const message = Object.values(errors).find((value) => filled(value));
 
     if (message === undefined) {
-        return "Couldn't create the carousel. Try again.";
+        return trans('carousels.page.create_failed');
     }
 
     return message;
@@ -527,7 +544,7 @@ const createCarousel = async (
     } catch (failure) {
         error.value = httpErrorMessage(
             failure,
-            "Couldn't create the carousel. Try again.",
+            trans('carousels.page.create_failed'),
         );
 
         return null;
@@ -588,7 +605,7 @@ const openInComposer = async (): Promise<void> => {
 </script>
 
 <template>
-    <Head title="Carousels" />
+    <Head :title="$t('carousels.page.title')" />
 
     <AppLayout full-width>
         <template #header>
@@ -610,17 +627,25 @@ const openInComposer = async (): Promise<void> => {
                             class="flex flex-wrap items-end justify-between gap-3"
                         >
                             <div class="min-w-56 flex-1 space-y-2">
-                                <Label for="carousel-template">Template</Label>
+                                <Label for="carousel-template">{{
+                                    $t('carousels.page.template')
+                                }}</Label>
                                 <NativeSelect
                                     id="carousel-template"
                                     v-model="selectedTemplateId"
                                     data-testid="carousel-template-select"
                                 >
-                                    <optgroup label="Built in">
+                                    <optgroup
+                                        :label="$t('carousels.page.built_in')"
+                                    >
                                         <NativeSelectOption
                                             :value="DEFAULT_TEMPLATE"
                                         >
-                                            Default design
+                                            {{
+                                                $t(
+                                                    'carousels.page.default_design',
+                                                )
+                                            }}
                                         </NativeSelectOption>
                                         <NativeSelectOption
                                             v-for="preset in presets"
@@ -632,7 +657,9 @@ const openInComposer = async (): Promise<void> => {
                                     </optgroup>
                                     <optgroup
                                         v-if="hasTemplates"
-                                        label="Your templates"
+                                        :label="
+                                            $t('carousels.page.your_templates')
+                                        "
                                     >
                                         <NativeSelectOption
                                             v-for="template in templates"
@@ -645,14 +672,16 @@ const openInComposer = async (): Promise<void> => {
                                 </NativeSelect>
                             </div>
                             <div class="min-w-48 space-y-2">
-                                <Label for="carousel-size">Size</Label>
+                                <Label for="carousel-size">{{
+                                    $t('carousels.page.size')
+                                }}</Label>
                                 <NativeSelect
                                     id="carousel-size"
                                     v-model="selectedSize"
                                     data-testid="carousel-size-select"
                                 >
                                     <NativeSelectOption :value="DESIGN_SIZE">
-                                        {{ designSizeLabel }}
+                                        {{ designSizeLabel($t) }}
                                     </NativeSelectOption>
                                     <NativeSelectOption
                                         v-for="option in options.sizes"
@@ -671,7 +700,7 @@ const openInComposer = async (): Promise<void> => {
                                     @click="openEditTemplate"
                                 >
                                     <IconEdit class="size-4" />
-                                    Edit
+                                    {{ $t('brand_brain.entry.edit') }}
                                 </Button>
                                 <Button
                                     variant="outline"
@@ -679,7 +708,7 @@ const openInComposer = async (): Promise<void> => {
                                     @click="openNewTemplate"
                                 >
                                     <IconPlus class="size-4" />
-                                    New template
+                                    {{ $t('carousels.page.new_template') }}
                                 </Button>
                             </div>
                         </div>
@@ -687,8 +716,7 @@ const openInComposer = async (): Promise<void> => {
                             v-if="!hasTemplates"
                             class="text-sm text-muted-foreground"
                         >
-                            Save your colors, type and name once as a template,
-                            and every carousel looks like you.
+                            {{ $t('carousels.page.templates_hint') }}
                         </p>
                     </section>
 
@@ -703,7 +731,7 @@ const openInComposer = async (): Promise<void> => {
                             class="text-sm"
                             data-testid="carousel-import-summary"
                         >
-                            {{ importSummary }}
+                            {{ importSummary($tChoice) }}
                         </p>
                         <p
                             v-if="importNotice"
@@ -713,31 +741,35 @@ const openInComposer = async (): Promise<void> => {
                             {{ importNotice }}
                         </p>
                         <div class="space-y-2">
-                            <Label for="carousel-credit"
-                                >Name on the slides</Label
-                            >
+                            <Label for="carousel-credit">{{
+                                $t('carousels.page.name_on_slides')
+                            }}</Label>
                             <NativeSelect
                                 id="carousel-credit"
                                 v-model="credit"
                                 data-testid="carousel-credit"
                             >
                                 <NativeSelectOption value="author">
-                                    {{ authorCreditLabel }}
+                                    {{ authorCreditLabel($t) }}
                                 </NativeSelectOption>
                                 <NativeSelectOption value="template">
-                                    {{ templateCreditLabel }}
+                                    {{ templateCreditLabel($t) }}
                                 </NativeSelectOption>
                             </NativeSelect>
                         </div>
                     </section>
 
                     <section class="space-y-3 rounded-xl border p-4">
-                        <Label for="carousel-source">Your text</Label>
+                        <Label for="carousel-source">{{
+                            $t('carousels.page.your_text')
+                        }}</Label>
                         <Textarea
                             id="carousel-source"
                             v-model="sourceText"
                             rows="6"
-                            placeholder="Paste a LinkedIn, X or Threads post, notes or an article. Each paragraph becomes a slide; a short first line becomes its heading."
+                            :placeholder="
+                                $t('carousels.page.source_placeholder')
+                            "
                             data-testid="carousel-source"
                         />
                         <Button
@@ -747,19 +779,19 @@ const openInComposer = async (): Promise<void> => {
                             @click="split"
                         >
                             <IconScissors class="size-4" />
-                            Split into slides
+                            {{ $t('carousels.page.split') }}
                         </Button>
                     </section>
 
                     <section class="space-y-3">
                         <div class="flex items-center justify-between gap-3">
                             <h2 class="font-heading text-base font-medium">
-                                Slides
+                                {{ $t('carousels.page.slides') }}
                             </h2>
                             <span
                                 class="text-sm text-muted-foreground"
                                 data-testid="carousel-slide-count"
-                                >{{ slideCountLabel }}</span
+                                >{{ slideCountLabel($t) }}</span
                             >
                         </div>
 
@@ -784,13 +816,15 @@ const openInComposer = async (): Promise<void> => {
                             @click="addSlide"
                         >
                             <IconPlus class="size-4" />
-                            Add slide
+                            {{ $t('carousels.page.add_slide') }}
                         </Button>
                     </section>
 
                     <section class="space-y-3 rounded-xl border p-4">
                         <div class="space-y-2">
-                            <Label for="carousel-format">Create as</Label>
+                            <Label for="carousel-format">{{
+                                $t('carousels.page.create_as')
+                            }}</Label>
                             <NativeSelect
                                 id="carousel-format"
                                 v-model="format"
@@ -827,7 +861,7 @@ const openInComposer = async (): Promise<void> => {
                                 @click="openInComposer"
                             >
                                 <IconSend class="size-4" />
-                                Create & open in composer
+                                {{ $t('carousels.page.create_open') }}
                             </Button>
                             <Button
                                 variant="outline"
@@ -837,7 +871,7 @@ const openInComposer = async (): Promise<void> => {
                                 @click="downloadPdf"
                             >
                                 <IconFileTypePdf class="size-4" />
-                                Download PDF
+                                {{ $t('carousels.page.download_pdf') }}
                             </Button>
                             <Button
                                 variant="outline"
@@ -847,7 +881,7 @@ const openInComposer = async (): Promise<void> => {
                                 @click="downloadImages"
                             >
                                 <IconFileZip class="size-4" />
-                                Download images (ZIP)
+                                {{ $t('carousels.page.download_images') }}
                             </Button>
                         </div>
                         <ul
@@ -875,7 +909,7 @@ const openInComposer = async (): Promise<void> => {
                 >
                     <div class="flex items-center gap-2 text-sm font-medium">
                         <IconLayoutCards class="size-4" />
-                        Preview
+                        {{ $t('carousels.page.preview') }}
                     </div>
                     <CarouselPreview :design="design" :slides="slides" />
                 </aside>

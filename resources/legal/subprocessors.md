@@ -1,11 +1,8 @@
-<!--
-DRAFT. Keep this list true: only providers PostSensei Cloud actually uses. Fill in the [bracketed]
-choices once hosting, email and payments are decided, and remove any row you do not turn on.
--->
+<!-- Details filled December 6, 2026. Have a lawyer review before relying on it. -->
 
 # Subprocessors
 
-Last updated: 4 December 2026
+Last updated: 6 December 2026
 
 These providers process personal data so PostSensei can run, each under terms at least as protective as our [data processing agreement](/legal/dpa). We update this page before a new provider starts; section 7 of the DPA explains how to object.
 
@@ -13,33 +10,28 @@ These providers process personal data so PostSensei can run, each under terms at
 
 | Provider | Purpose | Location |
 | --- | --- | --- |
-| [Hosting provider] | Runs the app, database, queues and AI service | [Region] |
+| Oracle Cloud | Runs the app, database, queues and AI service | India (Mumbai) |
 | Cloudflare | DNS, network protection, and media storage (R2) | Global |
-
-## AI
-
-The AI features try these providers in order and move to the next when one is unavailable.
-
-| Provider | Purpose | Location |
-| --- | --- | --- |
-| Experiential Labs | AI gateway: drafts, Remix, writing help, alt text and captions | [Location] |
-| OpenAI | The same features, when the gateway is unavailable | United States |
-| Anthropic | Writing help, when the providers above are unavailable | United States |
 
 ## Payments, email and support
 
 | Provider | Purpose | Location |
 | --- | --- | --- |
-| [Dodo Payments] | Merchant of record: subscriptions, payments and tax | [Location] |
-| [Email provider] | Account and notification emails | [Location] |
-| [Crisp — only if turned on] | Support chat | European Union |
+| Dodo Payments | Merchant of record: subscriptions, payments and tax | Global |
+| Resend | Account and notification emails | United States |
+| Crisp | Support chat | European Union |
 
 ## Monitoring and analytics
 
 | Provider | Purpose | Location |
 | --- | --- | --- |
-| [Laravel Nightwatch — only if turned on] | Error and performance monitoring | [Location] |
-| [PostHog — only if turned on] | Product analytics, with form inputs masked | [United States / European Union] |
+| Laravel Nightwatch | Error and performance monitoring | United States |
+| PostHog | Product analytics, with form inputs masked | United States |
+| Google Tag Manager | Measuring sign-ups from ads | United States |
+
+## AI providers you choose
+
+In-app AI runs on the API key your workspace adds in Settings > AI: OpenAI, Anthropic, Google (Gemini) or OpenRouter, all in the United States. The text and context an AI feature needs go to that provider under your own agreement with it, which bills you directly. PostSensei uses no AI provider of its own for your workspace.
 
 ## Integrations you turn on
 
@@ -52,4 +44,4 @@ These receive data only when you use them: Google (Sign in with Google, Google D
 
 ## Contact
 
-[privacy@postsensei.app]
+hello@postsensei.app

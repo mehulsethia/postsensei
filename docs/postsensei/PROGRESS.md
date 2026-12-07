@@ -12,6 +12,14 @@ Last updated December 2, 2026. The founder accepted Phases 0 and 1 and authorize
 
 Recent changes are documentation, shared agent entry points and a scoped ignore exception for the documentation directory. Phase 1 carries forward those records. [Founder handoff](USER_HANDOFF.md)
 
+## Cookie consent, notes caret, commit and deploy (December 7, 2026)
+
+- **Cookie consent banner** (`CookieConsentBanner.vue`, `lib/cookieConsent.ts`, `lib/tagManager.ts`): PostHog starts and Google Tag Manager loads only once their category is granted; Accept all, Reject all, or per category; kept in the `postsensei_consent` cookie for 180 days; Cookie settings in the landing footer and the account menu. The GTM snippet and its noscript iframe left the Blade layout (`partials/consent.blade.php` now only names the container and the cookie policy URL). Copy in `lang/*/cookie_consent.php` (17 locales), button budgets in the single-line fixture, cookie policy updated. Decision 035.
+- **Notes caret**: not a user-facing bug. With real keystrokes typed the instant the panel opens, 8 of 8 runs kept the text in order; only Playwright's `fill` (select-all plus insert in one step) raced ProseMirror while the notes loaded, which the test already waits out.
+- `brandBrainBrowserUser()` and `fakeBrandBrainForBrowser()` moved to `tests/Pest.php`, so `CreateRemixTest` also passes when run alone.
+
+Validation: `tests/Browser/CookieConsentTest.php` 5 passed; cookie consent, single-line copy, legal pages, help menu and localization parity feature tests 129 passed; `vue-tsc` and ESLint clean.
+
 ## Email through Resend, and founder emails (December 6, 2026)
 
 - Production sends email through Resend (`resend/resend-php`, `MAIL_MAILER=resend`, `RESEND_API_KEY`) from `hello@postsensei.app`; the domain is verified in Resend (Tokyo region, Cloudflare records). Before this, `MAIL_MAILER=log` meant no email reached anyone: verification, password reset and invites now arrive. Incoming mail to `@postsensei.app` is forwarded to the founder's Gmail by Cloudflare Email Routing (the Namecheap forwarding records were removed). DMARC is `p=none`.
@@ -19,6 +27,30 @@ Recent changes are documentation, shared agent entry points and a scoped ignore 
 - Telegram and YouTube are live; Pinterest and Discord stay coming soon (Pinterest and Discord's team both need a business email or a Stripe country).
 - **Founder emails** (decision 031): welcome (10 minutes after signup), check-in (days 3 to 7, asking for a channel or a first post), trial ending (2 days before; the card trial says when and how much it charges, the no-card trial asks to subscribe) and stopped posting (14 quiet days after posting, once per quiet spell). Sent by `lifecycle-emails:send` every 15 minutes (`SendLifecycleEmails`), to account owners only, at most one a day except the trial reminder, recorded in `lifecycle_emails`. From "Mehul from PostSensei", replies to `hello@`. English only; copy in `maizzle/templates/founder-*.html`. A one-click unsubscribe (signed `emails/unsubscribe/{user}`, RFC 8058 header) turns off the new "Tips from the founder" switch in notification settings (16 locales). Off unless `LIFECYCLE_EMAILS_ENABLED=true`.
 - Tests: lifecycle (16), notification preferences, mail rendering and morph map, 79 passed. Pint, ESLint, types and the build are clean.
+
+## Translations, deletion of Brand Brain data, legal pages, test fixes (December 6, 2026)
+
+- **Brand Brain, Remix and Carousels in every locale** (decision 034): 444 strings moved to `lang/<locale>/brand_brain.php`, `remix.php` and `carousels.php` in all 17 locales, including entry kinds, goals, lengths, the 12 frameworks (steps and uses), carousel layouts, sizes and presets, server messages (Remix and thread import errors, flashes, the closing slide, the import notice) and the service errors people meet. The enums keep English labels for the contract, MCP and prompts. Carousel "Swipe" hints follow the user's language.
+- **Deleting a workspace deletes its Brand Brain** (privacy policy promise): `PurgeWorkspace` queues `PurgeIntelligenceWorkspace`, which calls the service's new `DELETE /v1/workspace` (ability `workspace.purge`); migration 0004 lets the append-only entry history be deleted only inside that purge. Server backups keep 14 days, inside the 90 the policy states.
+- **Legal pages filled**: Kaizen Ventures (sole proprietorship of Mehul Sethia, Kolkata), Indian law and Kolkata courts, hello@postsensei.app for every contact, the founder as DPDP grievance officer, no refunds for partial periods (as TryPost), TryPost's retention (account data and media within 30 days, scheduled posts at once, backups within 90 days), Oracle Cloud Mumbai, Resend, Dodo Payments, Crisp, Nightwatch, PostHog, Google Tag Manager, and AI providers chosen by each workspace. A lawyer's review is still advised. The session cookie is now `postsensei-session` (everyone signs in once more after deploy).
+- **Tests fixed**: `CreateRemixTest` (Create tabs include Saved), `InsightsFiltersTourTest` (signing out goes to the landing page and signing in reopens the last page), `PostNotesTest` (typed before the notes panel finished opening, whose focus moved the caret). The guarded test command now also unsets `INTELLIGENCE_ENABLED`, `CRISP_WEBSITE_ID` and AI keys; running the Intelligence service tests against `postsensei_test` while a Laravel suite runs dropped the Laravel tables mid-run twice, so run them apart.
+- **Server wiring**: PostHog's browser keys reach the image build from the server `.env`; the container runs the Nightwatch agent when `NIGHTWATCH_ENABLED=true` and a token is set.
+
+Validation: Intelligence, Remix, Carousel, AI, Saved, workspace, localization parity, single-line copy and legal pages feature tests pass; browser tests for Brand Brain, Remix, Carousels, Create, settings sidebar, sidebar menu, notes (28) and the Insights tour pass; Intelligence service 142 (4 new purge tests).
+
+**Full suites on all of today's changes** (fresh snapshot, nothing else on the test database): Unit + Feature 12,253 passed, 1 todo, 2 failed, both the documented `SyncOwnedMediaConcurrencyTest` CREATEDB exclusion; Browser 1,497 passed, 1 failed, `MediaEditorTest` (thumbnail slider set before the video's length was read, so it clamped to 0), fixed by waiting for the slider's range and passing on reruns. Follow-up: a note typed in the instant the notes panel opens can lose its caret position when the panel takes focus.
+
+## Full test run, workspace AI keys, Crisp (December 6, 2026)
+
+**Full suites** (guarded test environment, at `d43ead04`, real AI and OAuth keys unset): Unit + Feature 12,219 passed, 1 todo, 2 failed, both the documented `SyncOwnedMediaConcurrencyTest` exclusion (the test role cannot `CREATEDB`). Browser suite: see below.
+
+**Workspace AI keys** (decision 032): Settings > AI lets admins add an OpenAI, Anthropic, Google Gemini or OpenRouter key, checked with the provider before saving and stored encrypted; one key is in use per workspace. Every in-app AI feature (writing assistant, alt text, ideas, Remix screenshots, repurpose shortening) runs on it through `WorkspaceAi::run()`, and Brand Brain drafts and Remix angles send it to the Intelligence service (`X-AI-Credential`). Without a key, Cloud refuses in-app AI and points to MCP; self-hosted falls back to its own keys. Refused keys, spent balances, rate limits, missing models and outages each get their own prompt (`AiKeyProblemDialog`), a refused or spent key is recorded and every admin is emailed once (`AiKeyProblemMail`). Copy in all 17 locales.
+
+**Crisp** (decision 033): loaded when `CRISP_WEBSITE_ID` is set; bubble on public pages, hidden in the app and opened from **Chat support** in the user menu; signing out resets the conversation.
+
+Validation: new `WorkspaceAiKeyTest` 17; AI, Intelligence, Remix, Repurpose, Mail, Create, localization parity, single-line copy and help menu 867; Unit 2,197; Intelligence service 138 (new: key header, routes at zero cost, refused key, missing model, spent quota, `max_tokens` for Gemini, JSON inside a code fence). Pint, Prettier, ESLint, `vue-tsc` and the service typecheck clean. Not tested against the real providers: each provider's live error bodies were matched from their documentation.
+
+Next: Brand Brain, Remix and Carousels move to all locales (founder decision December 6, 2026, replacing decision 017's English-only rule for them).
 
 ## Coming-soon networks (December 5, 2026)
 

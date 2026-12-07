@@ -6,6 +6,7 @@ let compactSidebarOpen: boolean | null = null;
 import { Link } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 
+import AiKeyProblemDialog from '@/components/ai/AiKeyProblemDialog.vue';
 import AppHeader from '@/components/AppHeader.vue';
 import AppLogo from '@/components/AppLogo.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
@@ -39,14 +40,14 @@ const readSidebarOpen = (): boolean => {
         return true;
     }
 
-    return !document.cookie.split('; ').includes(`${SIDEBAR_COOKIE_NAME}=false`);
+    return !document.cookie
+        .split('; ')
+        .includes(`${SIDEBAR_COOKIE_NAME}=false`);
 };
 
 const isCompactViewport = useBelowBreakpoint('lg');
 const sidebarOpen = ref(
-    isCompactViewport.value
-        ? (compactSidebarOpen ?? false)
-        : readSidebarOpen(),
+    isCompactViewport.value ? (compactSidebarOpen ?? false) : readSidebarOpen(),
 );
 
 watch(sidebarOpen, (isOpen) => {
@@ -122,6 +123,7 @@ watch(isCompactViewport, (isCompact) => {
     <GlobalPostComposer />
     <ConnectChannelDialog />
     <ChangelogDialog />
+    <AiKeyProblemDialog />
     <CommandPalette />
     <ReferralSourceSurvey />
     <McpPromptTour />

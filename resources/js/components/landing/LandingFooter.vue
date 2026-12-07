@@ -7,6 +7,7 @@ import PlatformBrandIcon from '@/components/PlatformBrandIcon.vue';
 import { Button } from '@/components/ui/button';
 import { useComingSoon } from '@/composables/useComingSoon';
 import dayjs from '@/dayjs';
+import { consentNeeded, openConsentSettings } from '@/lib/cookieConsent';
 import {
     FOOTER_ACCOUNT,
     FOOTER_COLUMNS,
@@ -162,6 +163,10 @@ const linkTestId = (link: FooterLink): string | undefined => {
 };
 
 const columnLabel = (column: FooterColumn): string => column.title;
+
+const openCookieSettings = (): void => {
+    openConsentSettings();
+};
 </script>
 
 <template>
@@ -291,9 +296,20 @@ const columnLabel = (column: FooterColumn): string => column.title;
             </div>
 
             <div
-                class="mt-14 border-t border-border pt-6 text-xs text-muted-foreground"
+                class="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground"
             >
-                © {{ year }} PostSensei. Open source under AGPL-3.0.
+                <span
+                    >© {{ year }} PostSensei. Open source under AGPL-3.0.</span
+                >
+                <button
+                    v-if="consentNeeded"
+                    type="button"
+                    class="transition-colors hover:text-foreground"
+                    data-testid="landing-cookie-settings"
+                    @click="openCookieSettings"
+                >
+                    {{ $t('cookie_consent.settings') }}
+                </button>
             </div>
         </div>
 

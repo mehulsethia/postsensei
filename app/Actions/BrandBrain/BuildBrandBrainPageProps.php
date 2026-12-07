@@ -118,6 +118,9 @@ class BuildBrandBrainPageProps
     }
 
     /**
+     * The choices the page offers, in the viewer's language. The enums' own labels stay
+     * English: they are part of the Intelligence contract and the AI prompts.
+     *
      * @return array<string, list<array<string, mixed>>>
      */
     public static function options(): array
@@ -125,15 +128,15 @@ class BuildBrandBrainPageProps
         return [
             'kinds' => array_map(fn (EntryKind $kind): array => [
                 'value' => $kind->value,
-                'label' => $kind->label(),
-                'description' => $kind->description(),
+                'label' => __("brand_brain.kinds.{$kind->value}.label"),
+                'description' => __("brand_brain.kinds.{$kind->value}.description"),
                 'takes_terms' => $kind->takesTerms(),
                 'requires_terms' => $kind->requiresTerms(),
             ], EntryKind::cases()),
-            'objectives' => array_map(fn (Objective $objective): array => ['value' => $objective->value, 'label' => $objective->label()], Objective::cases()),
-            'platforms' => array_map(fn (TargetPlatform $platform): array => ['value' => $platform->value, 'label' => $platform->label()], TargetPlatform::cases()),
-            'lengths' => array_map(fn (DraftLength $length): array => ['value' => $length->value, 'label' => $length->label()], DraftLength::cases()),
-            'frameworks' => array_map(fn (Framework $framework): array => $framework->toOption(), Framework::cases()),
+            'objectives' => array_map(fn (Objective $objective): array => ['value' => $objective->value, 'label' => __("brand_brain.objectives.{$objective->value}")], Objective::cases()),
+            'platforms' => array_map(fn (TargetPlatform $platform): array => ['value' => $platform->value, 'label' => __("brand_brain.platforms.{$platform->value}")], TargetPlatform::cases()),
+            'lengths' => array_map(fn (DraftLength $length): array => ['value' => $length->value, 'label' => __("brand_brain.lengths.{$length->value}")], DraftLength::cases()),
+            'frameworks' => array_map(fn (Framework $framework): array => $framework->toTranslatedOption(), Framework::cases()),
         ];
     }
 }

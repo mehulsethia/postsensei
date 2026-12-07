@@ -26,6 +26,7 @@ return [
             'webhooks' => 'Вебхуки',
             'api_keys' => 'API',
             'mcp' => 'MCP',
+            'ai' => 'ИИ',
             'billing' => 'Оплата',
         ],
     ],

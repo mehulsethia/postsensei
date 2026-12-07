@@ -51,9 +51,9 @@ class GenerateRemixDraftRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'take.required_if' => 'Write your take, or pick another way to use the post.',
-            'angle.required_if' => 'Pick or write an angle first.',
-            'source.text.required' => 'Add the post\'s text first: read a link, paste it, or add a screenshot.',
+            'take.required_if' => __('remix.errors.take_required'),
+            'angle.required_if' => __('remix.errors.angle_required'),
+            'source.text.required' => __('remix.errors.text_required'),
         ];
     }
 }

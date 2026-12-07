@@ -34,5 +34,8 @@
         <env name="AVATARS_DISK" value="local" force="true"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="CRISP_WEBSITE_ID" value="" force="true"/>
+        <env name="AI_WORKSPACE_KEYS_REQUIRED" value="false" force="true"/>
+        <env name="INTELLIGENCE_ENABLED" value="false" force="true"/>
     </php>
 </phpunit>

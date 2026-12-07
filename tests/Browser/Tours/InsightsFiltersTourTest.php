@@ -183,10 +183,16 @@ test('where one user left a tour is never where it opens for the next user signe
     $page->click('@sidebar-workspace-menu');
     waitFor($page, '@logout-button');
     $page->click('@logout-button');
+    // Signing out leaves the app for the public landing page; the next user signs in from the same tab.
+    waitForGone($page, '@sidebar-workspace-menu');
+    $page = $page->navigate(route('login'));
     waitFor($page, '@login-email');
     $page->type('@login-email', $next->email)
         ->type('@login-password', 'password')
         ->click('@login-submit');
+    waitFor($page, '@sidebar-workspace-menu');
+    // Signing in returns to the last page the tab opened; start the next user from Home.
+    $page = $page->navigate(route('app.dashboard'));
     waitForPath($page, route('app.dashboard', absolute: false));
     $publishPath = route('app.posts.index', absolute: false);
     $page->click("@nav-{$publishPath}");

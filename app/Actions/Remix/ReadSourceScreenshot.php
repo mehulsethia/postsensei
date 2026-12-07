@@ -9,6 +9,8 @@ use App\Enums\Intelligence\SourceNetwork;
 use App\Enums\Media\Type;
 use App\Exceptions\Remix\SourcePostException;
 use App\Models\User;
+use App\Models\Workspace;
+use App\Services\Ai\WorkspaceAi;
 use App\Support\Remix\SourceMedia;
 use App\Support\Remix\SourcePost;
 use Illuminate\Http\UploadedFile;
@@ -21,12 +23,14 @@ use Laravel\Ai\Files\Image;
  */
 class ReadSourceScreenshot
 {
-    public static function execute(User $user, UploadedFile $screenshot): SourcePost
+    public static function execute(Workspace $workspace, User $user, UploadedFile $screenshot): SourcePost
     {
-        $response = (new SourceScreenshotReader($user->locale))->prompt(
+        $response = WorkspaceAi::run($workspace, fn (?string $provider, ?string $model) => (new SourceScreenshotReader($user->locale))->prompt(
             'Transcribe the post in this screenshot.',
             attachments: [Image::fromUpload($screenshot)],
-        );
+            provider: $provider,
+            model: $model,
+        ));
         $network = SourceNetwork::tryFrom((string) data_get($response->structured, 'network')) ?? SourceNetwork::Manual;
         $description = trim((string) data_get($response->structured, 'media_description', ''));
         $post = SourcePost::make(
@@ -39,7 +43,7 @@ class ReadSourceScreenshot
         );
 
         if (! $post->hasText()) {
-            throw new SourcePostException('Couldn\'t find any post text in that screenshot. Try a clearer screenshot, or paste the text instead.');
+            throw SourcePostException::noTextInScreenshot();
         }
 
         return $post;

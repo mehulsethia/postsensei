@@ -41,6 +41,7 @@ use App\Models\User;
 use App\Models\Webhook;
 use App\Models\WebhookLog;
 use App\Models\Workspace;
+use App\Models\WorkspaceAiKey;
 use App\Models\WorkspaceLabel;
 use App\Models\WorkspaceSignature;
 use App\Services\PostHogService;
@@ -158,6 +159,7 @@ class AppServiceProvider extends ServiceProvider
             'webhookLog' => WebhookLog::class,
             'workspace' => Workspace::class,
             'workspaceLabel' => WorkspaceLabel::class,
+            'workspaceAiKey' => WorkspaceAiKey::class,
             'workspaceSignature' => WorkspaceSignature::class,
         ]);
     }

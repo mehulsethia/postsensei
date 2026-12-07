@@ -136,6 +136,24 @@ return [
         'open_in_app' => 'Ver post',
     ],
 
+    'ai_key_problem' => [
+        'workspace' => 'Workspace',
+        'key' => 'Chave',
+        'button' => 'Abrir ajustes de IA',
+        'rejected' => [
+            'subject' => 'O :provider recusou sua chave de IA do PostSensei',
+            'heading' => 'O :provider recusou sua chave de IA',
+            'body' => 'A IA do app fica desligada neste workspace até a chave ser substituída.',
+            'next_steps' => 'Crie uma nova chave no :provider e adicione em Ajustes > IA.',
+        ],
+        'out_of_credits' => [
+            'subject' => 'Sua chave do :provider está sem créditos',
+            'heading' => 'Sua chave do :provider está sem créditos',
+            'body' => 'A IA do app para neste workspace até a chave ter créditos de novo.',
+            'next_steps' => 'Recarregue sua conta do :provider ou troque para outra chave em Ajustes > IA.',
+        ],
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook pausado: :endpoint',
         'title' => 'Webhook pausado após falhas repetidas',

@@ -7,13 +7,19 @@ import { ConfigProvider } from 'reka-ui';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 
+import CookieConsentBanner from '@/components/CookieConsentBanner.vue';
 import { initializeDataLayer } from '@/datalayer';
 import { bootLocale, i18nConfig, syncLocale, textDirection } from '@/language';
+import { listenForAiKeyProblems } from '@/lib/aiKeys';
 import { syncContentTypeMediaRules } from '@/lib/contentTypeMediaRules';
+import { bootCookieConsent, whenConsented } from '@/lib/cookieConsent';
 import { trackInAppPushes } from '@/lib/inAppHistory';
+import { syncSupportChat } from '@/lib/supportChat';
+import { loadTagManager } from '@/lib/tagManager';
 import {
     capturePageview,
     initializePostHog,
+    postHogConfigured,
     syncPostHogContext,
 } from '@/posthog';
 import { syncPreferences } from '@/preferences';
@@ -44,14 +50,21 @@ createInertiaApp({
             props.initialPage.props.env as string,
         );
 
-        // Initial PostHog identify + dual-group context + first pageview.
-        // The same hooks fire on every Inertia navigation below so the
-        // account group counts stay reactive and workspace switches
-        // re-attach the right workspace group.
-        initializePostHog();
-        syncPostHogContext(props.initialPage);
+        // PostHog and Google Tag Manager start only once the visitor granted their
+        // cookies (the banner, `lib/cookieConsent.ts`): at boot when already granted,
+        // else when granted. PostHog then identifies, sets the account and workspace
+        // groups and captures the page, again on every Inertia navigation below.
+        let currentPage = props.initialPage;
+
+        bootCookieConsent(postHogConfigured);
+        whenConsented('analytics', () => {
+            initializePostHog();
+            syncPostHogContext(currentPage);
+            capturePageview();
+        });
+        whenConsented('marketing', loadTagManager);
         syncContentTypeMediaRules(props.initialPage);
-        capturePageview();
+        syncSupportChat(props.initialPage);
 
         // `success`, not `navigate`: switching language answers with `back()`,
         // which keeps the same URL, so Inertia updates the props without
@@ -62,20 +75,24 @@ createInertiaApp({
         });
 
         trackInAppPushes();
+        listenForAiKeyProblems();
 
         router.on('navigate', (event) => {
+            currentPage = event.detail.page;
             syncPostHogContext(event.detail.page);
             syncContentTypeMediaRules(event.detail.page);
             capturePageview();
+            syncSupportChat(event.detail.page);
         });
 
         let mounted = false;
 
         const app = createApp({
             render: () =>
-                h(ConfigProvider, { dir: textDirection.value }, () =>
+                h(ConfigProvider, { dir: textDirection.value }, () => [
                     h(App, props),
-                ),
+                    h(CookieConsentBanner),
+                ]),
         });
 
         app.use(i18nVue, {

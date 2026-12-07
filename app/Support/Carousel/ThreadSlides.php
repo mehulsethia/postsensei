@@ -86,18 +86,18 @@ final readonly class ThreadSlides
         $parts = [];
 
         if ($this->postsLeftOut > 0) {
-            $parts[] = Str::plural('post', $this->postsLeftOut, prependCount: true).' past the '.Slide::MAX_SLIDES.'-slide limit left out';
+            $parts[] = trans_choice('carousels.import.left_out', $this->postsLeftOut, ['count' => $this->postsLeftOut, 'limit' => Slide::MAX_SLIDES]);
         }
 
         if ($this->postsShortened > 0) {
-            $parts[] = Str::plural('long post', $this->postsShortened, prependCount: true).' shortened';
+            $parts[] = trans_choice('carousels.import.shortened', $this->postsShortened, ['count' => $this->postsShortened]);
         }
 
         if ($parts === []) {
             return null;
         }
 
-        return Str::ucfirst(implode(', ', $parts)).'. Edit the slides to keep what matters.';
+        return __('carousels.import.notice', ['parts' => Str::ucfirst(implode(', ', $parts))]);
     }
 
     /**
@@ -176,8 +176,8 @@ final readonly class ThreadSlides
 
     private static function closing(ImportedThread $thread): Slide
     {
-        $heading = Str::limit("Follow {$thread->authorName} for more", Slide::HEADING_MAX, '…');
+        $heading = Str::limit(__('carousels.import.closing_heading', ['name' => $thread->authorName]), Slide::HEADING_MAX, '…');
 
-        return new Slide($heading, "@{$thread->authorHandle} on {$thread->source->label()}");
+        return new Slide($heading, __('carousels.import.closing_body', ['handle' => $thread->authorHandle, 'network' => $thread->source->label()]));
     }
 }

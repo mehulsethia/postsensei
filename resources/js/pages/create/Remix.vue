@@ -5,6 +5,7 @@ import {
     IconArrowsShuffle,
     IconPlugConnectedX,
 } from '@tabler/icons-vue';
+import { trans } from 'laravel-vue-i18n';
 import { computed, onMounted, ref } from 'vue';
 
 import CreateHeader from '@/components/create/CreateHeader.vue';
@@ -54,7 +55,7 @@ const loadSavedItem = async (savedItemId: string): Promise<void> => {
     } catch (failure) {
         savedError.value = httpErrorMessage(
             failure,
-            "Couldn't open that saved post. Try again.",
+            trans('remix.page.saved_failed'),
         );
     }
 };
@@ -73,7 +74,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <Head title="Remix" />
+    <Head :title="$t('remix.page.title')" />
 
     <AppLayout full-width>
         <template #header>
@@ -90,23 +91,23 @@ onMounted(() => {
                 <EmptyState
                     v-if="unavailable"
                     :icon="IconPlugConnectedX"
-                    title="The Brand Brain service isn't running"
-                    description="Start it with ./dev start, then reload this page."
+                    :title="$t('brand_brain.page.unavailable.title')"
+                    :description="$t('remix.page.unavailable')"
                     data-testid="remix-unavailable"
                 />
 
                 <EmptyState
                     v-else-if="!hasBrands"
                     :icon="IconArrowsShuffle"
-                    title="Set up your Brand Brain first"
-                    description="Remix writes in your voice, so it needs a brand to learn it from. Add your voice and a few facts, then come back."
+                    :title="$t('remix.page.no_brand.title')"
+                    :description="$t('remix.page.no_brand.description')"
                     data-testid="remix-no-brand"
                 >
                     <template #action>
                         <Button as-child>
-                            <Link :href="brandIndex.url()"
-                                >Open Brand Brain</Link
-                            >
+                            <Link :href="brandIndex.url()">{{
+                                $t('remix.page.no_brand.action')
+                            }}</Link>
                         </Button>
                     </template>
                 </EmptyState>

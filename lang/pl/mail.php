@@ -136,6 +136,24 @@ return [
         'open_in_app' => 'Zobacz post',
     ],
 
+    'ai_key_problem' => [
+        'workspace' => 'Workspace',
+        'key' => 'Klucz',
+        'button' => 'Otwórz ustawienia AI',
+        'rejected' => [
+            'subject' => ':provider odrzucił Twój klucz AI w PostSensei',
+            'heading' => ':provider odrzucił Twój klucz AI',
+            'body' => 'AI w aplikacji jest wyłączone w tym workspace, dopóki klucz nie zostanie zastąpiony.',
+            'next_steps' => 'Utwórz nowy klucz w :provider i dodaj go w Ustawienia > AI.',
+        ],
+        'out_of_credits' => [
+            'subject' => 'Na kluczu :provider skończyły się środki',
+            'heading' => 'Na kluczu :provider skończyły się środki',
+            'body' => 'AI w aplikacji zatrzymuje się w tym workspace, dopóki klucz nie będzie miał środków.',
+            'next_steps' => 'Doładuj konto :provider lub przełącz się na inny klucz w Ustawienia > AI.',
+        ],
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook wstrzymany: :endpoint',
         'title' => 'Webhook wstrzymany po powtarzających się błędach',

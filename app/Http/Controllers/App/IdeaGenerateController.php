@@ -25,6 +25,7 @@ class IdeaGenerateController extends Controller
 
         try {
             $idea = GenerateIdea::execute(
+                workspace: $request->user()->currentWorkspace,
                 user: $request->user(),
                 business: $request->validated('business'),
                 audience: $request->validated('audience'),

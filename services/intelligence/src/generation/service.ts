@@ -12,6 +12,7 @@ import { estimateCostMicros, estimateTokens, priceFor, type Price } from '../gat
 import { redactSecrets } from '../gateway/redact.ts';
 import { runWithRetries, type Route } from '../gateway/run.ts';
 import type { Provider, ProviderMessage } from '../gateway/types.ts';
+import { workspaceKeyRoutes, type WorkspaceKey } from '../gateway/workspace-key.ts';
 import type { AppContext } from '../http/app.ts';
 import { notFound, ServiceError } from '../http/errors.ts';
 import { draftGenerateTask, type DraftTaskInput } from '../tasks/draft-generate/index.ts';
@@ -111,6 +112,15 @@ const routesFor = <T>(task: RecordedTask<T>, providers: [Provider, ...Provider[]
     return [route(first), ...rest.map(route)];
 };
 
+/** A workspace's own key replaces the configured providers for its run. */
+const routesOf = <T>(spec: RecordedRunSpec<T>, task: RecordedTask<T>, providers: [Provider, ...Provider[]]): [Route, ...Route[]] => {
+    if (spec.workspaceKey === undefined || spec.workspaceKey === null) {
+        return routesFor(task, providers);
+    }
+
+    return workspaceKeyRoutes(spec.workspaceKey);
+};
+
 /** The budget is reserved at the dearest route, since any of them may end up serving the run. */
 const mostExpensive = (routes: [Route, ...Route[]]): Price => {
     const cost = (price: Price): number => price.inputMicrosPerMillion + price.outputMicrosPerMillion;
@@ -126,7 +136,13 @@ const isUniqueViolation = (error: unknown): boolean =>
  * its budget reservation, prompt version and the exact entry versions used, and finalised with
  * the output, usage and outcome. A repeated request with the same key returns the stored run.
  */
-export const generateDraft = async (app: AppContext, actor: Actor, requestId: string, body: unknown): Promise<Generation> => {
+export const generateDraft = async (
+    app: AppContext,
+    actor: Actor,
+    requestId: string,
+    body: unknown,
+    workspaceKey: WorkspaceKey | null = null,
+): Promise<Generation> => {
     const { pool } = app;
     const input = generateDraftRequest.parse(body);
     const topic = redactSecrets(input.topic);
@@ -168,6 +184,7 @@ export const generateDraft = async (app: AppContext, actor: Actor, requestId: st
         references: context.references,
         warnings: context.warnings,
         prompt: task.render(taskInput, context),
+        workspaceKey,
         validate: (output) => task.validate(output, taskInput, context),
     });
 
@@ -213,6 +230,8 @@ export type RecordedRunSpec<T> = {
     warnings: string[];
     prompt: { system: string; messages: ProviderMessage[] };
     validate: (output: T) => string[];
+    /** The workspace's own AI key, which serves the run instead of the configured providers. */
+    workspaceKey?: WorkspaceKey | null;
 };
 
 /**
@@ -229,7 +248,7 @@ export const recordAndRun = async <T>(
 ): Promise<{ raced: boolean; row: Row }> => {
     const { pool, providers, config } = app;
     const { task, prompt } = spec;
-    const routes = routesFor(task, providers);
+    const routes = routesOf(spec, task, providers);
     const [first] = routes;
     const price = mostExpensive(routes);
     const promptTokens = estimateTokens(`${prompt.system}\n${prompt.messages.map((m) => m.content).join('\n')}`);

@@ -1,14 +1,10 @@
-<!--
-DRAFT. Before publishing: fill in every [bracketed] detail, confirm the payment section once
-billing moves to Dodo Payments, and have a lawyer review it for the countries you sell in.
-Login and register link here through LEGAL_TERMS_URL.
--->
+<!-- Details filled December 6, 2026. Have a lawyer review before relying on it. -->
 
 # Terms of service
 
-Last updated: 4 December 2026
+Last updated: 6 December 2026
 
-These terms govern your use of PostSensei at postsensei.app (the "service"), provided by [Company legal name], [registered address] ("we", "us"). By creating an account or using the service you accept them. If you use PostSensei for an organization, you accept them on its behalf and confirm you may do so.
+These terms govern your use of PostSensei at postsensei.app (the "service"), provided by Kaizen Ventures, a sole proprietorship of Mehul Sethia, 771/A Block-P, New Alipore, Kolkata, West Bengal 700053, India ("we", "us"). By creating an account or using the service you accept them. If you use PostSensei for an organization, you accept them on its behalf and confirm you may do so.
 
 If you run PostSensei yourself from its source code, these terms do not apply: the open source license below does, and you are the operator of your own install.
 
@@ -22,7 +18,7 @@ If you run PostSensei yourself from its source code, these terms do not apply: t
 
 ## 2. Open source
 
-PostSensei is free software under the GNU Affero General Public License version 3 (AGPL-3.0-only). Its source code is public at [the repository linked from the site footer]. The license gives you the right to run, study, change and share the code; these terms cover only the hosted service we operate. The PostSensei name and logo are not licensed under the AGPL and need our written permission to use.
+PostSensei is free software under the GNU Affero General Public License version 3 (AGPL-3.0-only). Its source code is public at the repository linked from the footer of postsensei.app. The license gives you the right to run, study, change and share the code; these terms cover only the hosted service we operate. The PostSensei name and logo are not licensed under the AGPL and need our written permission to use.
 
 ## 3. The service
 
@@ -42,7 +38,7 @@ Features can change. We will tell you in advance before removing a feature you p
 - You must be at least 18 years old.
 - Give accurate details and keep them up to date.
 - Keep your password, API keys and connected AI apps safe. You are responsible for what happens under your account, including actions taken by your team members and by AI apps and API clients you connect.
-- Tell us at once at [support@postsensei.app] if you suspect someone else is using your account.
+- Tell us at once at hello@postsensei.app if you suspect someone else is using your account.
 - We may suspend an account that gives false details or breaks these terms (see section 14).
 
 ## 5. Acceptable use
@@ -88,18 +84,18 @@ Networks change their APIs, limits and rules, and can suspend accounts or remove
 
 ## 8. AI features
 
-- **What uses AI.** Writing and rewriting help, Brand Brain drafts, Remix drafts and angles, screenshot reading, alt text, ideas and repurpose captions run on language models through our providers (listed on the [subprocessors page](/legal/subprocessors)). The text you send to these features, and the Brand Brain context they need, goes to that provider.
+- **What uses AI.** Writing and rewriting help, Brand Brain drafts, Remix drafts and angles, screenshot reading, alt text, ideas and repurpose captions run on a language model through the API key your workspace adds in Settings > AI (OpenAI, Anthropic, Google Gemini or OpenRouter). That provider bills you directly under your agreement with it; we do not charge for AI. The text you send to these features, and the Brand Brain context they need, goes to that provider.
 - **Your own AI apps.** When you connect Claude, ChatGPT or another app through the MCP server, that app reads the workspace data you allow it to (your Brand Brain, posts, saved items, insights) and acts on your instructions. Your use of that app is governed by your agreement with its provider, not by us.
 - **Output.** AI output can be wrong, generic or similar to other people's text. Review it before you publish. As between you and us, you own the output you generate. Brand Brain facts about you that an AI adds are saved as unverified until you confirm them.
-- **No training.** We do not use your content to train AI models. Our providers process it under their API terms.
+- **No training.** We do not use your content to train AI models. The AI provider you choose processes it under its API terms and your agreement with it.
 - **Limits.** AI features may have usage budgets per workspace. We may slow or pause them to protect the service.
 
 ## 9. Plans, payment and refunds
 
-- Prices are shown in the app before you subscribe. [There is no free plan. / Describe any free plan or trial.]
-- Payments are handled by [Dodo Payments], which acts as the merchant of record: it sells the subscription to you, charges you and handles sales tax and VAT, under its own terms at [https://dodopayments.com/legal/terms-of-use].
+- Prices are shown in the app before you subscribe. There is no free plan. New accounts may start with a free trial; the checkout shows its length and when the first payment is taken.
+- Payments are handled by Dodo Payments, which acts as the merchant of record: it sells the subscription to you, charges you and handles sales tax and VAT, under its own terms at https://dodopayments.com/legal/terms-of-use.
 - Subscriptions are paid in advance, monthly or yearly, and renew automatically until cancelled. Cancel at any time in Settings > Billing; you keep access until the end of the period you paid for.
-- **Refunds.** [State the refund policy, for example: "You can ask for a full refund within 14 days of your first payment. Renewals and unused parts of a period are not refunded, except where the law requires it or as described in section 9 below."] Contact [support@postsensei.app].
+- **Refunds.** We do not refund partial subscription periods: when you cancel, you keep access until the end of the period you paid for and are not charged again. Where the law where you live gives you a right to a refund, we honor it. Contact hello@postsensei.app.
 - **Introductory offers and trials** may have a reduced price or free days. Unless you cancel, the subscription continues at the normal price when the offer ends. We may change or withdraw an offer for new customers at any time.
 - **Price changes.** We will tell current subscribers at least 30 days before a price change takes effect on their next renewal.
 - **Fair use.** Features described as unlimited are for normal use by one brand per workspace. If an account's use is far beyond normal and we cannot agree on a suitable plan, we may, with 14 days' notice, limit new connections or posting volume, or end the subscription and refund the unused part of the period.
@@ -137,7 +133,7 @@ We may update these terms. We will tell you by email or in the app at least 30 d
 
 ## 17. Governing law
 
-These terms are governed by the laws of [country / state]. Disputes go first to good-faith negotiation, then to the courts of [city, country], unless the consumer law of your country gives you the right to bring a claim where you live.
+These terms are governed by the laws of India. Disputes go first to good-faith negotiation, then to the courts of Kolkata, West Bengal, India, unless the consumer law of your country gives you the right to bring a claim where you live.
 
 ## 18. General
 
@@ -145,4 +141,4 @@ These terms, the privacy policy and the data processing agreement are the whole 
 
 ## 19. Contact
 
-[Company legal name], [registered address], [support@postsensei.app].
+Kaizen Ventures, a sole proprietorship of Mehul Sethia, 771/A Block-P, New Alipore, Kolkata, West Bengal 700053, India, hello@postsensei.app.

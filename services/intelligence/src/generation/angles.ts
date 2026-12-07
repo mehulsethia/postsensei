@@ -7,6 +7,7 @@ import { findBrand } from '../brand/service.ts';
 import { assembleContext } from '../context/assemble.ts';
 import { suggestAnglesRequest, type AnglesOutput, type angleSuggestionSchema } from '../contracts/v1.ts';
 import { redactSecrets } from '../gateway/redact.ts';
+import type { WorkspaceKey } from '../gateway/workspace-key.ts';
 import type { AppContext } from '../http/app.ts';
 import { ServiceError } from '../http/errors.ts';
 import { anglesSuggestTask } from '../tasks/angles-suggest/index.ts';
@@ -55,7 +56,13 @@ const settle = (row: Row, requestHash: string, replayed: boolean): AngleSuggesti
  * Suggests angles on a source post for one brand. Recorded in the same ledger as drafts, under
  * the same budgets, so it counts towards the workspace's usage.
  */
-export const suggestAngles = async (app: AppContext, actor: Actor, requestId: string, body: unknown): Promise<AngleSuggestion> => {
+export const suggestAngles = async (
+    app: AppContext,
+    actor: Actor,
+    requestId: string,
+    body: unknown,
+    workspaceKey: WorkspaceKey | null = null,
+): Promise<AngleSuggestion> => {
     const input = suggestAnglesRequest.parse(body);
     const sourceText = redactSecrets(input.source.text);
     const taskInput = { source: { ...input.source, text: sourceText.text }, platform: input.platform };
@@ -95,6 +102,7 @@ export const suggestAngles = async (app: AppContext, actor: Actor, requestId: st
         warnings: context.warnings,
         prompt: task.render(taskInput, context),
         validate: (output) => task.validate(output, taskInput, context),
+        workspaceKey,
     });
 
     return settle(recorded.row, requestHash, recorded.raced);

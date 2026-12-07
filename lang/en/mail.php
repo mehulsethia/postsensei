@@ -136,6 +136,24 @@ return [
         'open_in_app' => 'View post',
     ],
 
+    'ai_key_problem' => [
+        'workspace' => 'Workspace',
+        'key' => 'Key',
+        'button' => 'Open AI settings',
+        'rejected' => [
+            'subject' => ':provider refused your PostSensei AI key',
+            'heading' => ':provider refused your AI key',
+            'body' => 'In-app AI in this workspace is off until the key is replaced.',
+            'next_steps' => 'Create a new key at :provider and add it in Settings > AI.',
+        ],
+        'out_of_credits' => [
+            'subject' => 'Your :provider key is out of credits',
+            'heading' => 'Your :provider key is out of credits',
+            'body' => 'In-app AI in this workspace stops until the key has credits again.',
+            'next_steps' => 'Add credits to your :provider account, or switch to another key in Settings > AI.',
+        ],
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook paused: :endpoint',
         'title' => 'Webhook paused after repeated failures',

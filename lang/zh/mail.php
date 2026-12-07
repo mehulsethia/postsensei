@@ -136,6 +136,24 @@ return [
         'open_in_app' => '查看帖子',
     ],
 
+    'ai_key_problem' => [
+        'workspace' => '工作区',
+        'key' => '密钥',
+        'button' => '打开 AI 设置',
+        'rejected' => [
+            'subject' => ':provider 拒绝了你的 PostSensei AI 密钥',
+            'heading' => ':provider 拒绝了你的 AI 密钥',
+            'body' => '在更换密钥之前，此工作区的应用内 AI 已关闭。',
+            'next_steps' => '请在 :provider 创建新密钥，并在“设置 > AI”中添加。',
+        ],
+        'out_of_credits' => [
+            'subject' => '你的 :provider 密钥余额不足',
+            'heading' => '你的 :provider 密钥余额不足',
+            'body' => '在密钥重新有余额之前，此工作区的应用内 AI 将停止。',
+            'next_steps' => '请为 :provider 账户充值，或在“设置 > AI”中换用其他密钥。',
+        ],
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook 已暂停：:endpoint',
         'title' => 'Webhook 因连续失败已暂停',

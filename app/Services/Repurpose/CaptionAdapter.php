@@ -6,12 +6,15 @@ namespace App\Services\Repurpose;
 
 use App\Ai\Agents\PostContentShortener;
 use App\Enums\SocialAccount\Platform;
+use App\Exceptions\Ai\AiKeyException;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Services\Ai\WorkspaceAi;
 use App\Services\Social\ContentSanitizer;
 use App\Support\Hashtags;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Throwable;
 
 class CaptionAdapter
 {
@@ -57,18 +60,20 @@ class CaptionAdapter
         $key = "{$limit}:".md5($caption);
 
         $shortened = $this->shortened[$key] ??= rescue(
-            fn (): string => $this->ask($caption, $platform, $limit),
+            fn (): string => $this->ask($workspace, $caption, $platform, $limit),
+            null,
+            fn (Throwable $exception): bool => ! $exception instanceof AiKeyException,
         );
 
         return filled($shortened) && $this->fits($shortened, $platform, $limit) ? $shortened : null;
     }
 
-    private function ask(string $caption, Platform $platform, int $limit): string
+    private function ask(Workspace $workspace, string $caption, Platform $platform, int $limit): string
     {
-        $result = (new PostContentShortener(
+        $result = WorkspaceAi::run($workspace, fn (?string $provider, ?string $model) => (new PostContentShortener(
             platformLabel: $platform->label(),
             limit: $limit,
-        ))->prompt($caption);
+        ))->prompt($caption, provider: $provider, model: $model));
 
         return trim((string) $result->text);
     }

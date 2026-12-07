@@ -136,6 +136,24 @@ return [
         'open_in_app' => 'Ver publicación',
     ],
 
+    'ai_key_problem' => [
+        'workspace' => 'Workspace',
+        'key' => 'Clave',
+        'button' => 'Abrir ajustes de IA',
+        'rejected' => [
+            'subject' => ':provider rechazó tu clave de IA de PostSensei',
+            'heading' => ':provider rechazó tu clave de IA',
+            'body' => 'La IA de la app está desactivada en este workspace hasta que reemplaces la clave.',
+            'next_steps' => 'Crea una clave nueva en :provider y añádela en Ajustes > IA.',
+        ],
+        'out_of_credits' => [
+            'subject' => 'Tu clave de :provider no tiene créditos',
+            'heading' => 'Tu clave de :provider no tiene créditos',
+            'body' => 'La IA de la app se detiene en este workspace hasta que la clave vuelva a tener créditos.',
+            'next_steps' => 'Recarga tu cuenta de :provider o cambia a otra clave en Ajustes > IA.',
+        ],
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook pausado: :endpoint',
         'title' => 'Webhook pausado tras fallos repetidos',

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Exceptions\Ai\AiKeyException;
 use App\Http\Middleware\Api\LoadWorkspaceFromToken;
 use App\Http\Middleware\App\CaptureOffer;
 use App\Http\Middleware\App\EnsureRegistrationEnabled;
@@ -66,6 +67,18 @@ return Application::configure(basePath: dirname(__DIR__))
                     'message' => $message,
                 ], 429)->withHeaders($e->getHeaders());
             }
+        });
+
+        $exceptions->dontReport(AiKeyException::class);
+
+        // An in-app AI call that could not run on the workspace's own key (Settings > AI): the
+        // front end reads `ai_key_problem` and shows what to do (resources/js/lib/aiKeys.ts).
+        $exceptions->render(function (AiKeyException $e, Request $request) {
+            if ($request->expectsJson()) {
+                return response()->json($e->toArray(), $e->status());
+            }
+
+            return back()->with('flash.error', $e->getMessage());
         });
 
         $exceptions->render(function (DomainException $e, Request $request) {

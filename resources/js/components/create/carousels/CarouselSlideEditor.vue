@@ -7,6 +7,7 @@ import {
     IconTrash,
     IconX,
 } from '@tabler/icons-vue';
+import { trans } from 'laravel-vue-i18n';
 import { computed, ref, useTemplateRef } from 'vue';
 
 import { Button } from '@/components/ui/button';
@@ -36,20 +37,22 @@ const number = computed((): number => props.index + 1);
 const isFirst = computed((): boolean => props.index === 0);
 const isLast = computed((): boolean => props.index === props.total - 1);
 
-const slideLabel = computed((): string => {
+const slideLabel = (
+    $t: (key: string, replacements?: Record<string, string>) => string,
+): string => {
     if (isFirst.value) {
-        return `Slide ${number.value} · cover`;
+        return $t('carousels.slide.cover', { number: String(number.value) });
     }
 
-    return `Slide ${number.value}`;
-});
+    return $t('carousels.slide.number', { number: String(number.value) });
+};
 
 const headingPlaceholder = computed((): string => {
     if (isFirst.value) {
-        return 'The hook that makes people swipe';
+        return 'carousels.slide.cover_placeholder';
     }
 
-    return 'One idea per slide';
+    return 'carousels.slide.heading_placeholder';
 });
 
 const updateHeading = (value: string | number): void => {
@@ -116,7 +119,7 @@ const uploadPhoto = async (event: Event): Promise<void> => {
     } catch (failure) {
         photoError.value = httpErrorMessage(
             failure,
-            "Couldn't add the photo. Try again.",
+            trans('carousels.slide.photo_failed'),
         );
     }
 };
@@ -144,12 +147,12 @@ const remove = (): void => {
         :data-testid="`carousel-slide-${index}`"
     >
         <div class="flex items-center justify-between gap-2">
-            <span class="text-sm font-medium">{{ slideLabel }}</span>
+            <span class="text-sm font-medium">{{ slideLabel($t) }}</span>
             <div class="flex items-center gap-1">
                 <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Move slide up"
+                    :aria-label="$t('carousels.slide.move_up')"
                     :disabled="isFirst"
                     :data-testid="`carousel-slide-${index}-up`"
                     @click="moveUp"
@@ -159,7 +162,7 @@ const remove = (): void => {
                 <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Move slide down"
+                    :aria-label="$t('carousels.slide.move_down')"
                     :disabled="isLast"
                     :data-testid="`carousel-slide-${index}-down`"
                     @click="moveDown"
@@ -169,7 +172,7 @@ const remove = (): void => {
                 <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Remove slide"
+                    :aria-label="$t('carousels.slide.remove')"
                     :data-testid="`carousel-slide-${index}-remove`"
                     @click="remove"
                 >
@@ -179,14 +182,14 @@ const remove = (): void => {
         </div>
         <Input
             :model-value="slide.heading"
-            :placeholder="headingPlaceholder"
+            :placeholder="$t(headingPlaceholder)"
             :data-testid="`carousel-slide-${index}-heading`"
             @update:model-value="updateHeading"
         />
         <Textarea
             :model-value="slide.body"
             rows="3"
-            placeholder="Optional. Blank line for a new paragraph, '- ' for a list, **word** to highlight."
+            :placeholder="$t('carousels.slide.body_placeholder')"
             :data-testid="`carousel-slide-${index}-body`"
             @update:model-value="updateBody"
         />
@@ -210,7 +213,7 @@ const remove = (): void => {
                 @click="removePhoto"
             >
                 <IconX class="size-4" />
-                Remove photo
+                {{ $t('carousels.slide.remove_photo') }}
             </Button>
             <Button
                 v-else
@@ -221,7 +224,7 @@ const remove = (): void => {
                 @click="choosePhoto"
             >
                 <IconPhoto class="size-4" />
-                Add photo
+                {{ $t('carousels.slide.add_photo') }}
             </Button>
             <input
                 ref="photoInput"

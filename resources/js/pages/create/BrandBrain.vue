@@ -45,7 +45,7 @@ import type {
 /**
  * Create > Brand Brain (PostSensei Phase 2). Every read and write goes
  * through Laravel to the Intelligence service for the current workspace. Copy
- * is English only in this phase (owner decision November 2026).
+ * lives in `lang/<locale>/brand_brain.php`.
  */
 const props = defineProps<BrandBrainPageProps>();
 
@@ -72,18 +72,18 @@ const brandArchived = computed((): boolean => {
 
 const brandStatusLabel = computed((): string => {
     if (brandArchived.value) {
-        return 'Restore brand';
+        return 'brand_brain.page.restore_brand';
     }
 
-    return 'Archive brand';
+    return 'brand_brain.page.archive_brand';
 });
 
 const emptyDescription = computed((): string => {
     if (props.can.manage) {
-        return 'Tell it who you are, how you sound and what you never say. Drafts are built from it.';
+        return 'brand_brain.page.empty.description';
     }
 
-    return 'A workspace admin needs to set up the Brand Brain before drafts can be generated.';
+    return 'brand_brain.page.empty.member_description';
 });
 
 const groupEntries = (group: KindGroup): BrandEntry[] => {
@@ -164,7 +164,7 @@ const toggleArchive = (entry: BrandEntry): void => {
 </script>
 
 <template>
-    <Head title="Brand Brain" />
+    <Head :title="$t('brand_brain.page.title')" />
 
     <AppLayout full-width>
         <template #header>
@@ -178,7 +178,7 @@ const toggleArchive = (entry: BrandEntry): void => {
                 @click="openCreateBrand"
             >
                 <IconPlus class="size-4" />
-                New brand
+                {{ $t('brand_brain.page.new_brand') }}
             </Button>
         </template>
 
@@ -192,16 +192,18 @@ const toggleArchive = (entry: BrandEntry): void => {
                 <EmptyState
                     v-if="unavailable"
                     :icon="IconPlugConnectedX"
-                    title="The Brand Brain service isn't running"
-                    description="Start it with ./dev start, then reload this page. Your entries are safe."
+                    :title="$t('brand_brain.page.unavailable.title')"
+                    :description="
+                        $t('brand_brain.page.unavailable.description')
+                    "
                     data-testid="brand-unavailable"
                 />
 
                 <EmptyState
                     v-else-if="!hasBrands"
                     :icon="IconBrain"
-                    title="Set up your Brand Brain"
-                    :description="emptyDescription"
+                    :title="$t('brand_brain.page.empty.title')"
+                    :description="$t(emptyDescription)"
                     data-testid="brand-empty"
                 >
                     <template v-if="can.manage" #action>
@@ -210,7 +212,7 @@ const toggleArchive = (entry: BrandEntry): void => {
                             @click="openCreateBrand"
                         >
                             <IconPlus class="size-4" />
-                            Create a brand
+                            {{ $t('brand_brain.page.create_brand_first') }}
                         </Button>
                     </template>
                 </EmptyState>
@@ -244,7 +246,7 @@ const toggleArchive = (entry: BrandEntry): void => {
                             <span
                                 v-if="brandArchived"
                                 class="text-sm text-muted-foreground"
-                                >Archived</span
+                                >{{ $t('brand_brain.page.archived') }}</span
                             >
                         </div>
                         <Button
@@ -254,7 +256,7 @@ const toggleArchive = (entry: BrandEntry): void => {
                             data-testid="brand-toggle-status"
                             @click="toggleBrandStatus"
                         >
-                            {{ brandStatusLabel }}
+                            {{ $t(brandStatusLabel) }}
                         </Button>
                     </div>
 
@@ -263,22 +265,30 @@ const toggleArchive = (entry: BrandEntry): void => {
                             <TabsTrigger
                                 value="brain"
                                 data-testid="brand-section-brain"
-                                >Brain</TabsTrigger
+                                >{{
+                                    $t('brand_brain.page.tabs.brain')
+                                }}</TabsTrigger
                             >
                             <TabsTrigger
                                 value="generate"
                                 data-testid="brand-section-generate"
-                                >Generate</TabsTrigger
+                                >{{
+                                    $t('brand_brain.page.tabs.generate')
+                                }}</TabsTrigger
                             >
                             <TabsTrigger
                                 value="history"
                                 data-testid="brand-section-history"
-                                >History</TabsTrigger
+                                >{{
+                                    $t('brand_brain.page.tabs.history')
+                                }}</TabsTrigger
                             >
                             <TabsTrigger
                                 value="usage"
                                 data-testid="brand-section-usage"
-                                >Usage</TabsTrigger
+                                >{{
+                                    $t('brand_brain.page.tabs.usage')
+                                }}</TabsTrigger
                             >
                         </TabsList>
 
@@ -289,9 +299,9 @@ const toggleArchive = (entry: BrandEntry): void => {
                                     v-model="showArchived"
                                     data-testid="brand-show-archived"
                                 />
-                                <Label for="brand-show-archived"
-                                    >Show archived entries</Label
-                                >
+                                <Label for="brand-show-archived">{{
+                                    $t('brand_brain.page.show_archived')
+                                }}</Label>
                             </div>
 
                             <section
@@ -305,12 +315,12 @@ const toggleArchive = (entry: BrandEntry): void => {
                                 >
                                     <div>
                                         <h3 class="font-medium">
-                                            {{ group.title }}
+                                            {{ $t(group.title) }}
                                         </h3>
                                         <p
                                             class="text-sm text-muted-foreground"
                                         >
-                                            {{ group.description }}
+                                            {{ $t(group.description) }}
                                         </p>
                                     </div>
                                     <Button
@@ -322,7 +332,7 @@ const toggleArchive = (entry: BrandEntry): void => {
                                         @click="openAdd(group)"
                                     >
                                         <IconPlus class="size-4" />
-                                        Add
+                                        {{ $t('brand_brain.page.add') }}
                                     </Button>
                                 </div>
                                 <div
@@ -342,7 +352,7 @@ const toggleArchive = (entry: BrandEntry): void => {
                                     />
                                 </div>
                                 <p v-else class="text-sm text-muted-foreground">
-                                    Nothing here yet.
+                                    {{ $t('brand_brain.page.nothing_yet') }}
                                 </p>
                             </section>
                         </TabsContent>
@@ -397,15 +407,18 @@ const toggleArchive = (entry: BrandEntry): void => {
                 data-testid="brand-create-dialog"
             >
                 <DialogHeader>
-                    <DialogTitle>Create a brand</DialogTitle>
+                    <DialogTitle>{{
+                        $t('brand_brain.create_dialog.title')
+                    }}</DialogTitle>
                     <DialogDescription>
-                        One brand per voice: you as a founder, your company, a
-                        side project.
+                        {{ $t('brand_brain.create_dialog.description') }}
                     </DialogDescription>
                 </DialogHeader>
                 <form class="space-y-4" @submit.prevent="createBrand">
                     <div class="space-y-2">
-                        <Label for="brand-create-name">Name</Label>
+                        <Label for="brand-create-name">{{
+                            $t('brand_brain.create_dialog.name')
+                        }}</Label>
                         <Input
                             id="brand-create-name"
                             v-model="brandForm.name"
@@ -419,9 +432,9 @@ const toggleArchive = (entry: BrandEntry): void => {
                         </p>
                     </div>
                     <div class="space-y-2">
-                        <Label for="brand-create-description"
-                            >Description (optional)</Label
-                        >
+                        <Label for="brand-create-description">{{
+                            $t('brand_brain.create_dialog.description_label')
+                        }}</Label>
                         <Textarea
                             id="brand-create-description"
                             v-model="brandForm.description"
@@ -433,14 +446,14 @@ const toggleArchive = (entry: BrandEntry): void => {
                             type="button"
                             variant="ghost"
                             @click="closeCreateBrand"
-                            >Cancel</Button
+                            >{{ $t('common.cancel') }}</Button
                         >
                         <Button
                             type="submit"
                             :loading="brandForm.processing"
                             data-testid="brand-create-submit"
                         >
-                            Create brand
+                            {{ $t('brand_brain.create_dialog.submit') }}
                         </Button>
                     </DialogFooter>
                 </form>

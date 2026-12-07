@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/vue3';
 import {
     IconAdjustmentsHorizontal,
+    IconAi,
     IconBell,
     IconBuilding,
     IconCode,
@@ -18,6 +19,7 @@ import { computed } from 'vue';
 
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
 import { members } from '@/routes/app';
+import { index as aiKeys } from '@/routes/app/ai-keys';
 import { index as apiKeys } from '@/routes/app/api-keys';
 import { index as billing } from '@/routes/app/billing';
 import { index as labels } from '@/routes/app/labels';
@@ -157,6 +159,7 @@ export const useSettingsNavigation = () => {
                         IconCode,
                         workspace && canManageWorkspace.value,
                     ),
+                    ...item('ai', aiKeys.url(), IconAi, workspace),
                     ...item('mcp', mcp.url(), IconMcp, workspace),
                     ...item(
                         'webhooks',

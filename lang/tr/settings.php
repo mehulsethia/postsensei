@@ -26,6 +26,7 @@ return [
             'webhooks' => 'Webhooklar',
             'api_keys' => 'API',
             'mcp' => 'MCP',
+            'ai' => 'Yapay zekâ',
             'billing' => 'Faturalandırma',
         ],
     ],

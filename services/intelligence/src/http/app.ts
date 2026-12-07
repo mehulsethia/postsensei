@@ -14,6 +14,7 @@ import { LOG_REDACT_PATHS } from '../gateway/redact.ts';
 import type { Provider } from '../gateway/types.ts';
 import { registerGenerationRoutes } from '../generation/routes.ts';
 import { registerUsageRoutes } from '../usage/routes.ts';
+import { registerWorkspaceRoutes } from '../workspace/routes.ts';
 import { ServiceError } from './errors.ts';
 
 declare module 'fastify' {
@@ -154,6 +155,7 @@ export const buildApp = (dependencies: AppDependencies): FastifyInstance => {
             registerContextRoutes(v1, context);
             registerGenerationRoutes(v1, context);
             registerUsageRoutes(v1, context);
+            registerWorkspaceRoutes(v1, context);
         },
         { prefix: '/v1' },
     );

@@ -20,7 +20,12 @@ import {
 } from '@/components/ui/native-select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { kindOption, parseTerms, termsText } from '@/lib/brandBrain';
+import {
+    kindOption,
+    parseTerms,
+    termsText,
+    type Translate,
+} from '@/lib/brandBrain';
 import { store, update } from '@/routes/app/create/brand/entries';
 import type {
     BrandEntry,
@@ -109,24 +114,26 @@ const kindDescription = computed((): string => {
     return selectedKind.value.description;
 });
 
-const dialogTitle = computed((): string => {
+const dialogTitle = ($t: Translate): string => {
     if (!isEditing.value) {
-        return 'Add to the Brand Brain';
+        return $t('brand_brain.entry_dialog.add_title');
     }
 
     if (selectedKind.value === undefined) {
-        return 'Edit entry';
+        return $t('brand_brain.entry_dialog.edit_title');
     }
 
-    return `Edit ${selectedKind.value.label.toLowerCase()}`;
-});
+    return $t('brand_brain.entry_dialog.edit_kind', {
+        kind: selectedKind.value.label,
+    });
+};
 
 const submitLabel = computed((): string => {
     if (isEditing.value) {
-        return 'Save new version';
+        return 'brand_brain.entry_dialog.save_version';
     }
 
-    return 'Add entry';
+    return 'brand_brain.entry_dialog.add';
 });
 
 const fillFromEntry = (entry: BrandEntry): void => {
@@ -191,7 +198,7 @@ const submit = (): void => {
             data-testid="brand-entry-dialog"
         >
             <DialogHeader>
-                <DialogTitle>{{ dialogTitle }}</DialogTitle>
+                <DialogTitle>{{ dialogTitle($t) }}</DialogTitle>
                 <DialogDescription>
                     {{ kindDescription }}
                 </DialogDescription>
@@ -207,7 +214,9 @@ const submit = (): void => {
                 </p>
 
                 <div v-if="!isEditing" class="space-y-2">
-                    <Label for="brand-entry-kind">Type</Label>
+                    <Label for="brand-entry-kind">{{
+                        $t('brand_brain.entry_dialog.type')
+                    }}</Label>
                     <NativeSelect
                         id="brand-entry-kind"
                         v-model="form.kind"
@@ -225,7 +234,9 @@ const submit = (): void => {
                 </div>
 
                 <div class="space-y-2">
-                    <Label for="brand-entry-title">Title</Label>
+                    <Label for="brand-entry-title">{{
+                        $t('brand_brain.entry_dialog.title')
+                    }}</Label>
                     <Input
                         id="brand-entry-title"
                         v-model="form.title"
@@ -240,7 +251,9 @@ const submit = (): void => {
                 </div>
 
                 <div class="space-y-2">
-                    <Label for="brand-entry-body">Details</Label>
+                    <Label for="brand-entry-body">{{
+                        $t('brand_brain.entry_dialog.details')
+                    }}</Label>
                     <Textarea
                         id="brand-entry-body"
                         v-model="form.body"
@@ -256,16 +269,19 @@ const submit = (): void => {
                 </div>
 
                 <div v-if="takesTerms" class="space-y-2">
-                    <Label for="brand-entry-terms">Words or phrases</Label>
+                    <Label for="brand-entry-terms">{{
+                        $t('brand_brain.entry_dialog.terms')
+                    }}</Label>
                     <Input
                         id="brand-entry-terms"
                         v-model="termsInput"
-                        placeholder="synergy, game-changer"
+                        :placeholder="
+                            $t('brand_brain.entry_dialog.terms_placeholder')
+                        "
                         data-testid="brand-entry-terms"
                     />
                     <p class="text-xs text-muted-foreground">
-                        Separate with commas. Drafts that use a word to avoid,
-                        or an exclusion's word, are rejected.
+                        {{ $t('brand_brain.entry_dialog.terms_help') }}
                     </p>
                     <p
                         v-if="form.errors.terms"
@@ -276,15 +292,17 @@ const submit = (): void => {
                 </div>
 
                 <div v-if="showsPlatform" class="space-y-2">
-                    <Label for="brand-entry-platform">Written for</Label>
+                    <Label for="brand-entry-platform">{{
+                        $t('brand_brain.entry_dialog.written_for')
+                    }}</Label>
                     <NativeSelect
                         id="brand-entry-platform"
                         v-model="form.platform"
                         class="w-full"
                     >
-                        <NativeSelectOption value=""
-                            >Any network</NativeSelectOption
-                        >
+                        <NativeSelectOption value="">{{
+                            $t('brand_brain.entry_dialog.any_network')
+                        }}</NativeSelectOption>
                         <NativeSelectOption
                             v-for="platform in platforms"
                             :key="platform.value"
@@ -296,7 +314,9 @@ const submit = (): void => {
                 </div>
 
                 <div v-if="showsSourceUrl" class="space-y-2">
-                    <Label for="brand-entry-source-url">Source link</Label>
+                    <Label for="brand-entry-source-url">{{
+                        $t('brand_brain.entry_dialog.source_link')
+                    }}</Label>
                     <Input
                         id="brand-entry-source-url"
                         v-model="form.source_url"
@@ -312,23 +332,32 @@ const submit = (): void => {
                 </div>
 
                 <div class="space-y-2">
-                    <Label for="brand-entry-source-reference"
-                        >Where this comes from</Label
-                    >
+                    <Label for="brand-entry-source-reference">{{
+                        $t('brand_brain.entry_dialog.source_reference')
+                    }}</Label>
                     <Input
                         id="brand-entry-source-reference"
                         v-model="form.source_reference"
-                        placeholder="My LinkedIn about section, an interview, …"
+                        :placeholder="
+                            $t(
+                                'brand_brain.entry_dialog.source_reference_placeholder',
+                            )
+                        "
                     />
                 </div>
 
                 <div class="space-y-3 rounded-lg border p-4">
                     <div class="flex items-start justify-between gap-4">
                         <div>
-                            <Label for="brand-entry-confirmed">Confirmed</Label>
+                            <Label for="brand-entry-confirmed">{{
+                                $t('brand_brain.entry_dialog.confirmed')
+                            }}</Label>
                             <p class="text-xs text-muted-foreground">
-                                Unconfirmed facts and stories stay out of drafts
-                                until you confirm them.
+                                {{
+                                    $t(
+                                        'brand_brain.entry_dialog.confirmed_help',
+                                    )
+                                }}
                             </p>
                         </div>
                         <Switch
@@ -339,10 +368,13 @@ const submit = (): void => {
                     </div>
                     <div class="flex items-start justify-between gap-4">
                         <div>
-                            <Label for="brand-entry-private">Private</Label>
+                            <Label for="brand-entry-private">{{
+                                $t('brand_brain.entry.private')
+                            }}</Label>
                             <p class="text-xs text-muted-foreground">
-                                Never sent to an AI model. An exclusion's words
-                                still apply.
+                                {{
+                                    $t('brand_brain.entry_dialog.private_help')
+                                }}
                             </p>
                         </div>
                         <Switch
@@ -361,13 +393,13 @@ const submit = (): void => {
                             data-testid="brand-entry-correction"
                         />
                         <Label for="brand-entry-correction">
-                            This corrects something that was wrong
+                            {{ $t('brand_brain.entry_dialog.is_correction') }}
                         </Label>
                     </div>
                     <div class="space-y-2">
-                        <Label for="brand-entry-reason"
-                            >What changed and why</Label
-                        >
+                        <Label for="brand-entry-reason">{{
+                            $t('brand_brain.entry_dialog.change_reason')
+                        }}</Label>
                         <Input
                             id="brand-entry-reason"
                             v-model="form.change_reason"
@@ -389,14 +421,14 @@ const submit = (): void => {
                         data-testid="brand-entry-cancel"
                         @click="close"
                     >
-                        Cancel
+                        {{ $t('common.cancel') }}
                     </Button>
                     <Button
                         type="submit"
                         :loading="form.processing"
                         data-testid="brand-entry-submit"
                     >
-                        {{ submitLabel }}
+                        {{ $t(submitLabel) }}
                     </Button>
                 </DialogFooter>
             </form>

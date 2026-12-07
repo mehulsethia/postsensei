@@ -14,11 +14,11 @@ class CarouselRenderException extends RuntimeException
 {
     public static function binaryMissing(string $binary): self
     {
-        return new self("Couldn't find Chrome at {$binary}. Install Google Chrome or set CAROUSEL_CHROME_BINARY, then try again.");
+        return new self(__('carousels.errors.chrome_missing', ['binary' => $binary]));
     }
 
     public static function failed(string $detail): self
     {
-        return new self("Couldn't render the carousel. {$detail}");
+        return new self(trim(__('carousels.errors.render_failed').' '.$detail));
     }
 }

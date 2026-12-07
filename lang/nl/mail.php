@@ -136,6 +136,24 @@ return [
         'open_in_app' => 'Bekijk post',
     ],
 
+    'ai_key_problem' => [
+        'workspace' => 'Workspace',
+        'key' => 'Sleutel',
+        'button' => 'AI-instellingen openen',
+        'rejected' => [
+            'subject' => ':provider heeft je PostSensei-AI-sleutel geweigerd',
+            'heading' => ':provider heeft je AI-sleutel geweigerd',
+            'body' => 'AI in de app staat uit in deze workspace tot de sleutel is vervangen.',
+            'next_steps' => 'Maak een nieuwe sleutel bij :provider en voeg hem toe bij Instellingen > AI.',
+        ],
+        'out_of_credits' => [
+            'subject' => 'Je :provider-sleutel heeft geen tegoed meer',
+            'heading' => 'Je :provider-sleutel heeft geen tegoed meer',
+            'body' => 'AI in de app stopt in deze workspace tot de sleutel weer tegoed heeft.',
+            'next_steps' => 'Waardeer je :provider-account op, of stap over op een andere sleutel bij Instellingen > AI.',
+        ],
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook gepauzeerd: :endpoint',
         'title' => 'Webhook gepauzeerd na herhaalde fouten',

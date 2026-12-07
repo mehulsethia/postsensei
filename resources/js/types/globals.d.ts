@@ -5,6 +5,8 @@ declare global {
         dataLayer: Record<string, unknown>[];
         $crisp?: {
             push: (command: unknown[]) => void;
+            /** Set by the Crisp script once it has loaded. */
+            is?: (state: string) => boolean;
         };
     }
 }

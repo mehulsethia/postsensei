@@ -136,6 +136,24 @@ return [
         'open_in_app' => 'Lihat postingan',
     ],
 
+    'ai_key_problem' => [
+        'workspace' => 'Workspace',
+        'key' => 'Kunci',
+        'button' => 'Buka pengaturan AI',
+        'rejected' => [
+            'subject' => ':provider menolak kunci AI PostSensei kamu',
+            'heading' => ':provider menolak kunci AI kamu',
+            'body' => 'AI di aplikasi mati di workspace ini sampai kuncinya diganti.',
+            'next_steps' => 'Buat kunci baru di :provider dan tambahkan di Pengaturan > AI.',
+        ],
+        'out_of_credits' => [
+            'subject' => 'Saldo kunci :provider kamu habis',
+            'heading' => 'Saldo kunci :provider kamu habis',
+            'body' => 'AI di aplikasi berhenti di workspace ini sampai kuncinya punya saldo lagi.',
+            'next_steps' => 'Isi saldo akun :provider, atau beralih ke kunci lain di Pengaturan > AI.',
+        ],
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook dijeda: :endpoint',
         'title' => 'Webhook dijeda setelah gagal berulang kali',

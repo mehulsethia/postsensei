@@ -6,6 +6,7 @@ import {
     IconSend,
     IconSparkles,
 } from '@tabler/icons-vue';
+import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import BrandGenerationDetails from '@/components/create/brand/BrandGenerationDetails.vue';
@@ -17,7 +18,11 @@ import {
 } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { openPostComposer } from '@/composables/useGlobalPostComposer';
-import { httpErrorMessage, newRequestKey } from '@/lib/brandBrain';
+import {
+    httpErrorMessage,
+    newRequestKey,
+    type Translate,
+} from '@/lib/brandBrain';
 import { filled } from '@/lib/helpers';
 import { angles as anglesRoute, drafts } from '@/routes/app/create/remix';
 import type {
@@ -97,15 +102,15 @@ const selectedFramework = computed(() =>
     ),
 );
 
-const frameworkHint = computed((): string => {
+const frameworkHint = ($t: Translate): string => {
     const framework = selectedFramework.value;
 
     if (framework === undefined) {
-        return 'The draft takes whatever shape fits.';
+        return $t('remix.draft.no_framework_hint');
     }
 
     return `${framework.steps.join(' → ')}. ${framework.best_for}`;
-});
+};
 
 const selectedMedia = computed(() =>
     props.read.media.filter((item) => props.selectedMediaIds.includes(item.id)),
@@ -121,19 +126,21 @@ const generateDisabled = computed((): boolean => {
 
 const generateLabel = computed((): string => {
     if (generation.value === null) {
-        return 'Write my draft';
+        return 'remix.draft.submit';
     }
 
-    return 'Write another';
+    return 'remix.draft.submit_another';
 });
 
-const openLabel = computed((): string => {
+const openLabel = ($t: Translate): string => {
     if (filled(selectedMedia.value)) {
-        return `Open in composer with ${selectedMedia.value.length} media`;
+        return $t('remix.draft.open_with_media', {
+            count: String(selectedMedia.value.length),
+        });
     }
 
-    return 'Open in composer';
-});
+    return $t('brand_brain.generate.open_composer');
+};
 
 const modeClass = (mode: RemixMode): string => {
     if (http.mode === mode) {
@@ -182,7 +189,7 @@ const suggestAngles = async (): Promise<void> => {
     } catch (failure) {
         error.value = httpErrorMessage(
             failure,
-            "Couldn't suggest angles. Try again.",
+            trans('remix.draft.angles_failed'),
         );
     }
 };
@@ -217,10 +224,7 @@ const generate = async (): Promise<void> => {
         generation.value = response.generation;
         draft.value = draftText(response.generation);
     } catch (failure) {
-        error.value = httpErrorMessage(
-            failure,
-            "Couldn't write a draft. Try again.",
-        );
+        error.value = httpErrorMessage(failure, trans('remix.draft.failed'));
     }
 };
 
@@ -247,7 +251,7 @@ const openInComposer = (): void => {
             @submit.prevent="generate"
         >
             <div class="space-y-2">
-                <Label>How do you want to use it?</Label>
+                <Label>{{ $t('remix.draft.how') }}</Label>
                 <div class="grid gap-2 sm:grid-cols-3">
                     <button
                         v-for="mode in options.modes"
@@ -269,12 +273,12 @@ const openInComposer = (): void => {
             </div>
 
             <div v-if="isOwnTake" class="space-y-2">
-                <Label for="remix-take">Your take</Label>
+                <Label for="remix-take">{{ $t('remix.draft.take') }}</Label>
                 <Textarea
                     id="remix-take"
                     v-model="http.take"
                     rows="4"
-                    placeholder="What do you think about it? What did you learn that the post misses?"
+                    :placeholder="$t('remix.draft.take_placeholder')"
                     data-testid="remix-take"
                 />
                 <p
@@ -287,7 +291,9 @@ const openInComposer = (): void => {
 
             <div v-if="isAngle" class="space-y-3">
                 <div class="flex items-center justify-between gap-2">
-                    <Label for="remix-angle">Angle</Label>
+                    <Label for="remix-angle">{{
+                        $t('remix.draft.angle')
+                    }}</Label>
                     <Button
                         type="button"
                         variant="outline"
@@ -298,7 +304,7 @@ const openInComposer = (): void => {
                         @click="suggestAngles"
                     >
                         <IconBulb class="size-4" />
-                        Suggest angles
+                        {{ $t('remix.draft.suggest_angles') }}
                     </Button>
                 </div>
 
@@ -311,7 +317,9 @@ const openInComposer = (): void => {
                         class="rounded-md bg-muted p-3 text-sm"
                         data-testid="remix-why-it-works"
                     >
-                        <span class="font-medium">Why it works: </span>
+                        <span class="font-medium"
+                            >{{ $t('remix.draft.why_it_works') }}
+                        </span>
                         {{ whyItWorks }}
                     </p>
                     <button
@@ -339,7 +347,7 @@ const openInComposer = (): void => {
                     id="remix-angle"
                     v-model="http.angle"
                     rows="3"
-                    placeholder="Pick a suggestion above, or describe your own angle."
+                    :placeholder="$t('remix.draft.angle_placeholder')"
                     data-testid="remix-angle"
                 />
                 <p
@@ -352,7 +360,9 @@ const openInComposer = (): void => {
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="space-y-2">
-                    <Label for="remix-brand">Brand</Label>
+                    <Label for="remix-brand">{{
+                        $t('remix.draft.brand')
+                    }}</Label>
                     <NativeSelect
                         id="remix-brand"
                         v-model="brandId"
@@ -369,7 +379,9 @@ const openInComposer = (): void => {
                     </NativeSelect>
                 </div>
                 <div class="space-y-2">
-                    <Label for="remix-platform">Network</Label>
+                    <Label for="remix-platform">{{
+                        $t('brand_brain.generate.network')
+                    }}</Label>
                     <NativeSelect
                         id="remix-platform"
                         v-model="http.platform"
@@ -386,7 +398,9 @@ const openInComposer = (): void => {
                     </NativeSelect>
                 </div>
                 <div class="space-y-2">
-                    <Label for="remix-objective">Goal</Label>
+                    <Label for="remix-objective">{{
+                        $t('brand_brain.generate.goal')
+                    }}</Label>
                     <NativeSelect
                         id="remix-objective"
                         v-model="http.objective"
@@ -403,7 +417,9 @@ const openInComposer = (): void => {
                     </NativeSelect>
                 </div>
                 <div class="space-y-2">
-                    <Label for="remix-length">Length</Label>
+                    <Label for="remix-length">{{
+                        $t('brand_brain.generate.length')
+                    }}</Label>
                     <NativeSelect
                         id="remix-length"
                         v-model="http.length"
@@ -420,16 +436,18 @@ const openInComposer = (): void => {
                     </NativeSelect>
                 </div>
                 <div class="space-y-2 sm:col-span-2">
-                    <Label for="remix-framework">Framework</Label>
+                    <Label for="remix-framework">{{
+                        $t('brand_brain.generate.framework')
+                    }}</Label>
                     <NativeSelect
                         id="remix-framework"
                         v-model="http.framework"
                         class="w-full"
                         data-testid="remix-framework"
                     >
-                        <NativeSelectOption value=""
-                            >No framework</NativeSelectOption
-                        >
+                        <NativeSelectOption value="">{{
+                            $t('brand_brain.generate.no_framework')
+                        }}</NativeSelectOption>
                         <NativeSelectOption
                             v-for="framework in options.frameworks"
                             :key="framework.value"
@@ -439,18 +457,22 @@ const openInComposer = (): void => {
                         </NativeSelectOption>
                     </NativeSelect>
                     <p class="text-sm text-muted-foreground">
-                        {{ frameworkHint }}
+                        {{ frameworkHint($t) }}
                     </p>
                 </div>
             </div>
 
             <div class="space-y-2">
-                <Label for="remix-instructions">Anything else (optional)</Label>
+                <Label for="remix-instructions">{{
+                    $t('brand_brain.generate.instructions')
+                }}</Label>
                 <Textarea
                     id="remix-instructions"
                     v-model="http.instructions"
                     rows="2"
-                    placeholder="Keep it under 150 words and end with a question."
+                    :placeholder="
+                        $t('brand_brain.generate.instructions_placeholder')
+                    "
                     data-testid="remix-instructions"
                 />
             </div>
@@ -471,7 +493,7 @@ const openInComposer = (): void => {
                 data-testid="remix-generate"
             >
                 <IconSparkles class="size-4" />
-                {{ generateLabel }}
+                {{ $t(generateLabel) }}
             </Button>
         </form>
 
@@ -481,7 +503,9 @@ const openInComposer = (): void => {
         >
             <template v-if="generation">
                 <div class="space-y-2">
-                    <Label for="remix-draft">Review and edit</Label>
+                    <Label for="remix-draft">{{
+                        $t('brand_brain.generate.review')
+                    }}</Label>
                     <Textarea
                         id="remix-draft"
                         :model-value="draft"
@@ -496,7 +520,7 @@ const openInComposer = (): void => {
                     @click="openInComposer"
                 >
                     <IconSend class="size-4" />
-                    {{ openLabel }}
+                    {{ openLabel($t) }}
                 </Button>
                 <BrandGenerationDetails :generation="generation" />
             </template>
@@ -506,7 +530,7 @@ const openInComposer = (): void => {
             >
                 <IconSparkles class="mb-2 size-6 text-muted-foreground" />
                 <p class="text-sm text-muted-foreground">
-                    Your draft appears here, in your voice, ready to edit.
+                    {{ $t('remix.draft.placeholder') }}
                 </p>
             </div>
         </section>

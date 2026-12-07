@@ -17,6 +17,9 @@ enum Ability: string
     case BudgetManage = 'budget.manage';
     case ContextExport = 'context.export';
 
+    /** Deletes everything the service keeps for a deleted workspace (`PurgeIntelligenceWorkspace`). */
+    case WorkspacePurge = 'workspace.purge';
+
     /** The workspace policy ability a user needs before Laravel mints this one. */
     public function policyAbility(): string
     {
@@ -26,6 +29,7 @@ enum Ability: string
             self::DraftGenerate => 'generateBrandDrafts',
             self::BudgetManage => 'manageBrandBrain',
             self::ContextExport => 'generateBrandDrafts',
+            self::WorkspacePurge => 'delete',
         };
     }
 }

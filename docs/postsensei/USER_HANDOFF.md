@@ -79,3 +79,27 @@ The drafts are at `https://postsensei.app/legal` (terms, privacy, cookies, dpa, 
 4. Discounts (optional): codes `FM1` ($18 off one cycle) and `BF26` (50% for 3 cycles), no dates or limits; the app's offers decide who gets them.
 5. Enable the customer portal in the dashboard.
 6. Send me the go-ahead once the key, secret and product ids are on the server (`/opt/postsensei/.env`: `DODO_PAYMENTS_API_KEY`, `DODO_PAYMENTS_WEBHOOK_KEY`, `DODO_PAYMENTS_API_URL=https://test.dodopayments.com`, and `DODO_SOCIALS_MONTHLY_PRODUCT` and the other three); I seed the plans, set `SELF_HOSTED=false` to open sign-up behind the plan step, and run a test checkout end to end.
+
+## Turn on workspace AI keys and Crisp on the server
+
+1. In `/opt/postsensei/.env` add `AI_WORKSPACE_KEYS_REQUIRED=true` (the server runs with `SELF_HOSTED=false`, so it is already the default; setting it makes it explicit) and `CRISP_WEBSITE_ID=ee380dd6-c1d7-4988-9d1c-16f265e2f574`.
+2. Deploy this version (migration `create_workspace_ai_keys_table`), restart the app and the Intelligence service.
+3. Add your own key in Settings > AI for your workspace; your server keys stop serving customers.
+4. In Crisp, add `postsensei.app` as the website domain and set your availability; replies come to the Crisp inbox and app.
+
+## Turn on PostHog, Nightwatch and Google Tag Manager
+
+The cookie consent banner is built: once `GTM_ID` or the PostHog keys are set, visitors are asked first, and neither loads until they allow it. Expect fewer PostHog visitors and ad conversions than before, since only people who accept are counted. Inside Tag Manager, the `cookie_consent` dataLayer event carries `analytics_consent` and `marketing_consent` if a tag needs them.
+
+1. **PostHog**: create a project at posthog.com (choose the EU or US cloud; EU suits European users). Copy the project API key. In `/opt/postsensei/.env`: `POSTHOG_ENABLED=true`, `POSTHOG_API_KEY=phc_…`, `POSTHOG_HOST=https://eu.i.posthog.com` (or the US host). Redeploy, since the browser key is built into the app.
+2. **Nightwatch**: create an application at nightwatch.laravel.com and copy its token. In `.env`: `NIGHTWATCH_ENABLED=true`, `NIGHTWATCH_TOKEN=…`. Redeploy; the container starts the Nightwatch agent on its own.
+3. **Google Tag Manager**: create a container for postsensei.app at tagmanager.google.com and copy its id (`GTM-XXXXXXX`). In `.env`: `GTM_ID=GTM-XXXXXXX`. Restart `app`. Add your Google Ads or GA4 tags inside Tag Manager, not in the code.
+4. Update the subprocessor regions on the legal page if you pick the EU PostHog cloud (it now says United States).
+
+## Apply for ChatGPT plan usage ("Sign in with ChatGPT")
+
+OpenAI lets Plus and Pro users spend their plan in approved partner apps (announced at DevDay 2026). To apply:
+1. Sign in to platform.openai.com with the account that owns your API organization, and complete the organization verification if it is not done.
+2. Fill in OpenAI's "Sign in with ChatGPT" interest form for developers (linked from OpenAI's Sign in with ChatGPT announcement and developer docs). Describe PostSensei as a hosted social media app whose users want to write posts on their own ChatGPT plan, and link postsensei.app, the privacy policy and the terms.
+3. Once approved, OpenAI shares the integration docs and client credentials; send them over and the sign-in can be added next to the workspace AI keys.
+

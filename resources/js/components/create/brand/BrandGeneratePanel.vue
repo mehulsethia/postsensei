@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router, useHttp } from '@inertiajs/vue3';
 import { IconAlertTriangle, IconSend, IconSparkles } from '@tabler/icons-vue';
+import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import BrandGenerationDetails from '@/components/create/brand/BrandGenerationDetails.vue';
@@ -16,6 +17,7 @@ import {
     activePillars,
     httpErrorMessage,
     newRequestKey,
+    type Translate,
 } from '@/lib/brandBrain';
 import { filled } from '@/lib/helpers';
 import { store } from '@/routes/app/create/brand/drafts';
@@ -71,22 +73,22 @@ const selectedFramework = computed(() =>
     ),
 );
 
-const frameworkHint = computed((): string => {
+const frameworkHint = ($t: Translate): string => {
     const framework = selectedFramework.value;
 
     if (framework === undefined) {
-        return 'The draft takes whatever shape fits the goal.';
+        return $t('brand_brain.generate.no_framework_hint');
     }
 
     return `${framework.steps.join(' → ')}. ${framework.best_for}`;
-});
+};
 
 const generateLabel = computed((): string => {
     if (generation.value === null) {
-        return 'Generate draft';
+        return 'brand_brain.generate.submit';
     }
 
-    return 'Generate another';
+    return 'brand_brain.generate.submit_another';
 });
 
 const draftText = (result: Generation): string => {
@@ -114,7 +116,7 @@ const generate = async (): Promise<void> => {
     } catch (failure) {
         error.value = httpErrorMessage(
             failure,
-            "Couldn't generate a draft. Try again.",
+            trans('brand_brain.generate.failed'),
         );
     }
 };
@@ -143,16 +145,23 @@ const openInComposer = (): void => {
             @submit.prevent="generate"
         >
             <div>
-                <h3 class="font-medium">Generate a draft</h3>
+                <h3 class="font-medium">
+                    {{ $t('brand_brain.generate.title') }}
+                </h3>
                 <p class="text-sm text-muted-foreground">
-                    Built from {{ brand.name }}'s Brand Brain. You review and
-                    edit it before anything is saved.
+                    {{
+                        $t('brand_brain.generate.description', {
+                            brand: brand.name,
+                        })
+                    }}
                 </p>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="space-y-2">
-                    <Label for="brand-generate-objective">Goal</Label>
+                    <Label for="brand-generate-objective">{{
+                        $t('brand_brain.generate.goal')
+                    }}</Label>
                     <NativeSelect
                         id="brand-generate-objective"
                         v-model="http.objective"
@@ -169,16 +178,18 @@ const openInComposer = (): void => {
                     </NativeSelect>
                 </div>
                 <div class="space-y-2">
-                    <Label for="brand-generate-pillar">Content pillar</Label>
+                    <Label for="brand-generate-pillar">{{
+                        $t('brand_brain.generate.pillar')
+                    }}</Label>
                     <NativeSelect
                         id="brand-generate-pillar"
                         v-model="http.pillar_entry_id"
                         class="w-full"
                         data-testid="brand-generate-pillar"
                     >
-                        <NativeSelectOption value=""
-                            >No pillar</NativeSelectOption
-                        >
+                        <NativeSelectOption value="">{{
+                            $t('brand_brain.generate.no_pillar')
+                        }}</NativeSelectOption>
                         <NativeSelectOption
                             v-for="pillar in pillars"
                             :key="pillar.entry_id"
@@ -189,7 +200,9 @@ const openInComposer = (): void => {
                     </NativeSelect>
                 </div>
                 <div class="space-y-2">
-                    <Label for="brand-generate-platform">Network</Label>
+                    <Label for="brand-generate-platform">{{
+                        $t('brand_brain.generate.network')
+                    }}</Label>
                     <NativeSelect
                         id="brand-generate-platform"
                         v-model="http.platform"
@@ -206,7 +219,9 @@ const openInComposer = (): void => {
                     </NativeSelect>
                 </div>
                 <div class="space-y-2">
-                    <Label for="brand-generate-length">Length</Label>
+                    <Label for="brand-generate-length">{{
+                        $t('brand_brain.generate.length')
+                    }}</Label>
                     <NativeSelect
                         id="brand-generate-length"
                         v-model="http.length"
@@ -223,16 +238,18 @@ const openInComposer = (): void => {
                     </NativeSelect>
                 </div>
                 <div class="space-y-2 sm:col-span-2">
-                    <Label for="brand-generate-framework">Framework</Label>
+                    <Label for="brand-generate-framework">{{
+                        $t('brand_brain.generate.framework')
+                    }}</Label>
                     <NativeSelect
                         id="brand-generate-framework"
                         v-model="http.framework"
                         class="w-full"
                         data-testid="brand-generate-framework"
                     >
-                        <NativeSelectOption value=""
-                            >No framework</NativeSelectOption
-                        >
+                        <NativeSelectOption value="">{{
+                            $t('brand_brain.generate.no_framework')
+                        }}</NativeSelectOption>
                         <NativeSelectOption
                             v-for="framework in options.frameworks"
                             :key="framework.value"
@@ -245,18 +262,20 @@ const openInComposer = (): void => {
                         class="text-sm text-muted-foreground"
                         data-testid="brand-generate-framework-hint"
                     >
-                        {{ frameworkHint }}
+                        {{ frameworkHint($t) }}
                     </p>
                 </div>
             </div>
 
             <div class="space-y-2">
-                <Label for="brand-generate-topic">Topic or idea</Label>
+                <Label for="brand-generate-topic">{{
+                    $t('brand_brain.generate.topic')
+                }}</Label>
                 <Textarea
                     id="brand-generate-topic"
                     v-model="http.topic"
                     rows="3"
-                    placeholder="What 90 days of writing every morning taught me"
+                    :placeholder="$t('brand_brain.generate.topic_placeholder')"
                     data-testid="brand-generate-topic"
                 />
                 <p
@@ -268,14 +287,16 @@ const openInComposer = (): void => {
             </div>
 
             <div class="space-y-2">
-                <Label for="brand-generate-instructions"
-                    >Anything else (optional)</Label
-                >
+                <Label for="brand-generate-instructions">{{
+                    $t('brand_brain.generate.instructions')
+                }}</Label>
                 <Textarea
                     id="brand-generate-instructions"
                     v-model="http.instructions"
                     rows="2"
-                    placeholder="Keep it under 150 words and end with a question."
+                    :placeholder="
+                        $t('brand_brain.generate.instructions_placeholder')
+                    "
                     data-testid="brand-generate-instructions"
                 />
             </div>
@@ -296,7 +317,7 @@ const openInComposer = (): void => {
                 data-testid="brand-generate-submit"
             >
                 <IconSparkles class="size-4" />
-                {{ generateLabel }}
+                {{ $t(generateLabel) }}
             </Button>
         </form>
 
@@ -306,7 +327,9 @@ const openInComposer = (): void => {
         >
             <template v-if="generation">
                 <div class="space-y-2">
-                    <Label for="brand-generate-draft">Review and edit</Label>
+                    <Label for="brand-generate-draft">{{
+                        $t('brand_brain.generate.review')
+                    }}</Label>
                     <Textarea
                         id="brand-generate-draft"
                         :model-value="draft"
@@ -321,7 +344,7 @@ const openInComposer = (): void => {
                     @click="openInComposer"
                 >
                     <IconSend class="size-4" />
-                    Open in composer
+                    {{ $t('brand_brain.generate.open_composer') }}
                 </Button>
                 <BrandGenerationDetails :generation="generation" />
             </template>
@@ -331,8 +354,7 @@ const openInComposer = (): void => {
             >
                 <IconSparkles class="mb-2 size-6 text-muted-foreground" />
                 <p class="text-sm text-muted-foreground">
-                    Your draft appears here, with the Brand Brain entries it
-                    used.
+                    {{ $t('brand_brain.generate.placeholder') }}
                 </p>
             </div>
         </section>

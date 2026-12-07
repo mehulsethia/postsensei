@@ -260,6 +260,54 @@ function intelligenceUrl(string $path = ''): string
 }
 
 /**
+ * A subscribed admin with a LinkedIn channel, for the browser tests of Brand Brain and Remix.
+ */
+function brandBrainBrowserUser(): User
+{
+    $user = User::factory()->create();
+    $workspace = Workspace::factory()->create(['account_id' => $user->account_id, 'user_id' => $user->id]);
+    $workspace->members()->attach($user->id, membershipPivot('admin'));
+    $user->update(['current_workspace_id' => $workspace->id]);
+    subscribeAccount($user->account);
+    SocialAccount::factory()->linkedin()->create(['workspace_id' => $workspace->id]);
+
+    return $user->fresh();
+}
+
+/**
+ * Fakes the Intelligence service with one active brand, its pillar and a draft, for the
+ * Brand Brain and Remix browser tests.
+ */
+function fakeBrandBrainForBrowser(string $brandId, string $userId): void
+{
+    $now = now()->toIso8601String();
+    $brand = ['id' => $brandId, 'name' => 'Founder voice', 'description' => '', 'status' => 'active', 'created_by' => $userId, 'created_at' => $now, 'updated_at' => $now, 'entry_count' => 1];
+    $pillar = ['id' => '0193a4b2-0000-7000-8000-0000000000e1', 'entry_id' => '0193a4b2-0000-7000-8000-0000000000e2', 'version' => 1, 'kind' => 'pillar', 'title' => 'Founder writing', 'body' => '', 'attributes' => [], 'status' => 'active', 'verification' => 'confirmed', 'sensitivity' => 'normal', 'source_type' => 'user_entered', 'source_reference' => null, 'supplied_by' => $userId, 'approved_by' => $userId, 'approved_at' => $now, 'change_reason' => null, 'supersedes_id' => null, 'created_at' => $now];
+    $generation = [
+        'id' => '0193a4b2-0000-7000-8000-0000000000f1', 'brand_id' => $brandId, 'status' => 'succeeded', 'task' => 'draft.generate', 'task_version' => '1.0.0',
+        'prompt_hash' => str_repeat('a', 64), 'output_schema_version' => 'draft-output.v1', 'provider' => 'fixture', 'model' => 'fixture-draft-1',
+        'output' => ['content' => "Ninety mornings of writing changed how I build.\n\nAsk me anything.", 'hook' => 'Ninety mornings.', 'call_to_action' => null, 'hashtags' => ['#FounderWriting'], 'used_entry_ids' => [$pillar['id']], 'rationale' => '', 'needs_more_context' => false, 'missing_context' => []],
+        'context' => [['entry_version_id' => $pillar['id'], 'entry_id' => $pillar['entry_id'], 'version' => 1, 'kind' => 'pillar', 'title' => 'Founder writing']],
+        'context_warnings' => [], 'usage' => ['input_tokens' => 10, 'output_tokens' => 5, 'estimated_cost_micros' => 30, 'actual_cost_micros' => null, 'price_version' => 'fixture-synthetic-2026-11'],
+        'attempts' => 1, 'latency_ms' => 3, 'error_code' => null, 'created_at' => $now, 'replayed' => false,
+    ];
+
+    Http::fake([
+        intelligenceUrl('/v1/generations') => Http::response(['data' => $generation], 201),
+        intelligenceUrl('/v1/brands') => Http::response(['data' => [$brand]]),
+        intelligenceUrl("/v1/brands/{$brandId}") => Http::response(['data' => [...$brand, 'entries' => [$pillar]]]),
+        intelligenceUrl("/v1/brands/{$brandId}/changes") => Http::response(['data' => ['versions' => [$pillar], 'events' => []]]),
+        intelligenceUrl("/v1/brands/{$brandId}/generations") => Http::response(['data' => []]),
+        intelligenceUrl('/v1/usage') => Http::response(['data' => [
+            'period' => ['starts_at' => $now, 'ends_at' => $now],
+            'budget' => ['monthly_cost_limit_micros' => 5_000_000, 'monthly_request_limit' => 500, 'per_minute_request_limit' => 10, 'is_default' => true],
+            'used' => ['requests' => 0, 'succeeded' => 0, 'failed' => 0, 'input_tokens' => 0, 'output_tokens' => 0, 'estimated_cost_micros' => 0, 'actual_cost_micros' => null],
+            'by_model' => [],
+        ]]),
+    ]);
+}
+
+/**
  * The claims of the assertion a faked Intelligence request carried, after checking its
  * HS256 signature against the configured secret.
  *

@@ -54,11 +54,31 @@ const backoff = (attempt: number): number => {
 
 type Parsed<T> = { ok: true; output: T } | { ok: false; problems: string[] };
 
+/**
+ * The JSON object in a model's answer. Providers without native structured output (Claude
+ * through its OpenAI-compatible endpoint) may wrap it in a code fence or a sentence, so the
+ * outermost braces are tried when the whole text is not JSON.
+ */
+const jsonIn = (text: string): unknown => {
+    try {
+        return JSON.parse(text);
+    } catch {
+        const start = text.indexOf('{');
+        const end = text.lastIndexOf('}');
+
+        if (start === -1 || end <= start) {
+            throw new SyntaxError('No JSON object in the response.');
+        }
+
+        return JSON.parse(text.slice(start, end + 1));
+    }
+};
+
 const parseOutput = <T>(text: string, spec: RunSpec<T>): Parsed<T> => {
     let json: unknown;
 
     try {
-        json = JSON.parse(text);
+        json = jsonIn(text);
     } catch {
         return { ok: false, problems: ['the response was not valid JSON.'] };
     }

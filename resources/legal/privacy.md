@@ -1,15 +1,10 @@
-<!--
-DRAFT. Before publishing: fill in every [bracketed] detail, confirm the hosting region, email and
-payment providers, remove analytics or support chat if you do not turn them on, and have a lawyer
-review it for the countries you sell in. Login, register and the Google OAuth consent screen link
-here through LEGAL_PRIVACY_URL.
--->
+<!-- Details filled December 6, 2026. Have a lawyer review before relying on it. -->
 
 # Privacy policy
 
-Last updated: 4 December 2026
+Last updated: 6 December 2026
 
-This policy explains what personal data PostSensei collects, why, who receives it and what you can do about it. PostSensei at postsensei.app (the "service") is provided by [Company legal name], [registered address] ("we", "us"). Questions: [privacy@postsensei.app].
+This policy explains what personal data PostSensei collects, why, who receives it and what you can do about it. PostSensei at postsensei.app (the "service") is provided by Kaizen Ventures, a sole proprietorship of Mehul Sethia, 771/A Block-P, New Alipore, Kolkata, West Bengal 700053, India ("we", "us"). Questions: hello@postsensei.app.
 
 **Our role.** We are the controller of the data we need to run your account (sign-in, billing, support, security). For the content you put into a workspace, including other people's data in it, we act on your behalf as a processor under the [data processing agreement](/legal/dpa).
 
@@ -19,7 +14,7 @@ If you run PostSensei yourself from its source code, this policy does not cover 
 
 - We collect what we need to run the service, and we do not sell personal data.
 - Your posts go to the networks you connect only when you publish or reply.
-- Text you send to the AI features goes to an AI provider to produce the answer. We do not use your content to train models.
+- Text you send to the AI features goes to the AI provider whose API key your workspace added, to produce the answer. We do not use your content to train models.
 - Your connected AI apps (Claude, ChatGPT) read only what you let them, under your agreement with them.
 - You can delete your account and data at any time.
 
@@ -77,7 +72,7 @@ PostSensei's use and transfer to any other app of information received from Goog
 
 ## 5. Meta, TikTok and other networks
 
-We use each network's data only to provide the features you use with that channel, and never to build profiles or sell it. You can remove access in the network's settings or by disconnecting the channel in PostSensei; either way we stop reading it. To have the data deleted, disconnect the channel (its posts and data in PostSensei are deleted), delete your account, or write to [privacy@postsensei.app] with the account name, and we confirm when it is done.
+We use each network's data only to provide the features you use with that channel, and never to build profiles or sell it. You can remove access in the network's settings or by disconnecting the channel in PostSensei; either way we stop reading it. To have the data deleted, disconnect the channel (its posts and data in PostSensei are deleted), delete your account, or write to hello@postsensei.app with the account name, and we confirm when it is done.
 
 ## 6. How long we keep it
 
@@ -85,9 +80,9 @@ We use each network's data only to provide the features you use with that channe
 | --- | --- |
 | Account and workspace content | While your account is open |
 | A disconnected channel's posts | Deleted when you disconnect it |
-| After you delete your account | Deleted within [30] days; removed from backups within [90] days |
-| Billing records | As long as tax law requires, usually [7–10] years |
-| Security logs | [90] days |
+| After you delete your account | Account data and media deleted within 30 days (scheduled posts at once); removed from backups within 90 days. Anonymized usage statistics may be kept. |
+| Billing records | As long as tax law requires, usually 8 years |
+| Security logs | 14 days |
 | Aggregated statistics | May be kept, as they no longer identify you |
 
 ## 7. Security
@@ -96,15 +91,15 @@ Data is encrypted in transit (TLS). Passwords are hashed and network access toke
 
 ## 8. International transfers
 
-We operate from [country]. The app and database run in [hosting provider, region], media is stored with Cloudflare R2, and some providers process data in the United States and elsewhere. Where data leaves the EEA, UK or another region with transfer rules, we rely on the European Commission's standard contractual clauses or another lawful mechanism. If you need your data to stay in one place, you can run PostSensei yourself.
+We operate from India. The app and database run in Oracle Cloud (Mumbai, India), media is stored with Cloudflare R2, and some providers process data in the United States and elsewhere. Where data leaves the EEA, UK or another region with transfer rules, we rely on the European Commission's standard contractual clauses or another lawful mechanism. If you need your data to stay in one place, you can run PostSensei yourself.
 
 ## 9. Your rights
 
-You can ask to access, correct, export or delete your data, and to object to or restrict some uses. Where we rely on consent, you can withdraw it. Most of this you can do in Settings; for the rest write to [privacy@postsensei.app]. We answer within 30 days. We will not treat you differently for using these rights.
+You can ask to access, correct, export or delete your data, and to object to or restrict some uses. Where we rely on consent, you can withdraw it. Most of this you can do in Settings; for the rest write to hello@postsensei.app. We answer within 30 days. We will not treat you differently for using these rights.
 
 - **EEA and UK**: you can also complain to your data protection authority, or the UK ICO (ico.org.uk).
 - **California**: you have the right to know, delete and correct, and to opt out of sale or sharing. We do not sell or share personal information.
-- **India**: you can contact our grievance officer at [privacy@postsensei.app].
+- **India**: you can contact our grievance officer, Mehul Sethia, at hello@postsensei.app or 771/A Block-P, New Alipore, Kolkata, West Bengal 700053, India.
 
 If someone's data is in a workspace (for example a team member or a person in a saved post), the workspace owner decides about it; we pass requests to them.
 
@@ -118,4 +113,4 @@ We will tell you by email or in the app before a material change takes effect. T
 
 ## 12. Contact
 
-[Company legal name], [registered address], [privacy@postsensei.app].
+Kaizen Ventures, a sole proprietorship of Mehul Sethia, 771/A Block-P, New Alipore, Kolkata, West Bengal 700053, India, hello@postsensei.app.

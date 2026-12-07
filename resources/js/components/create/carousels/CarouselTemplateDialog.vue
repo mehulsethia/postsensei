@@ -69,10 +69,10 @@ const isEditing = computed((): boolean => props.template !== null);
 
 const title = computed((): string => {
     if (isEditing.value) {
-        return 'Edit template';
+        return 'carousels.template_dialog.edit_title';
     }
 
-    return 'New carousel template';
+    return 'carousels.template_dialog.new_title';
 });
 
 const design = computed(
@@ -83,13 +83,17 @@ const design = computed(
     }),
 );
 
-const deleteDescription = computed((): string => {
+const deleteDescription = (
+    $t: (key: string, replacements?: Record<string, string>) => string,
+): string => {
     if (props.template === null) {
         return '';
     }
 
-    return `"${props.template.name}" will be removed from this workspace.`;
-});
+    return $t('carousels.template_dialog.delete_description', {
+        name: props.template.name,
+    });
+};
 
 const fillForm = (): void => {
     form.clearErrors();
@@ -175,20 +179,24 @@ const confirmDelete = (): void => {
             data-testid="carousel-template-dialog"
         >
             <DialogHeader>
-                <DialogTitle>{{ title }}</DialogTitle>
+                <DialogTitle>{{ $t(title) }}</DialogTitle>
                 <DialogDescription>
-                    Every carousel made with this template gets its look.
+                    {{ $t('carousels.template_dialog.description') }}
                 </DialogDescription>
             </DialogHeader>
 
             <div class="grid gap-6 md:grid-cols-[1fr_320px]">
                 <div class="space-y-5">
                     <div class="space-y-2">
-                        <Label for="carousel-template-name">Name</Label>
+                        <Label for="carousel-template-name">{{
+                            $t('brand_brain.create_dialog.name')
+                        }}</Label>
                         <Input
                             id="carousel-template-name"
                             v-model="form.name"
-                            placeholder="Founder bold"
+                            :placeholder="
+                                $t('carousels.template_dialog.name_placeholder')
+                            "
                             data-testid="carousel-template-name"
                         />
                         <p
@@ -200,7 +208,9 @@ const confirmDelete = (): void => {
                     </div>
 
                     <div class="space-y-2">
-                        <Label>Layout</Label>
+                        <Label>{{
+                            $t('carousels.template_dialog.layout')
+                        }}</Label>
                         <div class="grid gap-2 sm:grid-cols-3">
                             <button
                                 v-for="layout in options.layouts"
@@ -224,7 +234,9 @@ const confirmDelete = (): void => {
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div class="space-y-2">
-                            <Label for="carousel-template-size">Size</Label>
+                            <Label for="carousel-template-size">{{
+                                $t('carousels.page.size')
+                            }}</Label>
                             <NativeSelect
                                 id="carousel-template-size"
                                 v-model="form.size"
@@ -240,7 +252,9 @@ const confirmDelete = (): void => {
                             </NativeSelect>
                         </div>
                         <div class="space-y-2">
-                            <Label for="carousel-template-font">Font</Label>
+                            <Label for="carousel-template-font">{{
+                                $t('carousels.template_dialog.font')
+                            }}</Label>
                             <NativeSelect
                                 id="carousel-template-font"
                                 v-model="form.theme.font"
@@ -259,9 +273,9 @@ const confirmDelete = (): void => {
 
                     <div class="grid gap-4 sm:grid-cols-3">
                         <div class="space-y-2">
-                            <Label for="carousel-template-background"
-                                >Background</Label
-                            >
+                            <Label for="carousel-template-background">{{
+                                $t('carousels.template_dialog.background')
+                            }}</Label>
                             <input
                                 id="carousel-template-background"
                                 v-model="form.theme.background"
@@ -271,7 +285,9 @@ const confirmDelete = (): void => {
                             />
                         </div>
                         <div class="space-y-2">
-                            <Label for="carousel-template-text">Text</Label>
+                            <Label for="carousel-template-text">{{
+                                $t('carousels.template_dialog.text')
+                            }}</Label>
                             <input
                                 id="carousel-template-text"
                                 v-model="form.theme.text"
@@ -281,7 +297,9 @@ const confirmDelete = (): void => {
                             />
                         </div>
                         <div class="space-y-2">
-                            <Label for="carousel-template-accent">Accent</Label>
+                            <Label for="carousel-template-accent">{{
+                                $t('carousels.template_dialog.accent')
+                            }}</Label>
                             <input
                                 id="carousel-template-accent"
                                 v-model="form.theme.accent"
@@ -294,9 +312,9 @@ const confirmDelete = (): void => {
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div class="space-y-2">
-                            <Label for="carousel-template-author-name"
-                                >Your name</Label
-                            >
+                            <Label for="carousel-template-author-name">{{
+                                $t('carousels.template_dialog.your_name')
+                            }}</Label>
                             <Input
                                 id="carousel-template-author-name"
                                 v-model="form.theme.author_name"
@@ -304,9 +322,9 @@ const confirmDelete = (): void => {
                             />
                         </div>
                         <div class="space-y-2">
-                            <Label for="carousel-template-author-handle"
-                                >Handle</Label
-                            >
+                            <Label for="carousel-template-author-handle">{{
+                                $t('carousels.template_dialog.handle')
+                            }}</Label>
                             <Input
                                 id="carousel-template-author-handle"
                                 v-model="form.theme.author_handle"
@@ -323,9 +341,9 @@ const confirmDelete = (): void => {
                                 v-model="form.theme.show_author"
                                 data-testid="carousel-template-show-author"
                             />
-                            <Label for="carousel-template-show-author"
-                                >Show your name on every slide</Label
-                            >
+                            <Label for="carousel-template-show-author">{{
+                                $t('carousels.template_dialog.show_author')
+                            }}</Label>
                         </div>
                         <div class="flex items-center gap-2">
                             <Switch
@@ -333,9 +351,9 @@ const confirmDelete = (): void => {
                                 v-model="form.theme.show_page_numbers"
                                 data-testid="carousel-template-show-numbers"
                             />
-                            <Label for="carousel-template-show-numbers"
-                                >Show slide numbers</Label
-                            >
+                            <Label for="carousel-template-show-numbers">{{
+                                $t('carousels.template_dialog.show_numbers')
+                            }}</Label>
                         </div>
                         <div class="flex items-center gap-2">
                             <Switch
@@ -343,9 +361,9 @@ const confirmDelete = (): void => {
                                 v-model="form.theme.show_swipe_hint"
                                 data-testid="carousel-template-show-swipe"
                             />
-                            <Label for="carousel-template-show-swipe"
-                                >Show "Swipe" on the cover</Label
-                            >
+                            <Label for="carousel-template-show-swipe">{{
+                                $t('carousels.template_dialog.show_swipe')
+                            }}</Label>
                         </div>
                     </div>
                 </div>
@@ -363,7 +381,7 @@ const confirmDelete = (): void => {
                     data-testid="carousel-template-cancel"
                     @click="cancel"
                 >
-                    Cancel
+                    {{ $t('common.cancel') }}
                 </Button>
                 <Button
                     v-if="isEditing"
@@ -372,14 +390,14 @@ const confirmDelete = (): void => {
                     data-testid="carousel-template-delete"
                     @click="askToDelete"
                 >
-                    Delete template
+                    {{ $t('carousels.template_dialog.delete') }}
                 </Button>
                 <Button
                     :loading="form.processing"
                     data-testid="carousel-template-save"
                     @click="save"
                 >
-                    Save template
+                    {{ $t('carousels.template_dialog.save') }}
                 </Button>
             </DialogFooter>
         </DialogContent>
@@ -388,20 +406,22 @@ const confirmDelete = (): void => {
     <AlertDialog v-model:open="confirmDeleteOpen">
         <AlertDialogContent data-testid="carousel-template-delete-dialog">
             <AlertDialogHeader>
-                <AlertDialogTitle>Delete this template?</AlertDialogTitle>
+                <AlertDialogTitle>{{
+                    $t('carousels.template_dialog.delete_title')
+                }}</AlertDialogTitle>
                 <AlertDialogDescription>{{
-                    deleteDescription
+                    deleteDescription($t)
                 }}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{{ $t('common.cancel') }}</AlertDialogCancel>
                 <Button
                     variant="destructive"
                     :loading="form.processing"
                     data-testid="carousel-template-delete-confirm"
                     @click="confirmDelete"
                 >
-                    Delete
+                    {{ $t('carousels.template_dialog.delete_confirm') }}
                 </Button>
             </AlertDialogFooter>
         </AlertDialogContent>

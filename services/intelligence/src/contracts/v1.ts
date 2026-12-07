@@ -10,7 +10,7 @@ import { z } from 'zod';
 
 export const CONTRACT_VERSION = 1;
 
-export const ABILITIES = ['brand.read', 'brand.write', 'draft.generate', 'budget.manage', 'context.export'] as const;
+export const ABILITIES = ['brand.read', 'brand.write', 'draft.generate', 'budget.manage', 'context.export', 'workspace.purge'] as const;
 export type Ability = (typeof ABILITIES)[number];
 
 export const ENTRY_KINDS = [

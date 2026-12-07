@@ -13,6 +13,6 @@
     @include('carousels._photo', ['slide' => $slide])
     <div class="colophon">
         @include('carousels._author', ['theme' => $theme])
-        @if ($slide['isCover'] && $theme->showSwipeHint)<span>Swipe →</span>@endif
+        @if ($slide['isCover'] && $theme->showSwipeHint)<span>{{ __('carousels.render.swipe') }} →</span>@endif
     </div>
 </section>

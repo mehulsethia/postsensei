@@ -136,6 +136,24 @@ return [
         'open_in_app' => 'Δείτε τη δημοσίευση',
     ],
 
+    'ai_key_problem' => [
+        'workspace' => 'Workspace',
+        'key' => 'Κλειδί',
+        'button' => 'Ρυθμίσεις AI',
+        'rejected' => [
+            'subject' => 'Ο :provider απέρριψε το κλειδί AI σας στο PostSensei',
+            'heading' => 'Ο :provider απέρριψε το κλειδί AI σας',
+            'body' => 'Το AI της εφαρμογής είναι απενεργοποιημένο σε αυτό το workspace μέχρι να αντικατασταθεί το κλειδί.',
+            'next_steps' => 'Δημιουργήστε νέο κλειδί στον :provider και προσθέστε το στις Ρυθμίσεις > AI.',
+        ],
+        'out_of_credits' => [
+            'subject' => 'Το κλειδί :provider δεν έχει υπόλοιπο',
+            'heading' => 'Το κλειδί :provider δεν έχει υπόλοιπο',
+            'body' => 'Το AI της εφαρμογής σταματά σε αυτό το workspace μέχρι το κλειδί να έχει ξανά υπόλοιπο.',
+            'next_steps' => 'Προσθέστε υπόλοιπο στον λογαριασμό :provider ή αλλάξτε κλειδί στις Ρυθμίσεις > AI.',
+        ],
+    ],
+
     'webhook_paused' => [
         'subject' => 'Το webhook τέθηκε σε παύση: :endpoint',
         'title' => 'Το webhook τέθηκε σε παύση μετά από επαναλαμβανόμενες αποτυχίες',

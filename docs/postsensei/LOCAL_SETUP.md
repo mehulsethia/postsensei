@@ -169,6 +169,8 @@ The following commands use a shell-compatible, trusted local `.env` created for 
     set +a
     # Local-only overrides that must not reach tests (phpunit.xml pins the test values).
     unset DB_URL REDIS_URL AVATARS_DISK LINKEDIN_PAGE_ENABLED FILESYSTEM_DISK R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_ENDPOINT R2_BUCKET R2_URL LEGAL_PAGES_ENABLED LEGAL_TERMS_URL LEGAL_PRIVACY_URL
+    # Tests opt in to the Brand Brain and Crisp themselves; no real AI or chat keys.
+    unset INTELLIGENCE_ENABLED CRISP_WEBSITE_ID OPENAI_API_KEY ANTHROPIC_API_KEY EXPLABS_API_KEY AI_TEXT_FAILOVER AI_TEXT_PROVIDER
     export APP_ENV=testing DB_DATABASE=postsensei_test
     export SESSION_DRIVER=array CACHE_STORE=array QUEUE_CONNECTION=sync
     export MAIL_MAILER=array BROADCAST_CONNECTION=null

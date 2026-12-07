@@ -74,9 +74,27 @@ class IntelligenceException extends RuntimeException
         return $errors;
     }
 
-    /** The message shown to the user: the service writes its own in plain English. */
+    /** Service error codes with a message of their own in `brand_brain.errors`. */
+    private const array TRANSLATED_CODES = [
+        self::UNAVAILABLE,
+        'brand_archived',
+        'budget_exceeded',
+        'generation_failed',
+        'generation_in_progress',
+        'rate_limited',
+        'version_conflict',
+    ];
+
+    /**
+     * The message shown to the user, in their language for the codes people meet; any other
+     * code keeps the plain English the service wrote.
+     */
     public function userMessage(): string
     {
+        if (in_array($this->errorCode, self::TRANSLATED_CODES, true)) {
+            return __("brand_brain.errors.{$this->errorCode}");
+        }
+
         return $this->getMessage();
     }
 }

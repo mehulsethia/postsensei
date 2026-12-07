@@ -68,7 +68,7 @@ test('a pasted post becomes a draft from a suggested angle, opened in the compos
         && intelligenceWireBody($request)['source']['author_name'] === 'Chase Dimond');
 });
 
-test('the Remix tab sits between Feeds and Carousels', function () {
+test('the Remix tab sits between Saved and Carousels', function () {
     enableIntelligence();
     $user = brandBrainBrowserUser();
     fakeBrandBrainForBrowser('0193a4b2-0000-7000-8000-000000000001', $user->id);
@@ -78,6 +78,6 @@ test('the Remix tab sits between Feeds and Carousels', function () {
     waitFor($page, '@create-tab-remix');
 
     expect(elementsMap($page, '@create-tabs a', 'element.dataset.testid'))
-        ->toBe(['create-tab-ideas', 'create-tab-templates', 'create-tab-feeds', 'create-tab-remix', 'create-tab-carousels', 'create-tab-media', 'create-tab-brand']);
+        ->toBe(['create-tab-ideas', 'create-tab-templates', 'create-tab-feeds', 'create-tab-saved', 'create-tab-remix', 'create-tab-carousels', 'create-tab-media', 'create-tab-brand']);
     $page->assertNoJavaScriptErrors();
 });

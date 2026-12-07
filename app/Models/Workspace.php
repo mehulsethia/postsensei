@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[ObservedBy([WorkspaceObserver::class])]
 class Workspace extends Model
@@ -77,6 +78,23 @@ class Workspace extends Model
         return $approvers->values();
     }
 
+    /**
+     * Users who manage this workspace: the account owner and every admin member.
+     *
+     * @return Collection<int, User>
+     */
+    public function admins(): Collection
+    {
+        $admins = $this->members()->wherePivot('is_admin', true)->get();
+        $owner = $this->account?->owner;
+
+        if ($owner !== null && ! $admins->contains('id', $owner->id)) {
+            $admins->push($owner);
+        }
+
+        return $admins->values();
+    }
+
     public function socialAccounts(): HasMany
     {
         return $this->hasMany(SocialAccount::class);
@@ -100,6 +118,17 @@ class Workspace extends Model
     public function ideas(): HasMany
     {
         return $this->hasMany(Idea::class);
+    }
+
+    public function aiKeys(): HasMany
+    {
+        return $this->hasMany(WorkspaceAiKey::class);
+    }
+
+    /** The AI key every in-app AI call of this workspace runs on, if an admin added one. */
+    public function activeAiKey(): HasOne
+    {
+        return $this->hasOne(WorkspaceAiKey::class)->where('is_active', true);
     }
 
     public function savedItems(): HasMany

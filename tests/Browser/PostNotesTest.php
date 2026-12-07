@@ -842,7 +842,10 @@ test('notes open, grow, send, edit and fit the card on every tab, on desktop and
     $page = visit(route('app.posts.index', ['tab' => $tab]))->resize($width, 900);
     waitFor($page, "@post-notes-trigger-{$post->id}");
     $page->click("@post-notes-trigger-{$post->id}");
-    waitFor($page, '@note-input');
+    // Type once the notes have opened and loaded: focus the panel takes while it opens moves the
+    // caret of a note typed before.
+    waitForOpen($page, "@post-notes-section-{$post->id}");
+    waitFor($page, '@notes-empty');
 
     $singleLine = $page->script("document.querySelector('[data-testid=\"note-input\"]').getBoundingClientRect().height");
     $page->fill('@note-input', 'First line');

@@ -12,7 +12,7 @@
     <div class="footer">
         @include('carousels._author', ['theme' => $theme])
         @if ($slide['isCover'] && $theme->showSwipeHint)
-        <div class="swipe">Swipe <span>→</span></div>
+        <div class="swipe">{{ __('carousels.render.swipe') }} <span>→</span></div>
         @elseif ($theme->showPageNumbers)
         <div class="swipe">{{ $slide['number'] }} / {{ $slide['total'] }}</div>
         @endif

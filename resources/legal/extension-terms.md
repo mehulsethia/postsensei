@@ -1,13 +1,10 @@
-<!--
-DRAFT. Before publishing: fill in every [bracketed] detail and have a lawyer review it, in
-particular the liability, indemnity and governing law sections, and the networks' current terms.
--->
+<!-- Details filled December 6, 2026. Have a lawyer review before relying on it. -->
 
 # Chrome extension terms of use
 
 Last updated: 3 December 2026
 
-These terms apply to the PostSensei Chrome extension (the "extension"), provided by [Company legal name], [registered address] ("we", "us"). By installing or using it, you agree to them. Your PostSensei account is covered by the [PostSensei terms of service](/legal/terms), which also apply.
+These terms apply to the PostSensei Chrome extension (the "extension"), provided by Kaizen Ventures, a sole proprietorship of Mehul Sethia, 771/A Block-P, New Alipore, Kolkata, West Bengal 700053, India ("we", "us"). By installing or using it, you agree to them. Your PostSensei account is covered by the [PostSensei terms of service](/legal/terms), which also apply.
 
 ## 1. What the extension does
 
@@ -63,7 +60,7 @@ The extension is provided "as is" and "as available", without warranties of any 
 
 ## 10. Limitation of liability
 
-To the extent the law allows, we are not liable for any indirect or consequential loss, or for any action a network takes against your account, arising from your use of the extension. Our total liability for any claim about the extension is limited to [the amount you paid for PostSensei in the 12 months before the claim, or USD 100 if you paid nothing]. Nothing in these terms limits liability that cannot be limited by law.
+To the extent the law allows, we are not liable for any indirect or consequential loss, or for any action a network takes against your account, arising from your use of the extension. Our total liability for any claim about the extension is limited to the amount you paid for PostSensei in the 12 months before the claim, or USD 100 if you paid nothing. Nothing in these terms limits liability that cannot be limited by law.
 
 ## 11. Indemnity
 
@@ -75,8 +72,8 @@ You can stop at any time by removing the extension and deleting its API key. We 
 
 ## 13. Governing law
 
-These terms are governed by the laws of [country / state], and disputes go to the courts of [city], unless the law where you live gives you the right to bring them there.
+These terms are governed by the laws of India, and disputes go to the courts of Kolkata, West Bengal, unless the law where you live gives you the right to bring them there.
 
 ## Contact
 
-[Company legal name], [registered address], [legal@your-domain].
+Kaizen Ventures, a sole proprietorship of Mehul Sethia, 771/A Block-P, New Alipore, Kolkata, West Bengal 700053, India, hello@postsensei.app.

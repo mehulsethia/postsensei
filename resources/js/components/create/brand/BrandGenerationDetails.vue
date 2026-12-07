@@ -3,7 +3,12 @@ import { IconInfoCircle } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
 import { Badge } from '@/components/ui/badge';
-import { formatMicros, isSyntheticPrice, shortHash } from '@/lib/brandBrain';
+import {
+    formatMicros,
+    isSyntheticPrice,
+    shortHash,
+    type Translate,
+} from '@/lib/brandBrain';
 import { filled } from '@/lib/helpers';
 import type { ContextReference, Generation } from '@/types/brand-brain';
 
@@ -46,24 +51,28 @@ const hasWarnings = computed((): boolean =>
 const hasMissingContext = computed((): boolean => filled(missingContext.value));
 const hasHashtags = computed((): boolean => filled(hashtags.value));
 
-const promptLine = computed(
-    (): string =>
-        `${props.generation.task} v${props.generation.task_version} · prompt ${shortHash(props.generation.prompt_hash)} · ${props.generation.provider} / ${props.generation.model}`,
-);
+const promptLine = ($t: Translate): string => {
+    const prompt = $t('brand_brain.details.prompt', {
+        hash: shortHash(props.generation.prompt_hash),
+    });
 
-const usageLine = computed((): string => {
+    return `${props.generation.task} v${props.generation.task_version} · ${prompt} · ${props.generation.provider} / ${props.generation.model}`;
+};
+
+const usageLine = ($t: Translate): string => {
     const { usage, attempts } = props.generation;
-    const tokens = `${usage.input_tokens ?? 0} in / ${usage.output_tokens ?? 0} out tokens`;
 
-    return `${tokens} · ${attempts} attempt(s) · estimated ${formatMicros(usage.estimated_cost_micros)} · reported ${formatMicros(usage.actual_cost_micros)}`;
-});
+    return $t('brand_brain.details.usage', {
+        input: String(usage.input_tokens ?? 0),
+        output: String(usage.output_tokens ?? 0),
+        attempts: String(attempts),
+        estimated: formatMicros(usage.estimated_cost_micros, $t),
+        reported: formatMicros(usage.actual_cost_micros, $t),
+    });
+};
 
-const priceNote = computed((): string | null => {
-    if (!isSyntheticPrice(props.generation)) {
-        return null;
-    }
-
-    return 'The offline fixture model costs nothing. Its estimate uses synthetic prices to exercise the budget.';
+const showsPriceNote = computed((): boolean => {
+    return isSyntheticPrice(props.generation);
 });
 
 const referenceLabel = (reference: ContextReference): string =>
@@ -93,7 +102,9 @@ const referenceVariant = (
             class="rounded-md bg-info-subtle p-3 text-info-text"
             data-testid="brand-generation-needs-context"
         >
-            <p class="font-medium">The Brand Brain could say more here</p>
+            <p class="font-medium">
+                {{ $t('brand_brain.details.needs_context') }}
+            </p>
             <ul class="mt-1 list-disc pl-5">
                 <li v-for="item in missingContext" :key="item">{{ item }}</li>
             </ul>
@@ -115,9 +126,11 @@ const referenceVariant = (
         </ul>
 
         <div>
-            <p class="mb-2 font-medium">Brand Brain entries in the prompt</p>
+            <p class="mb-2 font-medium">
+                {{ $t('brand_brain.details.entries') }}
+            </p>
             <p class="mb-2 text-xs text-muted-foreground">
-                Highlighted entries are the ones the draft says it relied on.
+                {{ $t('brand_brain.details.entries_help') }}
             </p>
             <div
                 class="flex flex-wrap gap-1"
@@ -137,9 +150,11 @@ const referenceVariant = (
             class="space-y-1 text-xs text-muted-foreground"
             data-testid="brand-generation-meta"
         >
-            <p>{{ promptLine }}</p>
-            <p>{{ usageLine }}</p>
-            <p v-if="priceNote">{{ priceNote }}</p>
+            <p>{{ promptLine($t) }}</p>
+            <p>{{ usageLine($t) }}</p>
+            <p v-if="showsPriceNote">
+                {{ $t('brand_brain.details.synthetic_price') }}
+            </p>
         </div>
     </div>
 </template>

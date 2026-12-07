@@ -6,6 +6,7 @@ import {
     IconLink,
     IconPhoto,
 } from '@tabler/icons-vue';
+import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import { Button } from '@/components/ui/button';
@@ -101,7 +102,7 @@ const readLink = async (): Promise<void> => {
 
         error.value = httpErrorMessage(
             failure,
-            "Couldn't read that link. Try again, or paste the text instead.",
+            trans('remix.source.link_failed'),
         );
     }
 };
@@ -144,7 +145,7 @@ const readScreenshot = async (event: Event): Promise<void> => {
 
         error.value = httpErrorMessage(
             failure,
-            "Couldn't read that screenshot. Try again, or paste the text instead.",
+            trans('remix.source.screenshot_failed'),
         );
     }
 };
@@ -160,10 +161,9 @@ const clearError = (): void => {
         data-testid="remix-source-input"
     >
         <div>
-            <h3 class="font-medium">Start from a post you liked</h3>
+            <h3 class="font-medium">{{ $t('remix.source.title') }}</h3>
             <p class="text-sm text-muted-foreground">
-                Paste a link from any network. If the network hides the post
-                behind a login, paste its text or add a screenshot.
+                {{ $t('remix.source.description') }}
             </p>
         </div>
 
@@ -171,18 +171,18 @@ const clearError = (): void => {
             <TabsList>
                 <TabsTrigger value="link" data-testid="remix-tab-link">
                     <IconLink class="size-4" />
-                    Link
+                    {{ $t('remix.source.tabs.link') }}
                 </TabsTrigger>
                 <TabsTrigger value="paste" data-testid="remix-tab-paste">
                     <IconClipboardText class="size-4" />
-                    Paste text
+                    {{ $t('remix.source.tabs.paste') }}
                 </TabsTrigger>
                 <TabsTrigger
                     value="screenshot"
                     data-testid="remix-tab-screenshot"
                 >
                     <IconPhoto class="size-4" />
-                    Screenshot
+                    {{ $t('remix.source.tabs.screenshot') }}
                 </TabsTrigger>
             </TabsList>
 
@@ -192,7 +192,7 @@ const clearError = (): void => {
                         v-model="linkHttp.url"
                         type="url"
                         placeholder="https://x.com/someone/status/…"
-                        aria-label="Link to the post"
+                        :aria-label="$t('remix.source.link_label')"
                         data-testid="remix-url"
                     />
                     <Button
@@ -201,13 +201,11 @@ const clearError = (): void => {
                         :disabled="readDisabled"
                         data-testid="remix-read"
                     >
-                        Read post
+                        {{ $t('remix.source.read') }}
                     </Button>
                 </form>
                 <p class="mt-2 text-xs text-muted-foreground">
-                    Reads X, Bluesky, Mastodon, YouTube and TikTok, your own
-                    Threads posts, and public LinkedIn, Facebook, Instagram,
-                    Pinterest and web pages when they share them.
+                    {{ $t('remix.source.supported') }}
                 </p>
                 <p
                     v-if="linkError"
@@ -222,7 +220,9 @@ const clearError = (): void => {
             <TabsContent value="paste" class="mt-4 space-y-3">
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div class="space-y-2">
-                        <Label for="remix-paste-network">From</Label>
+                        <Label for="remix-paste-network">{{
+                            $t('remix.source.from')
+                        }}</Label>
                         <NativeSelect
                             id="remix-paste-network"
                             v-model="pasted.network"
@@ -239,9 +239,9 @@ const clearError = (): void => {
                         </NativeSelect>
                     </div>
                     <div class="space-y-2">
-                        <Label for="remix-paste-author"
-                            >Author (optional)</Label
-                        >
+                        <Label for="remix-paste-author">{{
+                            $t('remix.source.author')
+                        }}</Label>
                         <Input
                             id="remix-paste-author"
                             v-model="pasted.author_name"
@@ -252,8 +252,8 @@ const clearError = (): void => {
                 <Textarea
                     v-model="pasted.text"
                     rows="6"
-                    placeholder="Paste the post's text here."
-                    aria-label="The post's text"
+                    :placeholder="$t('remix.source.text_placeholder')"
+                    :aria-label="$t('remix.source.text_label')"
                     data-testid="remix-paste-text"
                 />
                 <Button
@@ -261,13 +261,13 @@ const clearError = (): void => {
                     data-testid="remix-paste-use"
                     @click="usePasted"
                 >
-                    Use this text
+                    {{ $t('remix.source.use_text') }}
                 </Button>
             </TabsContent>
 
             <TabsContent value="screenshot" class="mt-4 space-y-2">
                 <Label for="remix-screenshot">
-                    A screenshot of the post (PNG, JPG or WebP)
+                    {{ $t('remix.source.screenshot_label') }}
                 </Label>
                 <Input
                     id="remix-screenshot"
@@ -282,7 +282,7 @@ const clearError = (): void => {
                     class="text-sm text-muted-foreground"
                     data-testid="remix-screenshot-reading"
                 >
-                    Reading the screenshot…
+                    {{ $t('remix.source.screenshot_reading') }}
                 </p>
                 <p
                     v-if="screenshotError"

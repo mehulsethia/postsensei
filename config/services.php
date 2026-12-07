@@ -136,6 +136,13 @@ return [
         'id' => env('GTM_ID'),
     ],
 
+    /*
+    | Crisp support chat. Without a website id the chat script is never loaded.
+    */
+    'crisp' => [
+        'website_id' => env('CRISP_WEBSITE_ID'),
+    ],
+
     'posthog' => [
         'enabled' => (bool) env('POSTHOG_ENABLED', false),
         'api_key' => env('POSTHOG_API_KEY'),

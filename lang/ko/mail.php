@@ -136,6 +136,24 @@ return [
         'open_in_app' => '게시물 보기',
     ],
 
+    'ai_key_problem' => [
+        'workspace' => '워크스페이스',
+        'key' => '키',
+        'button' => 'AI 설정 열기',
+        'rejected' => [
+            'subject' => ':provider에서 PostSensei AI 키를 거부했습니다',
+            'heading' => ':provider에서 AI 키를 거부했습니다',
+            'body' => '키를 교체할 때까지 이 워크스페이스의 앱 내 AI가 꺼집니다.',
+            'next_steps' => ':provider에서 새 키를 만들어 설정 > AI에 추가하세요.',
+        ],
+        'out_of_credits' => [
+            'subject' => ':provider 키의 잔액이 없습니다',
+            'heading' => ':provider 키의 잔액이 없습니다',
+            'body' => '키에 다시 잔액이 생길 때까지 이 워크스페이스의 앱 내 AI가 멈춥니다.',
+            'next_steps' => ':provider 계정을 충전하거나 설정 > AI에서 다른 키로 바꾸세요.',
+        ],
+    ],
+
     'webhook_paused' => [
         'subject' => '웹훅이 일시정지됨: :endpoint',
         'title' => '반복된 실패로 웹훅이 일시정지되었습니다',

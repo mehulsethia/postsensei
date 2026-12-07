@@ -136,6 +136,24 @@ return [
         'open_in_app' => 'Voir le post',
     ],
 
+    'ai_key_problem' => [
+        'workspace' => 'Workspace',
+        'key' => 'Clé',
+        'button' => 'Ouvrir les réglages d\'IA',
+        'rejected' => [
+            'subject' => ':provider a refusé votre clé d\'IA PostSensei',
+            'heading' => ':provider a refusé votre clé d\'IA',
+            'body' => 'L\'IA de l\'app est désactivée dans ce workspace jusqu\'au remplacement de la clé.',
+            'next_steps' => 'Créez une nouvelle clé chez :provider et ajoutez-la dans Réglages > IA.',
+        ],
+        'out_of_credits' => [
+            'subject' => 'Votre clé :provider n\'a plus de crédits',
+            'heading' => 'Votre clé :provider n\'a plus de crédits',
+            'body' => 'L\'IA de l\'app s\'arrête dans ce workspace jusqu\'à ce que la clé ait de nouveau des crédits.',
+            'next_steps' => 'Rechargez votre compte :provider, ou passez à une autre clé dans Réglages > IA.',
+        ],
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook en pause : :endpoint',
         'title' => 'Webhook mis en pause après des échecs répétés',

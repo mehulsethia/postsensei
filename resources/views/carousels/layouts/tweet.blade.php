@@ -18,7 +18,7 @@
         @include('carousels._photo', ['slide' => $slide])
     </div>
     <div class="bottom">
-        @if ($slide['isCover'] && $theme->showSwipeHint)<span>Swipe for more →</span>@else<span></span>@endif
+        @if ($slide['isCover'] && $theme->showSwipeHint)<span>{{ __('carousels.render.swipe_more') }} →</span>@else<span></span>@endif
         @if ($theme->showPageNumbers)<span>{{ $slide['number'] }} / {{ $slide['total'] }}</span>@endif
     </div>
 </section>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useHttp } from '@inertiajs/vue3';
 import { useDebounceFn, useElementSize } from '@vueuse/core';
+import { trans } from 'laravel-vue-i18n';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { httpErrorMessage } from '@/lib/brandBrain';
@@ -90,7 +91,7 @@ const refresh = async (): Promise<void> => {
     } catch (failure) {
         error.value = httpErrorMessage(
             failure,
-            "Couldn't update the preview. Check the slides and try again.",
+            trans('carousels.preview.failed'),
         );
     }
 };
@@ -100,7 +101,7 @@ const firstError = (errors: Record<string, string | undefined>): string => {
     const message = Object.values(errors).find((value) => filled(value));
 
     if (message === undefined) {
-        return "Couldn't update the preview. Check the slides and try again.";
+        return trans('carousels.preview.failed');
     }
 
     return message;
@@ -122,7 +123,7 @@ watch(() => [props.design, props.slides], scheduleRefresh, {
             v-if="!hasSlides"
             class="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"
         >
-            Add a slide to see it here.
+            {{ $t('carousels.preview.empty') }}
         </p>
         <template v-else>
             <p
@@ -134,7 +135,7 @@ watch(() => [props.design, props.slides], scheduleRefresh, {
             </p>
             <div class="overflow-hidden rounded-xl" :style="wrapperStyle">
                 <iframe
-                    title="Carousel preview"
+                    :title="$t('carousels.preview.title')"
                     sandbox=""
                     class="origin-top-left border-0"
                     :style="frameStyle"

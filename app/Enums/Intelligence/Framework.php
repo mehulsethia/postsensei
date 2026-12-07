@@ -86,6 +86,22 @@ enum Framework: string
     /**
      * @return array{value: string, label: string, steps: list<string>, best_for: string}
      */
+    /**
+     * The framework as the app's pages show it, in the viewer's language
+     * (`brand_brain.frameworks.*`); `toOption()` stays English for MCP and the contract.
+     *
+     * @return array{value: string, label: string, steps: list<string>, best_for: string}
+     */
+    public function toTranslatedOption(): array
+    {
+        return [
+            'value' => $this->value,
+            'label' => __("brand_brain.frameworks.{$this->value}.label"),
+            'steps' => array_values((array) __("brand_brain.frameworks.{$this->value}.steps")),
+            'best_for' => __("brand_brain.frameworks.{$this->value}.best_for"),
+        ];
+    }
+
     public function toOption(): array
     {
         return ['value' => $this->value, 'label' => $this->label(), 'steps' => $this->steps(), 'best_for' => $this->bestFor()];

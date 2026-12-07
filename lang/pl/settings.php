@@ -26,6 +26,7 @@ return [
             'webhooks' => 'Webhooki',
             'api_keys' => 'API',
             'mcp' => 'MCP',
+            'ai' => 'AI',
             'billing' => 'Rozliczenia',
         ],
     ],

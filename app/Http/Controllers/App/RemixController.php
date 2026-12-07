@@ -10,6 +10,7 @@ use App\Actions\Remix\ReadSourcePost;
 use App\Actions\Remix\ReadSourceScreenshot;
 use App\Enums\Intelligence\RemixMode;
 use App\Enums\Intelligence\SourceNetwork;
+use App\Exceptions\Ai\AiKeyException;
 use App\Exceptions\Intelligence\IntelligenceException;
 use App\Exceptions\Remix\SourcePostException;
 use App\Http\Controllers\Concerns\HandlesIntelligenceErrors;
@@ -54,8 +55,8 @@ class RemixController extends Controller
             'savedItemId' => $this->savedItemId($request, $workspace),
             'options' => [
                 ...BuildBrandBrainPageProps::options(),
-                'modes' => array_map(fn (RemixMode $mode): array => ['value' => $mode->value, 'label' => $mode->label(), 'description' => $mode->description()], RemixMode::cases()),
-                'networks' => array_map(fn (SourceNetwork $network): array => ['value' => $network->value, 'label' => $network->label()], SourceNetwork::cases()),
+                'modes' => array_map(fn (RemixMode $mode): array => ['value' => $mode->value, 'label' => __("remix.modes.{$mode->value}.label"), 'description' => __("remix.modes.{$mode->value}.description")], RemixMode::cases()),
+                'networks' => array_map(fn (SourceNetwork $network): array => ['value' => $network->value, 'label' => __("remix.networks.{$network->value}")], SourceNetwork::cases()),
             ],
         ]);
     }
@@ -84,13 +85,15 @@ class RemixController extends Controller
         }
 
         try {
-            $post = ReadSourceScreenshot::execute($request->user(), $request->file('screenshot'));
+            $post = ReadSourceScreenshot::execute($request->user()->currentWorkspace, $request->user(), $request->file('screenshot'));
         } catch (SourcePostException $exception) {
             throw ValidationException::withMessages(['screenshot' => $exception->getMessage()]);
+        } catch (AiKeyException $exception) {
+            throw $exception;
         } catch (Throwable $exception) {
             Log::warning('Remix screenshot could not be read', ['error' => $exception->getMessage()]);
 
-            throw ValidationException::withMessages(['screenshot' => 'Couldn\'t read that screenshot just now. Try again, or paste the text instead.']);
+            throw ValidationException::withMessages(['screenshot' => __('remix.errors.screenshot_failed')]);
         }
 
         return response()->json(BuildRemixSourceResponse::execute($request->user()->currentWorkspace, $post));

@@ -51,6 +51,8 @@ export const redactSecrets = (text: string): Redaction => {
 /** Paths Fastify's logger must never print, whatever a request or error carries. */
 export const LOG_REDACT_PATHS = [
     'req.headers.authorization',
+    'req.headers["x-ai-credential"]',
+    'headers["x-ai-credential"]',
     'req.headers.cookie',
     'headers.authorization',
     'authorization',

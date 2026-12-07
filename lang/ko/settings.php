@@ -26,6 +26,7 @@ return [
             'webhooks' => '웹훅',
             'api_keys' => 'API',
             'mcp' => 'MCP',
+            'ai' => 'AI',
             'billing' => '결제',
         ],
     ],

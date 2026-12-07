@@ -16,6 +16,8 @@ export type OpenAiCompatibleOptions = {
     name: string;
     baseUrl: string;
     apiKey: string;
+    /** The request field of the token cap; Gemini's compatible endpoint takes `max_tokens`. */
+    tokenLimitField?: 'max_completion_tokens' | 'max_tokens';
     fetch?: typeof fetch;
 };
 
@@ -62,9 +64,35 @@ const errorCode = (error: NonNullable<ErrorBody['error']>): string | null => {
     return null;
 };
 
+/** Words a provider uses for an empty balance or spent quota, matched in lower case. */
+const OUT_OF_CREDIT_WORDS = ['insufficient_quota', 'quota', 'credit', 'billing'];
+
+const mentionsOutOfCredits = (code: string | null, message: string | null): boolean => {
+    const text = `${code ?? ''} ${message ?? ''}`.toLowerCase();
+
+    return OUT_OF_CREDIT_WORDS.some((word) => text.includes(word));
+};
+
+/**
+ * Turns a refused call into a ProviderError. A refused key (401, 403, or Gemini's 400
+ * `API_KEY_INVALID`) is `key_rejected`, a missing model `model_unavailable` and a spent balance
+ * `out_of_credits`, so the app can tell the workspace what to fix.
+ */
 const failure = (name: string, status: number, body: unknown): ProviderError => {
     const { code, message } = errorDetail(body);
     const described = `${name} answered ${status}${message === null ? '' : `: ${message}`}`;
+
+    if (status === 401 || status === 403 || (status === 400 && `${message ?? ''}`.toLowerCase().includes('api key not valid'))) {
+        return new ProviderError('key_rejected', described, false);
+    }
+
+    if (status === 404) {
+        return new ProviderError('model_unavailable', described, false);
+    }
+
+    if ((status === 429 || status === 402) && mentionsOutOfCredits(code, message)) {
+        return new ProviderError('out_of_credits', described, false, true);
+    }
 
     if (status === 429) {
         return new ProviderError(code ?? 'rate_limited', described, code === 'rate_limit_exceeded', true);
@@ -130,7 +158,7 @@ export const createOpenAiCompatibleProvider = (options: OpenAiCompatibleOptions)
                     type: 'json_schema',
                     json_schema: { name: request.responseSchema.name, schema: withoutPatterns(request.responseSchema.schema), strict: false },
                 },
-                max_completion_tokens: request.maxOutputTokens * REASONING_HEADROOM,
+                [options.tokenLimitField ?? 'max_completion_tokens']: request.maxOutputTokens * REASONING_HEADROOM,
             }),
             signal: request.signal,
         });

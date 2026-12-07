@@ -1,15 +1,10 @@
-<!--
-DRAFT. Before publishing: fill in every [bracketed] detail, confirm the hosting and storage
-regions and the AI providers your workspace uses, and have a lawyer review it for the countries
-you sell in. The Chrome Web Store needs this page at a public URL (set it in
-extensions/chrome/src/links.ts and in the store listing).
--->
+<!-- Details filled December 6, 2026. Have a lawyer review before relying on it. -->
 
 # Chrome extension privacy policy
 
 Last updated: 3 December 2026
 
-The PostSensei Chrome extension (the "extension") saves posts you choose from LinkedIn, X, Instagram and Threads to Saved in your PostSensei workspace. It is provided by [Company legal name], [registered address] ("we", "us"). Questions about this policy: [privacy@your-domain].
+The PostSensei Chrome extension (the "extension") saves posts you choose from LinkedIn, X, Instagram and Threads to Saved in your PostSensei workspace. It is provided by Kaizen Ventures, a sole proprietorship of Mehul Sethia, 771/A Block-P, New Alipore, Kolkata, West Bengal 700053, India ("we", "us"). Questions about this policy: hello@postsensei.app.
 
 This policy covers the extension. Your PostSensei account and workspace are covered by the [PostSensei privacy policy](/legal/privacy).
 
@@ -49,7 +44,7 @@ The API key is only ever sent to your PostSensei address. None of these settings
 
 The extension sends the posts you save to the PostSensei address you entered in its settings, over HTTPS, with your API key.
 
-- **PostSensei hosted by us:** saved posts are stored in our database, hosted by [hosting provider] in [region]. A small preview copy of each saved post's first image is stored by [storage provider, for example Cloudflare R2] in [region]. We copy it because networks' image links expire.
+- **PostSensei hosted by us:** saved posts are stored in our database, hosted by Oracle Cloud in Mumbai, India. A small preview copy of each saved post's first image is stored by Cloudflare R2. We copy it because networks' image links expire.
 - **PostSensei run by you or your organisation:** the posts go to that server, and whoever runs it controls them. We receive nothing.
 
 ## How saved posts are used
@@ -57,7 +52,7 @@ The extension sends the posts you save to the PostSensei address you entered in 
 Saved posts are used only to give you the features you use in PostSensei:
 
 - showing them in Saved, searching them, and keeping them as ideas;
-- Remix, which drafts a post of your own from a saved post. To do this, the post's text and your Brand Brain are sent to the AI provider configured for your workspace ([list providers, for example Anthropic]), under that provider's terms, which do not let it train on the data;
+- Remix, which drafts a post of your own from a saved post. To do this, the post's text and your Brand Brain are sent to the AI provider whose API key your workspace added (OpenAI, Anthropic, Google Gemini or OpenRouter), under that provider's terms, which do not let it train on the data;
 - Claude, if you connect it to PostSensei: Claude can read your saved posts when you ask it to.
 
 **View original** in Saved shows a saved post through its network's official embed (X, LinkedIn, Instagram, Threads or YouTube). It loads only when you click it, straight from that network, which then receives your IP address and may set its own cookies under its privacy policy. Nothing from the embed is stored by PostSensei.
@@ -74,12 +69,12 @@ A saved post holds someone else's name, handle and words, and sometimes their ph
 - **When we host your PostSensei, we process saved posts on your behalf** and only on your instructions: we are your processor (GDPR) and Data Processor (DPDP Act).
 - You need a lawful reason to keep each post, such as a legitimate interest in studying content for your own writing. Save only what you need, and delete a post when its author asks you to.
 
-If you published a post and want it removed from a PostSensei we host, write to [privacy@your-domain] with the post's link. We will tell the workspace that saved it, and remove it ourselves where the law requires.
+If you published a post and want it removed from a PostSensei we host, write to hello@postsensei.app with the post's link. We will tell the workspace that saved it, and remove it ourselves where the law requires.
 
 ## How long it is kept
 
 - A saved post and its image copies stay until you **Dismiss** it in Saved, or until the workspace is deleted. Both delete the image copies too.
-- Backups of the hosted service are kept for [30] days, then deleted.
+- Backups of the hosted service are kept for up to 30 days, then deleted.
 - Settings in your browser stay until you remove the extension or clear its data.
 
 ## Your choices and rights
@@ -89,9 +84,9 @@ If you published a post and want it removed from a PostSensei we host, write to 
 - **Stop sending:** remove the extension, or delete its API key in PostSensei under **Settings > API keys**.
 - **Save less:** Save buttons and Import all are off until you turn them on, and you can turn them off at any time in the extension's settings.
 
-Depending on where you live, you can ask us to access, correct, delete or export your personal data, object to or restrict its use, or withdraw consent. Under the DPDP Act you can also nominate someone to exercise your rights and seek grievance redressal. Write to [privacy@your-domain]; we answer within [30] days.
+Depending on where you live, you can ask us to access, correct, delete or export your personal data, object to or restrict its use, or withdraw consent. Under the DPDP Act you can also nominate someone to exercise your rights and seek grievance redressal. Write to hello@postsensei.app; we answer within 30 days.
 
-Grievance officer (DPDP Act): [name], [email], [address].
+Grievance officer (DPDP Act): Mehul Sethia, hello@postsensei.app, 771/A Block-P, New Alipore, Kolkata, West Bengal 700053, India.
 
 You can also complain to your data protection authority: in the EU, the authority of your country; in the UK, the ICO; in India, the Data Protection Board of India.
 
@@ -117,4 +112,4 @@ We will update this page when the extension's handling of data changes, and chan
 
 ## Contact
 
-[Company legal name], [registered address], [privacy@your-domain].
+Kaizen Ventures, a sole proprietorship of Mehul Sethia, 771/A Block-P, New Alipore, Kolkata, West Bengal 700053, India, hello@postsensei.app.

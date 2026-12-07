@@ -11,6 +11,7 @@ use App\Enums\SocialAccount\Platform;
 use App\Models\SocialAccount;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Services\Ai\WorkspaceAi;
 use App\Services\Repurpose\CaptionAdapter;
 use Illuminate\Validation\ValidationException;
 
@@ -30,8 +31,8 @@ final class AssistPostContent
         $platform = $account->platform ?? $platform;
         $limit = transform($platform, fn (Platform $platform): int => ContentType::maxContentLengthFor($account, $platform, $contentType));
 
-        $response = (new PostWritingAssistant($mode, $currentContent, $user->locale, $platform, $previousContent, $limit))
-            ->prompt($mode->requiresPrompt() ? trim((string) $prompt) : 'Revise the existing caption as instructed.');
+        $response = WorkspaceAi::run($workspace, fn (?string $provider, ?string $model) => (new PostWritingAssistant($mode, $currentContent, $user->locale, $platform, $previousContent, $limit))
+            ->prompt($mode->requiresPrompt() ? trim((string) $prompt) : 'Revise the existing caption as instructed.', provider: $provider, model: $model));
 
         $text = trim((string) $response);
 

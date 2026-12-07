@@ -339,7 +339,7 @@ Text inside the app (popovers, empty states, dialogs, tooltips that ask for an a
 
 Every lang string is rendered in all 16 locales, and the longest one decides the layout.
 
-**Exception — PostSensei features** (Create > Brand Brain, Create > Carousels, Create > Remix, Create > Saved and the Chrome extension, content frameworks, the Brand Brain, carousel and remix MCP tools and prompts) are English only (founder decisions November 2026, `docs/postsensei/DECISIONS.md` 010 and 017): their copy lives in `App\Enums\Intelligence` and `App\Enums\Carousel` labels, `resources/js/lib/brandBrain.ts` and the Vue components under `components/create/carousels` and `components/create/remix`, not in `lang/*`. Do not add their keys to one locale only; when they become multilingual, move every string to `lang/*` in all 16 locales at once. Menu items, buttons, tabs, badges and other single-line controls must not wrap onto a second line in any locale.
+**PostSensei features in every locale** (founder decision December 6, 2026, DECISIONS.md 034, replacing 010 and 017 for them): Create > Brand Brain, Create > Remix and Create > Carousels, Settings > AI and their server messages are translated like the rest of the app, in `lang/<locale>/brand_brain.php`, `remix.php`, `carousels.php` and `ai_keys.php`. The enums' own English labels (`App\Enums\Intelligence`, `App\Enums\Carousel`) stay English because the Intelligence contract, MCP and the AI prompts read them; the pages take translated options (`BuildBrandBrainPageProps::options()`, `Framework::toTranslatedOption()`, `BuildCarouselsPageProps`). Service errors people meet are translated by code (`IntelligenceException::userMessage()`). Create > Saved, the Chrome extension, the landing and marketing pages are still English only. Menu items, buttons, tabs, badges and other single-line controls must not wrap onto a second line in any locale.
 
 - When adding or changing a key, check the longest translations (French, German, Ukrainian, Russian, Polish and Portuguese usually run longest) against the slot, and shorten the copy in that locale rather than letting it wrap. A shorter natural phrase beats a literal one (`Ajustes do workspace`, not `Configurações do workspace`).
 - Never fix a wrap by truncating the text or widening one locale's layout; the label has to stay readable everywhere.
@@ -918,6 +918,24 @@ view turns a forgotten variable into a runtime-only failure.
 ## Brand and design tokens (PostSensei)
 
 The app is branded PostSensei (`docs/postsensei/DECISIONS.md` 015 for the design, 024 for the name). Colours, fonts, radius and shadows come only from the CSS variables in `resources/css/app.css`; never hard-code a palette colour (`bg-violet-*`, `#6d28d9`) in a component. Lime (`primary`) is a fill for primary actions and brand moments, never text on a light surface: use `text-primary-text` (olive) for accent text. `primary-strong` is ink. Fonts are the system Helvetica Neue stack; do not add a web font. The logo is `AppLogo.vue`.
+
+## Workspace AI keys (bring your own key)
+
+In-app AI runs on the workspace's own key, never on PostSensei's (founder decision December 6, 2026, DECISIONS.md 032). A workspace admin adds an OpenAI, Anthropic, Google Gemini or OpenRouter key in Settings > AI (`AiKeyController`, `settings/workspace/AiKeys.vue`); members see which provider is in use.
+
+- **One key in use per workspace** (`WorkspaceAiKey`, `is_active`), one row per provider, stored with the `encrypted` cast and sent to the browser only as its last four characters (`key_hint`). `SaveWorkspaceAiKey` checks the key with the provider first (`AiKeyVerifier`, the provider's model list, nothing generated) and stores the text models it can use; a model change accepts only those.
+- **Every in-app AI call goes through `App\Services\Ai\WorkspaceAi::run()`**: it registers the key as a laravel/ai provider instance for the call and passes `provider:` / `model:` to `prompt()`. Never call an agent's `prompt()` without it. Brand Brain drafts and Remix angles send the key to the Intelligence service in the `X-AI-Credential` header (`IntelligenceClient::onWorkspaceKey()`, `services/intelligence/src/gateway/workspace-key.ts`), where the run uses that key alone, priced at zero for the budget.
+- **Without a key**, `ai.workspace_keys.required` (`AI_WORKSPACE_KEYS_REQUIRED`, default: on except self-hosted) refuses the call with `AiKeyException::missing()`; a self-hosted install falls back to its own providers. Tests pin it off in `phpunit.xml`; a test of the keys turns it on.
+- **Errors the user can act on.** `AiProviderFailure` reads a provider failure into `App\Enums\Ai\AiKeyProblem` (missing, rejected, out of credits, rate limited, model unavailable, unavailable). JSON requests answer `ai_key_problem` (422, or 429 for a rate limit), which `lib/aiKeys.ts` hears through Inertia's `http.onError` and `AiKeyProblemDialog` shows (what is wrong, why, the button that fixes it; members are told who can). A refused key (`Rejected`) blocks further calls; `OutOfCredits` still tries, and the next call that works sets it back to `Working`. `RecordAiKeyStatus` writes a status change once and emails every workspace admin (`AiKeyProblemMail`, Maizzle `ai-key-problem`).
+- Copy lives in `lang/*/ai_keys.php` and `mail.ai_key_problem`, in all locales.
+
+## Cookie consent
+
+PostHog (browser) and Google Tag Manager load only after the visitor grants their category in `CookieConsentBanner` (`lib/cookieConsent.ts`, DECISIONS.md 035). Never load an analytics or marketing script from Blade or at boot: register it with `whenConsented('analytics' | 'marketing', ...)`. The answer lives in the `postsensei_consent` cookie (not the per-user browser storage, since guests answer too). `partials/consent.blade.php` only names the GTM container and the cookie policy URL as meta tags. The banner shows only when PostHog or GTM is configured, so tests never see it unless they set `services.gtm.id`. A new optional tracker gets a category here, a row in `resources/legal/cookies.md` and the subprocessors page.
+
+## Support chat (Crisp)
+
+`CRISP_WEBSITE_ID` (`services.crisp.website_id`) loads the Crisp chat (`partials/crisp.blade.php`); without it nothing loads. Public pages show the bubble; inside the app it stays hidden and **Chat support** in the user menu opens it (`lib/supportChat.ts`), with the user's email and name. Signing out resets the Crisp session. Tests pin the id empty in `phpunit.xml`, so no page under test loads the external script.
 
 ## Brand Brain over MCP and carousels (PostSensei)
 

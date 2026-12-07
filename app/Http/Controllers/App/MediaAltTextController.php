@@ -32,7 +32,7 @@ class MediaAltTextController extends Controller
         }
 
         try {
-            $altText = GenerateMediaAltText::execute($request->user(), $asset);
+            $altText = GenerateMediaAltText::execute($workspace, $request->user(), $asset);
         } catch (AiException|RequestException|ConnectionException) {
             return response()->json(['message' => __('posts.composer.media_editor.alt_generate_error')], Response::HTTP_BAD_GATEWAY);
         }

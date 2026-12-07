@@ -1,13 +1,10 @@
-<!--
-DRAFT. Before publishing: fill in every [bracketed] detail and have a lawyer review it, in
-particular the transfer mechanisms and governing law for the countries you sell in.
--->
+<!-- Details filled December 6, 2026. Have a lawyer review before relying on it. -->
 
 # Data processing agreement
 
-Last updated: 4 December 2026
+Last updated: 6 December 2026
 
-This data processing agreement ("DPA") is part of the [terms of service](/legal/terms) between [Company legal name], [registered address] ("PostSensei", "we") and the customer who holds the PostSensei account ("Customer"). It applies when we process personal data for the Customer under the EU and UK GDPR, India's Digital Personal Data Protection Act 2023, the CCPA, Brazil's LGPD and other data protection laws ("Data Protection Laws"). Accepting the terms or using the service accepts this DPA. A countersigned copy is available from [privacy@postsensei.app].
+This data processing agreement ("DPA") is part of the [terms of service](/legal/terms) between Kaizen Ventures, a sole proprietorship of Mehul Sethia, 771/A Block-P, New Alipore, Kolkata, West Bengal 700053, India ("PostSensei", "we") and the customer who holds the PostSensei account ("Customer"). It applies when we process personal data for the Customer under the EU and UK GDPR, India's Digital Personal Data Protection Act 2023, the CCPA, Brazil's LGPD and other data protection laws ("Data Protection Laws"). Accepting the terms or using the service accepts this DPA. A countersigned copy is available from hello@postsensei.app.
 
 ## 1. Definitions
 
@@ -57,11 +54,11 @@ We notify the Customer without undue delay, and within 72 hours, of a personal d
 
 ## 10. International transfers
 
-Customer Personal Data may be processed in [country of operation], [hosting region] and other countries where our subprocessors operate. Where the law requires it, transfers rely on the European Commission's standard contractual clauses, the UK addendum, or another lawful mechanism, which are incorporated by reference.
+Customer Personal Data may be processed in India (Oracle Cloud, Mumbai) and other countries where our subprocessors operate. Where the law requires it, transfers rely on the European Commission's standard contractual clauses, the UK addendum, or another lawful mechanism, which are incorporated by reference.
 
 ## 11. Return and deletion
 
-The Customer can export its content before closing its account. We delete Customer Personal Data within [30] days of closure and from backups within [90] days, unless the law requires us to keep it.
+The Customer can export its content before closing its account. We delete Customer Personal Data within 30 days of closure and from backups within 90 days, unless the law requires us to keep it.
 
 ## 12. Audits
 
@@ -77,4 +74,4 @@ This DPA is governed by the law that governs the terms, unless the Data Protecti
 
 ## 15. Contact
 
-[Company legal name], [registered address], [privacy@postsensei.app].
+Kaizen Ventures, a sole proprietorship of Mehul Sethia, 771/A Block-P, New Alipore, Kolkata, West Bengal 700053, India, hello@postsensei.app.

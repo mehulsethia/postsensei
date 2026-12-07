@@ -136,6 +136,24 @@ return [
         'open_in_app' => '投稿を見る',
     ],
 
+    'ai_key_problem' => [
+        'workspace' => 'ワークスペース',
+        'key' => 'キー',
+        'button' => 'AI設定を開く',
+        'rejected' => [
+            'subject' => ':providerがPostSenseiのAIキーを拒否しました',
+            'heading' => ':providerがAIキーを拒否しました',
+            'body' => 'キーを置き換えるまで、このワークスペースのアプリ内AIはオフになります。',
+            'next_steps' => ':providerで新しいキーを作成し、「設定 > AI」で追加してください。',
+        ],
+        'out_of_credits' => [
+            'subject' => ':providerのキーの残高がありません',
+            'heading' => ':providerのキーの残高がありません',
+            'body' => 'キーの残高が戻るまで、このワークスペースのアプリ内AIは停止します。',
+            'next_steps' => ':providerのアカウントにチャージするか、「設定 > AI」で別のキーに切り替えてください。',
+        ],
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhookを一時停止しました: :endpoint',
         'title' => '連続した失敗のためWebhookを一時停止しました',

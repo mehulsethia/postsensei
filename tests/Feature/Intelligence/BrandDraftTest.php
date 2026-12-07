@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\User\Locale;
 use App\Models\Post;
 use App\Models\User;
 use App\Models\Workspace;
@@ -93,20 +94,29 @@ test('an account without app access cannot generate', function () {
     Http::assertNothingSent();
 });
 
-test('budget and rate limits from the service reach the page with their status', function (string $code, int $status) {
+test('budget and rate limits from the service reach the page with their status, in the user\'s language', function (string $code, int $status, string $message) {
     Http::fake([intelligenceUrl('/*') => Http::response(['error' => ['code' => $code, 'message' => 'Limit reached.', 'request_id' => 'r']], $status)]);
 
     $this->actingAs($this->admin)
         ->postJson(route('app.create.brand.drafts.store', $this->brandId), $this->request)
         ->assertStatus($status)
         ->assertJsonPath('code', $code)
-        ->assertJsonPath('message', 'Limit reached.');
+        ->assertJsonPath('message', $message);
 })->with([
-    'budget' => ['budget_exceeded', 402],
-    'rate' => ['rate_limited', 429],
-    'idempotency' => ['idempotency_conflict', 409],
-    'failed draft' => ['generation_failed', 502],
+    'budget' => ['budget_exceeded', 402, 'This workspace reached its monthly AI budget.'],
+    'rate' => ['rate_limited', 429, 'Too many drafts in the last minute. Wait a moment and try again.'],
+    'idempotency' => ['idempotency_conflict', 409, 'Limit reached.'],
+    'failed draft' => ['generation_failed', 502, "Couldn't generate this. Try again, or adjust what you asked for."],
 ]);
+
+test('a service error people meet is shown in the user\'s language', function () {
+    $this->admin->forceFill(['locale' => Locale::German])->save();
+    Http::fake([intelligenceUrl('/*') => Http::response(['error' => ['code' => 'budget_exceeded', 'message' => 'Limit reached.', 'request_id' => 'r']], 402)]);
+
+    $this->actingAs($this->admin)
+        ->postJson(route('app.create.brand.drafts.store', $this->brandId), $this->request)
+        ->assertJsonPath('message', 'Dieser Workspace hat sein monatliches KI-Budget erreicht.');
+});
 
 test('a service outage answers 503 with a way to fix it', function () {
     Http::fake([intelligenceUrl('/*') => fn () => throw new ConnectionException('Connection refused')]);

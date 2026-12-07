@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace App\Services\Intelligence;
 
+use App\Actions\Ai\RecordAiKeyStatus;
+use App\Enums\Ai\AiKeyProblem;
 use App\Enums\Intelligence\Ability;
+use App\Exceptions\Ai\AiKeyException;
 use App\Exceptions\Intelligence\IntelligenceException;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Services\Ai\WorkspaceAi;
+use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Gate;
@@ -25,6 +30,9 @@ use Illuminate\Support\Str;
  */
 class IntelligenceClient
 {
+    /** Carries the workspace's own AI key to the service (`src/gateway/workspace-key.ts`). */
+    public const string CREDENTIAL_HEADER = 'X-AI-Credential';
+
     public function __construct(private AssertionSigner $signer) {}
 
     public static function enabled(): bool
@@ -134,7 +142,7 @@ class IntelligenceClient
      */
     public function generateDraft(User $user, Workspace $workspace, string $brandId, array $data): array
     {
-        return $this->send('POST', '/v1/generations', Ability::DraftGenerate, $user, $workspace, [
+        return $this->onWorkspaceKey($workspace, fn (array $headers): array => $this->send('POST', '/v1/generations', Ability::DraftGenerate, $user, $workspace, [
             'brand_id' => $brandId,
             'idempotency_key' => data_get($data, 'request_key'),
             'objective' => data_get($data, 'objective'),
@@ -148,7 +156,7 @@ class IntelligenceClient
             'mode' => data_get($data, 'mode'),
             'take' => (string) data_get($data, 'take', ''),
             'angle' => (string) data_get($data, 'angle', ''),
-        ]);
+        ], $headers));
     }
 
     /**
@@ -160,12 +168,99 @@ class IntelligenceClient
      */
     public function suggestAngles(User $user, Workspace $workspace, string $brandId, array $data): array
     {
-        return $this->send('POST', '/v1/angles', Ability::DraftGenerate, $user, $workspace, [
+        return $this->onWorkspaceKey($workspace, fn (array $headers): array => $this->send('POST', '/v1/angles', Ability::DraftGenerate, $user, $workspace, [
             'brand_id' => $brandId,
             'idempotency_key' => data_get($data, 'request_key'),
             'source' => self::sourcePost(data_get($data, 'source')),
             'platform' => data_get($data, 'platform'),
-        ]);
+        ], $headers));
+    }
+
+    /**
+     * Deletes everything the service keeps for a workspace that was deleted. A system call: the
+     * workspace (and maybe the user who deleted it) is already gone, so no policy is checked;
+     * only `PurgeIntelligenceWorkspace` calls it.
+     *
+     * @throws IntelligenceException when the service cannot be reached or refuses
+     */
+    public function purgeWorkspace(string $userId, string $workspaceId): void
+    {
+        $requestId = (string) Str::uuid();
+
+        try {
+            $response = Http::baseUrl((string) config('intelligence.url'))
+                ->withToken($this->signer->signFor($userId, $workspaceId, [Ability::WorkspacePurge]))
+                ->withHeaders(['X-Request-Id' => $requestId])
+                ->acceptJson()
+                ->connectTimeout((int) config('intelligence.connect_timeout'))
+                ->timeout((int) config('intelligence.timeout'))
+                ->delete('/v1/workspace');
+        } catch (ConnectionException $exception) {
+            throw IntelligenceException::unavailable($requestId, $exception);
+        }
+
+        if ($response->failed()) {
+            throw new IntelligenceException(
+                (string) data_get($response->json(), 'error.code', 'internal_error'),
+                (string) data_get($response->json(), 'error.message', 'The Brand Brain service refused the purge.'),
+                $response->status(),
+                [],
+                $requestId,
+            );
+        }
+    }
+
+    /**
+     * Runs a generation on the workspace's own AI key (Settings > AI), sent in the
+     * `X-AI-Credential` header, and reads a failure the service blames on the key into the
+     * problem the user is told about. Without a key the service's own providers serve it, or,
+     * when keys are required, nothing is sent.
+     *
+     * @param  Closure(array<string, string>): array<string, mixed>  $call
+     * @return array<string, mixed>
+     */
+    private function onWorkspaceKey(Workspace $workspace, Closure $call): array
+    {
+        $key = WorkspaceAi::activeKey($workspace);
+
+        if ($key === null) {
+            return $call([]);
+        }
+
+        $headers = [self::CREDENTIAL_HEADER => base64_encode((string) json_encode(WorkspaceAi::credentialFor($key)))];
+
+        try {
+            $result = $call($headers);
+        } catch (IntelligenceException $exception) {
+            $problem = self::keyProblem($exception);
+
+            if ($problem === null) {
+                throw $exception;
+            }
+
+            WorkspaceAi::recordProblem($key, $problem, $exception->getMessage());
+
+            throw new AiKeyException($problem, $key->provider, $exception);
+        }
+
+        RecordAiKeyStatus::worked($key);
+
+        return $result;
+    }
+
+    /** The problem behind a failed run, from the provider error the service recorded. */
+    private static function keyProblem(IntelligenceException $exception): ?AiKeyProblem
+    {
+        $reason = (string) data_get($exception->details, 'reason', '');
+
+        return match ($reason) {
+            'provider_key_rejected' => AiKeyProblem::Rejected,
+            'provider_out_of_credits', 'provider_insufficient_credits' => AiKeyProblem::OutOfCredits,
+            'provider_rate_limited', 'provider_rate_limit_exceeded' => AiKeyProblem::RateLimited,
+            'provider_model_unavailable' => AiKeyProblem::ModelUnavailable,
+            'provider_unavailable', 'provider_timeout', 'deadline_exceeded' => AiKeyProblem::Unavailable,
+            default => null,
+        };
     }
 
     /**
@@ -267,9 +362,10 @@ class IntelligenceClient
 
     /**
      * @param  array<string, mixed>|null  $body
+     * @param  array<string, string>  $headers
      * @return array<mixed>
      */
-    private function send(string $method, string $path, Ability $ability, User $user, Workspace $workspace, ?array $body = null): array
+    private function send(string $method, string $path, Ability $ability, User $user, Workspace $workspace, ?array $body = null, array $headers = []): array
     {
         if (! Gate::forUser($user)->allows($ability->policyAbility(), $workspace)) {
             throw new AuthorizationException;
@@ -278,7 +374,7 @@ class IntelligenceClient
         $requestId = (string) Str::uuid();
         $request = Http::baseUrl((string) config('intelligence.url'))
             ->withToken($this->signer->sign($user, $workspace, [$ability]))
-            ->withHeaders(['X-Request-Id' => $requestId])
+            ->withHeaders(['X-Request-Id' => $requestId, ...$headers])
             ->acceptJson()
             ->connectTimeout((int) config('intelligence.connect_timeout'))
             ->timeout((int) config('intelligence.timeout'));

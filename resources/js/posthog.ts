@@ -9,11 +9,18 @@ const host = import.meta.env.VITE_POSTHOG_HOST as string | undefined;
 // gotcha where 'false' would be truthy. Mirrors backend `POSTHOG_ENABLED`.
 const enabled = import.meta.env.VITE_POSTHOG_ENABLED === 'true' && !!apiKey;
 
+/** Whether this build sends analytics at all; it starts only once the visitor consents. */
+export const postHogConfigured = enabled;
+
+/** Set once the visitor granted analytics cookies and PostHog started (`lib/cookieConsent.ts`). */
+let started = false;
+
 export const initializePostHog = (): void => {
-    if (!enabled) {
+    if (!enabled || started) {
         return;
     }
 
+    started = true;
     posthog.init(apiKey as string, {
         api_host: host || 'https://us.i.posthog.com',
         ui_host: 'https://us.posthog.com',
@@ -43,7 +50,7 @@ export const initializePostHog = (): void => {
  * group `workspace` → collaboration child (carries `account_id`).
  */
 export const syncPostHogContext = (page: Page): void => {
-    if (!enabled) {
+    if (!started) {
         return;
     }
 
@@ -83,7 +90,7 @@ export const syncPostHogContext = (page: Page): void => {
  * every navigation (and once at boot for the first page).
  */
 export const capturePageview = (): void => {
-    if (!enabled) {
+    if (!started) {
         return;
     }
     posthog.capture('$pageview', { $current_url: window.location.href });

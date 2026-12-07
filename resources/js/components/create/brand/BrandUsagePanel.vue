@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
-import { computed, watch } from 'vue';
+import { watch } from 'vue';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatMicros, microsToDollars } from '@/lib/brandBrain';
+import {
+    formatMicros,
+    microsToDollars,
+    type Translate,
+} from '@/lib/brandBrain';
 import { update } from '@/routes/app/create/brand/budget';
 import type { UsageSummary } from '@/types/brand-brain';
 
@@ -37,38 +41,60 @@ const fillForm = (usage: UsageSummary): void => {
 
 watch(() => props.usage, fillForm, { immediate: true });
 
-const stats = computed(
-    (): Array<{ label: string; value: string }> => [
-        {
-            label: 'Drafts this month',
-            value: `${props.usage.used.requests} of ${props.usage.budget.monthly_request_limit}`,
-        },
-        {
-            label: 'Succeeded / failed',
-            value: `${props.usage.used.succeeded} / ${props.usage.used.failed}`,
-        },
-        {
-            label: 'Tokens',
-            value: `${props.usage.used.input_tokens} in / ${props.usage.used.output_tokens} out`,
-        },
-        {
-            label: 'Estimated cost',
-            value: `${formatMicros(props.usage.used.estimated_cost_micros)} of ${formatMicros(props.usage.budget.monthly_cost_limit_micros)}`,
-        },
-        {
-            label: 'Cost reported by providers',
-            value: formatMicros(props.usage.used.actual_cost_micros),
-        },
-    ],
-);
+const stats = ($t: Translate): Array<{ label: string; value: string }> => [
+    {
+        label: $t('brand_brain.usage.drafts_this_month'),
+        value: $t('brand_brain.usage.of', {
+            used: String(props.usage.used.requests),
+            limit: String(props.usage.budget.monthly_request_limit),
+        }),
+    },
+    {
+        label: $t('brand_brain.usage.succeeded_failed'),
+        value: `${props.usage.used.succeeded} / ${props.usage.used.failed}`,
+    },
+    {
+        label: $t('brand_brain.usage.tokens'),
+        value: $t('brand_brain.usage.tokens_value', {
+            input: String(props.usage.used.input_tokens),
+            output: String(props.usage.used.output_tokens),
+        }),
+    },
+    {
+        label: $t('brand_brain.usage.estimated_cost'),
+        value: $t('brand_brain.usage.of', {
+            used: formatMicros(props.usage.used.estimated_cost_micros, $t),
+            limit: formatMicros(
+                props.usage.budget.monthly_cost_limit_micros,
+                $t,
+            ),
+        }),
+    },
+    {
+        label: $t('brand_brain.usage.reported_cost'),
+        value: formatMicros(props.usage.used.actual_cost_micros, $t),
+    },
+];
 
-const budgetSource = computed((): string => {
+const budgetSource = (): string => {
     if (props.usage.budget.is_default) {
-        return 'Using the default budget.';
+        return 'brand_brain.usage.default_budget';
     }
 
-    return 'Using this workspace’s own budget.';
-});
+    return 'brand_brain.usage.own_budget';
+};
+
+const modelLine = (
+    row: UsageSummary['by_model'][number],
+    $t: Translate,
+): string => {
+    return $t('brand_brain.usage.model_line', {
+        provider: row.provider,
+        model: row.model,
+        requests: String(row.requests),
+        estimated: formatMicros(row.estimated_cost_micros, $t),
+    });
+};
 
 const save = (): void => {
     form.put(update.url(), { preserveScroll: true });
@@ -78,9 +104,11 @@ const save = (): void => {
 <template>
     <div class="grid gap-6 lg:grid-cols-2" data-testid="brand-usage-panel">
         <section class="space-y-3 rounded-lg border bg-card p-5">
-            <h3 class="font-medium">AI usage this month</h3>
+            <h3 class="font-medium">
+                {{ $t('brand_brain.usage.title') }}
+            </h3>
             <dl class="grid grid-cols-2 gap-3 text-sm">
-                <template v-for="stat in stats" :key="stat.label">
+                <template v-for="stat in stats($t)" :key="stat.label">
                     <dt class="text-muted-foreground">{{ stat.label }}</dt>
                     <dd class="text-right font-medium">{{ stat.value }}</dd>
                 </template>
@@ -90,12 +118,12 @@ const save = (): void => {
                     v-for="row in usage.by_model"
                     :key="`${row.provider}:${row.model}`"
                 >
-                    {{ row.provider }} / {{ row.model }}:
-                    {{ row.requests }} drafts,
-                    {{ formatMicros(row.estimated_cost_micros) }} estimated
+                    {{ modelLine(row, $t) }}
                 </li>
             </ul>
-            <p class="text-xs text-muted-foreground">{{ budgetSource }}</p>
+            <p class="text-xs text-muted-foreground">
+                {{ $t(budgetSource()) }}
+            </p>
         </section>
 
         <form
@@ -104,9 +132,13 @@ const save = (): void => {
             data-testid="brand-budget-form"
             @submit.prevent="save"
         >
-            <h3 class="font-medium">Monthly budget</h3>
+            <h3 class="font-medium">
+                {{ $t('brand_brain.usage.budget') }}
+            </h3>
             <div class="space-y-2">
-                <Label for="brand-budget-cost">Cost limit (USD)</Label>
+                <Label for="brand-budget-cost">{{
+                    $t('brand_brain.usage.cost_limit')
+                }}</Label>
                 <Input
                     id="brand-budget-cost"
                     v-model.number="form.monthly_cost_limit_usd"
@@ -121,7 +153,9 @@ const save = (): void => {
                 </p>
             </div>
             <div class="space-y-2">
-                <Label for="brand-budget-requests">Drafts per month</Label>
+                <Label for="brand-budget-requests">{{
+                    $t('brand_brain.usage.per_month')
+                }}</Label>
                 <Input
                     id="brand-budget-requests"
                     v-model.number="form.monthly_request_limit"
@@ -135,7 +169,9 @@ const save = (): void => {
                 </p>
             </div>
             <div class="space-y-2">
-                <Label for="brand-budget-minute">Drafts per minute</Label>
+                <Label for="brand-budget-minute">{{
+                    $t('brand_brain.usage.per_minute')
+                }}</Label>
                 <Input
                     id="brand-budget-minute"
                     v-model.number="form.per_minute_request_limit"
@@ -153,7 +189,7 @@ const save = (): void => {
                 :loading="form.processing"
                 data-testid="brand-budget-save"
             >
-                Save budget
+                {{ $t('brand_brain.usage.save') }}
             </Button>
         </form>
     </div>

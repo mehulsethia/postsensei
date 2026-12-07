@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useHttp } from '@inertiajs/vue3';
 import { IconDownload } from '@tabler/icons-vue';
+import { trans } from 'laravel-vue-i18n';
 import { computed, ref } from 'vue';
 
 import { Button } from '@/components/ui/button';
@@ -57,7 +58,7 @@ const importThread = async (): Promise<void> => {
     } catch (failure) {
         error.value = httpErrorMessage(
             failure,
-            "Couldn't import that thread. Try again, or paste the text instead.",
+            trans('carousels.thread.failed'),
         );
     }
 };
@@ -69,10 +70,11 @@ const importThread = async (): Promise<void> => {
         data-testid="carousel-thread-import"
     >
         <div class="space-y-1">
-            <Label for="carousel-thread-url">Import a thread</Label>
+            <Label for="carousel-thread-url">{{
+                $t('carousels.thread.title')
+            }}</Label>
             <p class="text-sm text-muted-foreground">
-                Paste a link to any post of an X thread, or of a thread on your
-                connected Threads channel. Each post becomes a slide.
+                {{ $t('carousels.thread.description') }}
             </p>
         </div>
         <form class="flex flex-wrap gap-2" @submit.prevent="importThread">
@@ -94,7 +96,7 @@ const importThread = async (): Promise<void> => {
                 data-testid="carousel-thread-import-submit"
             >
                 <IconDownload class="size-4" />
-                Import
+                {{ $t('carousels.thread.import') }}
             </Button>
         </form>
         <p

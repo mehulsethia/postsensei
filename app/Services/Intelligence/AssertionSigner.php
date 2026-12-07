@@ -25,6 +25,17 @@ class AssertionSigner
      */
     public function sign(User $user, Workspace $workspace, array $abilities): string
     {
+        return $this->signFor((string) $user->id, (string) $workspace->id, $abilities);
+    }
+
+    /**
+     * Signs for ids alone, for a system call about a user or workspace that may already be
+     * deleted (the purge after a workspace is deleted).
+     *
+     * @param  list<Ability>  $abilities
+     */
+    public function signFor(string $userId, string $workspaceId, array $abilities): string
+    {
         $secret = (string) config('intelligence.assertion.secret');
 
         if (strlen($secret) < self::MIN_SECRET_LENGTH) {
@@ -37,8 +48,8 @@ class AssertionSigner
         $payload = $this->encode([
             'iss' => (string) config('intelligence.assertion.issuer'),
             'aud' => (string) config('intelligence.assertion.audience'),
-            'sub' => (string) $user->id,
-            'wid' => (string) $workspace->id,
+            'sub' => $userId,
+            'wid' => $workspaceId,
             'abl' => array_map(fn (Ability $ability): string => $ability->value, $abilities),
             'iat' => $issuedAt,
             'exp' => $issuedAt + (int) config('intelligence.assertion.ttl'),

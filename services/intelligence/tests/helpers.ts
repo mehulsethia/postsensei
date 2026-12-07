@@ -88,7 +88,7 @@ export const token = (config: Config, identity: Identity, overrides: Partial<Ass
     });
 };
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'PUT';
+type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
 export const call = async (harness: Harness, identity: Identity, method: Method, url: string, payload?: unknown): Promise<LightMyRequestResponse> =>
     harness.app.inject({

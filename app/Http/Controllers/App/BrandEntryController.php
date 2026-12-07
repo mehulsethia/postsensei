@@ -31,7 +31,7 @@ class BrandEntryController extends Controller
             return $this->backWithIntelligenceError($exception);
         }
 
-        return back()->with('flash.success', 'Entry added.');
+        return back()->with('flash.success', __('brand_brain.flash.entry_added'));
     }
 
     public function update(UpdateBrandEntryRequest $request, string $brand, string $entry): RedirectResponse
@@ -42,7 +42,7 @@ class BrandEntryController extends Controller
             return $this->backWithIntelligenceError($exception);
         }
 
-        return back()->with('flash.success', 'Entry saved as a new version.');
+        return back()->with('flash.success', __('brand_brain.flash.entry_saved'));
     }
 
     public function status(ChangeBrandEntryStatusRequest $request, string $brand, string $entry): RedirectResponse
@@ -54,10 +54,10 @@ class BrandEntryController extends Controller
         }
 
         if (data_get($updated, 'status') === 'archived') {
-            return back()->with('flash.success', 'Entry archived. Drafts no longer use it.');
+            return back()->with('flash.success', __('brand_brain.flash.entry_archived'));
         }
 
-        return back()->with('flash.success', 'Entry restored.');
+        return back()->with('flash.success', __('brand_brain.flash.entry_restored'));
     }
 
     public function history(Request $request, string $brand, string $entry): JsonResponse

@@ -136,6 +136,24 @@ return [
         'open_in_app' => 'Post ansehen',
     ],
 
+    'ai_key_problem' => [
+        'workspace' => 'Workspace',
+        'key' => 'Schlüssel',
+        'button' => 'KI-Einstellungen öffnen',
+        'rejected' => [
+            'subject' => ':provider hat deinen PostSensei-KI-Schlüssel abgelehnt',
+            'heading' => ':provider hat deinen KI-Schlüssel abgelehnt',
+            'body' => 'Die KI in der App ist in diesem Workspace aus, bis der Schlüssel ersetzt wird.',
+            'next_steps' => 'Erstelle einen neuen Schlüssel bei :provider und füge ihn unter Einstellungen > KI hinzu.',
+        ],
+        'out_of_credits' => [
+            'subject' => 'Dein :provider-Schlüssel hat kein Guthaben mehr',
+            'heading' => 'Dein :provider-Schlüssel hat kein Guthaben mehr',
+            'body' => 'Die KI in der App stoppt in diesem Workspace, bis der Schlüssel wieder Guthaben hat.',
+            'next_steps' => 'Lade dein :provider-Konto auf oder wechsle unter Einstellungen > KI zu einem anderen Schlüssel.',
+        ],
+    ],
+
     'webhook_paused' => [
         'subject' => 'Webhook pausiert: :endpoint',
         'title' => 'Webhook nach wiederholten Fehlern pausiert',

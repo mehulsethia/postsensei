@@ -48,7 +48,7 @@ class BrandBrainController extends Controller
 
         return redirect()
             ->route('app.create.brand.index', ['brand' => data_get($brand, 'id')])
-            ->with('flash.success', 'Brand created.');
+            ->with('flash.success', __('brand_brain.flash.brand_created'));
     }
 
     public function update(UpdateBrandRequest $request, string $brand): RedirectResponse
@@ -59,7 +59,7 @@ class BrandBrainController extends Controller
             return $this->backWithIntelligenceError($exception);
         }
 
-        return back()->with('flash.success', 'Brand saved.');
+        return back()->with('flash.success', __('brand_brain.flash.brand_saved'));
     }
 
     public function budget(UpdateBrandBudgetRequest $request): RedirectResponse
@@ -74,6 +74,6 @@ class BrandBrainController extends Controller
             return $this->backWithIntelligenceError($exception);
         }
 
-        return back()->with('flash.success', 'AI budget saved.');
+        return back()->with('flash.success', __('brand_brain.flash.budget_saved'));
     }
 }

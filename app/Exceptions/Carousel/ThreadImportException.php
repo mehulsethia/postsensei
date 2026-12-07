@@ -14,31 +14,31 @@ class ThreadImportException extends RuntimeException
 {
     public static function unsupportedLink(): self
     {
-        return new self('Paste a link to a post on X (x.com/…/status/…) or Threads (threads.com/@…/post/…).');
+        return new self(__('carousels.errors.unsupported_link'));
     }
 
     public static function notFound(): self
     {
-        return new self("Couldn't find that post. Check the link: private and deleted posts can't be imported.");
+        return new self(__('carousels.errors.not_found'));
     }
 
     public static function unavailable(): self
     {
-        return new self("Couldn't reach the network to read that thread. Try again in a minute, or paste the text instead.");
+        return new self(__('carousels.errors.unavailable'));
     }
 
     public static function threadsNotConnected(string $handle): self
     {
-        return new self("Threads only lets you read your own posts. Connect @{$handle} as a Threads channel in this workspace, or paste the text instead.");
+        return new self(__('carousels.errors.threads_not_connected', ['handle' => $handle]));
     }
 
     public static function threadsPostNotFound(): self
     {
-        return new self("Couldn't find that post among your recent Threads posts. Paste the link of the thread's first post, or paste the text instead.");
+        return new self(__('carousels.errors.threads_post_not_found'));
     }
 
     public static function empty(): self
     {
-        return new self('That thread has no text to turn into slides.');
+        return new self(__('carousels.errors.empty'));
     }
 }

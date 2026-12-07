@@ -6,6 +6,8 @@ namespace App\Actions\Idea;
 
 use App\Ai\Agents\IdeaGenerator;
 use App\Models\User;
+use App\Models\Workspace;
+use App\Services\Ai\WorkspaceAi;
 use App\Support\AiPromptRules;
 use Illuminate\Support\Str;
 
@@ -14,10 +16,10 @@ class GenerateIdea
     /**
      * @return array{title: string, body: string}|null
      */
-    public static function execute(User $user, string $business, string $audience, ?string $notes): ?array
+    public static function execute(Workspace $workspace, User $user, string $business, string $audience, ?string $notes): ?array
     {
-        $response = (new IdeaGenerator($user->locale, $business, $audience, $notes))
-            ->prompt('Suggest one content idea.');
+        $response = WorkspaceAi::run($workspace, fn (?string $provider, ?string $model) => (new IdeaGenerator($user->locale, $business, $audience, $notes))
+            ->prompt('Suggest one content idea.', provider: $provider, model: $model));
 
         $title = Str::substr(trim((string) data_get($response, 'title')), 0, 255);
 

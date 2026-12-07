@@ -3,11 +3,13 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     IconCheck,
     IconCoin,
+    IconCookie,
     IconDeviceDesktop,
     IconLanguage,
     IconLayoutGrid,
     IconLifebuoy,
     IconLogout,
+    IconMessageCircle,
     IconMoon,
     IconPlus,
     IconSettings,
@@ -35,8 +37,14 @@ import {
 import { useChangelogDialog } from '@/composables/useChangelogDialog';
 import { clearAllComposerAutosaves } from '@/composables/useComposerAutosave';
 import { useWorkspaceAbilities } from '@/composables/useWorkspaceAbilities';
+import { consentNeeded, openConsentSettings } from '@/lib/cookieConsent';
 import { DOCS_URL } from '@/lib/docs';
 import { filled } from '@/lib/helpers';
+import {
+    openSupportChat,
+    resetSupportChat,
+    supportChatAvailable,
+} from '@/lib/supportChat';
 import { cn } from '@/lib/utils';
 import posthog from '@/posthog';
 import { applyTheme, type Theme } from '@/preferences';
@@ -75,6 +83,7 @@ const showBilling = computed(() => canManageBilling.value && !selfHosted.value);
 const showChannels = computed(() => canManageWorkspace.value);
 const showChangelog = computed(() => filled(page.props.changelog));
 const { openList: openChangelog } = useChangelogDialog();
+const showSupportChat = supportChatAvailable();
 const planName = computed(() =>
     showBilling.value ? (page.props.auth.plan?.name ?? null) : null,
 );
@@ -149,8 +158,17 @@ const handleCreateWorkspace = (): void => {
     emit('createWorkspace');
 };
 
+const openCookieSettings = (): void => {
+    openConsentSettings();
+};
+
+const openChat = (): void => {
+    openSupportChat(props.user);
+};
+
 const handleLogout = (): void => {
     posthog.reset();
+    resetSupportChat();
     clearAllComposerAutosaves(page.props.auth.user.id);
     router.flushAll();
 };
@@ -385,12 +403,28 @@ const handleLogout = (): void => {
         </a>
     </DropdownMenuItem>
     <DropdownMenuItem
+        v-if="showSupportChat"
+        data-testid="sidebar-support-chat"
+        @click="openChat"
+    >
+        <IconMessageCircle class="size-4" />
+        {{ $t('sidebar.support.chat') }}
+    </DropdownMenuItem>
+    <DropdownMenuItem
         v-if="showChangelog"
         data-testid="sidebar-support-changelog"
         @click="openChangelog"
     >
         <IconSparkles class="size-4" />
         {{ $t('sidebar.support.changelog') }}
+    </DropdownMenuItem>
+    <DropdownMenuItem
+        v-if="consentNeeded"
+        data-testid="sidebar-cookie-settings"
+        @click="openCookieSettings"
+    >
+        <IconCookie class="size-4" />
+        {{ $t('cookie_consent.settings') }}
     </DropdownMenuItem>
 
     <DropdownMenuItem :as-child="true">

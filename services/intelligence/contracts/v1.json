@@ -5,7 +5,8 @@
         "brand.write",
         "draft.generate",
         "budget.manage",
-        "context.export"
+        "context.export",
+        "workspace.purge"
     ],
     "entry_kinds": [
         "identity",

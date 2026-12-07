@@ -29,7 +29,7 @@ const networkLabel = computed((): string => {
     );
 
     if (network === undefined) {
-        return 'Post';
+        return 'remix.preview.post';
     }
 
     return network.label;
@@ -55,14 +55,6 @@ const skippedMedia = computed(
     (): number => props.read.media_count - props.read.media.length,
 );
 
-const skippedNote = computed((): string => {
-    if (skippedMedia.value === 1) {
-        return "1 more file couldn't be brought in.";
-    }
-
-    return `${skippedMedia.value} more files couldn't be brought in.`;
-});
-
 const hasSkipped = computed((): boolean => skippedMedia.value > 0);
 
 const isSelected = (item: SourceMediaItem): boolean =>
@@ -83,19 +75,24 @@ const toggle = (
 
 const showsVideo = (item: SourceMediaItem): boolean => isVideo(item);
 
-const useLabel = (item: SourceMediaItem): string =>
-    `Use this ${mediaLabel(item).toLowerCase()} in my post`;
-
-const mediaLabel = (item: SourceMediaItem): string => {
+const mediaKind = (item: SourceMediaItem): string => {
     if (item.original_type === 'video' && !isVideo(item)) {
-        return 'Video cover (the video itself streams only)';
+        return 'cover';
     }
 
     if (isVideo(item)) {
-        return 'Video';
+        return 'video';
     }
 
-    return 'Image';
+    return 'image';
+};
+
+const mediaLabel = (item: SourceMediaItem): string => {
+    return `remix.preview.media.${mediaKind(item)}`;
+};
+
+const useLabel = (item: SourceMediaItem): string => {
+    return `remix.preview.use.${mediaKind(item)}`;
 };
 </script>
 
@@ -109,7 +106,7 @@ const mediaLabel = (item: SourceMediaItem): string => {
                 <p
                     class="text-xs font-medium tracking-wide text-muted-foreground uppercase"
                 >
-                    {{ networkLabel }}
+                    {{ $t(networkLabel) }}
                 </p>
                 <p
                     v-if="author"
@@ -127,7 +124,7 @@ const mediaLabel = (item: SourceMediaItem): string => {
                 class="inline-flex shrink-0 items-center gap-1 text-sm text-primary-text hover:underline"
                 data-testid="remix-source-link"
             >
-                Original
+                {{ $t('remix.preview.original') }}
                 <IconExternalLink class="size-3.5" />
             </a>
         </div>
@@ -157,7 +154,7 @@ const mediaLabel = (item: SourceMediaItem): string => {
                     <img
                         v-else
                         :src="item.url"
-                        :alt="mediaLabel(item)"
+                        :alt="$t(mediaLabel(item))"
                         class="aspect-square w-full bg-muted object-cover"
                     />
                     <span
@@ -165,20 +162,19 @@ const mediaLabel = (item: SourceMediaItem): string => {
                     >
                         <Checkbox
                             :model-value="isSelected(item)"
-                            :aria-label="useLabel(item)"
+                            :aria-label="$t(useLabel(item))"
                             :data-testid="`remix-media-use-${item.id}`"
                             @update:model-value="toggle(item, $event)"
                         />
                     </span>
                     <span class="block px-2 py-1 text-xs text-muted-foreground">
-                        {{ mediaLabel(item) }}
+                        {{ $t(mediaLabel(item)) }}
                     </span>
                 </label>
             </div>
             <p class="flex items-start gap-1.5 text-xs text-muted-foreground">
                 <IconInfoCircle class="mt-0.5 size-3.5 shrink-0" />
-                This media belongs to its creator. Tick it only if you have the
-                right to post it, or credit them.
+                {{ $t('remix.preview.rights') }}
             </p>
         </div>
         <p
@@ -186,7 +182,11 @@ const mediaLabel = (item: SourceMediaItem): string => {
             class="text-xs text-muted-foreground"
             data-testid="remix-media-skipped"
         >
-            {{ skippedNote }}
+            {{
+                $tChoice('remix.preview.skipped', skippedMedia, {
+                    count: String(skippedMedia),
+                })
+            }}
         </p>
     </section>
 </template>

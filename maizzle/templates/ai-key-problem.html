@@ -1,0 +1,36 @@
+<x-main>
+  <x-message authenticated="true">
+    <x-heading>
+      @{{ __('mail.ai_key_problem.'.$status.'.heading', ['provider' => $provider]) }}
+    </x-heading>
+
+    <p class="m-0 leading-6">
+      @{{ __('mail.ai_key_problem.'.$status.'.body', ['provider' => $provider]) }}
+    </p>
+
+    <div class="email-context">
+      <p class="m-0 text-sm text-muted-foreground">
+        @{{ __('mail.ai_key_problem.workspace') }}
+      </p>
+      <p class="m-0 mt-2 text-sm font-semibold text-foreground">
+        @{{ $workspaceName }}
+      </p>
+      <p class="m-0 mt-4 text-sm text-muted-foreground">
+        @{{ __('mail.ai_key_problem.key') }}
+      </p>
+      <p dir="ltr" class="m-0 mt-2 text-sm font-semibold text-foreground">
+        @{{ $provider }} ••••@{{ $keyHint }}
+      </p>
+    </div>
+
+    <p class="m-0 mt-6 leading-6">
+      @{{ __('mail.ai_key_problem.'.$status.'.next_steps', ['provider' => $provider]) }}
+    </p>
+
+    <x-spacer height="24px" />
+
+    <x-button href="@{{ $url }}">
+      @{{ __('mail.ai_key_problem.button') }}
+    </x-button>
+  </x-message>
+</x-main>

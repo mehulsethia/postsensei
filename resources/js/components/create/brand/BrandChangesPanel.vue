@@ -3,7 +3,7 @@ import { computed } from 'vue';
 
 import { Badge } from '@/components/ui/badge';
 import date from '@/date';
-import { kindLabel, personName } from '@/lib/brandBrain';
+import { kindLabel, personName, type Translate } from '@/lib/brandBrain';
 import { filled } from '@/lib/helpers';
 import type {
     BrandChanges,
@@ -55,24 +55,38 @@ const versionAction = (version: BrandEntry): string => {
     return 'revised';
 };
 
-const versionLine = (version: BrandEntry): string =>
-    `${personName(props.people, version.supplied_by)} ${versionAction(version)} ${kindLabel(props.kinds, version.kind).toLowerCase()} “${version.title}” (v${version.version})`;
+const versionLine = (version: BrandEntry, $t: Translate): string => {
+    return $t(`brand_brain.changes.version.${versionAction(version)}`, {
+        person: personName(props.people, version.supplied_by, $t),
+        kind: kindLabel(props.kinds, version.kind),
+        title: version.title,
+        version: String(version.version),
+    });
+};
 
-const eventLine = (event: BrandEvent): string =>
-    `${personName(props.people, event.actor_id)} ${event.action} the brand`;
+const eventLine = (event: BrandEvent, $t: Translate): string => {
+    return $t(`brand_brain.changes.event.${event.action}`, {
+        person: personName(props.people, event.actor_id, $t),
+    });
+};
 
 const when = (value: string): string => date.formatDateTime(value);
 
-const generationTitle = (generation: Generation): string => {
+const generationTitle = (generation: Generation, $t: Translate): string => {
     if (generation.output === null) {
-        return 'Draft could not be generated';
+        return $t('brand_brain.changes.draft_failed');
     }
 
     return generation.output.hook;
 };
 
-const generationLine = (generation: Generation): string =>
-    `${generation.context.length} entries in context · ${generation.task} v${generation.task_version} · ${generation.model}`;
+const generationLine = (generation: Generation, $t: Translate): string => {
+    const entries = $t('brand_brain.changes.entries_in_context', {
+        count: String(generation.context.length),
+    });
+
+    return `${entries} · ${generation.task} v${generation.task_version} · ${generation.model}`;
+};
 
 const statusVariant = (
     generation: Generation,
@@ -95,14 +109,16 @@ const statusVariant = (
             class="space-y-3 rounded-lg border bg-card p-5"
             data-testid="brand-changes"
         >
-            <h3 class="font-medium">Changes</h3>
+            <h3 class="font-medium">
+                {{ $t('brand_brain.changes.title') }}
+            </h3>
             <ol class="space-y-3 text-sm">
                 <li
                     v-for="version in versions"
                     :key="version.id"
                     class="space-y-0.5"
                 >
-                    <p>{{ versionLine(version) }}</p>
+                    <p>{{ versionLine(version, $t) }}</p>
                     <p
                         v-if="version.change_reason"
                         class="text-muted-foreground"
@@ -114,7 +130,7 @@ const statusVariant = (
                     </p>
                 </li>
                 <li v-for="event in events" :key="event.id" class="space-y-0.5">
-                    <p>{{ eventLine(event) }}</p>
+                    <p>{{ eventLine(event, $t) }}</p>
                     <p class="text-xs text-muted-foreground">
                         {{ when(event.created_at) }}
                     </p>
@@ -126,9 +142,11 @@ const statusVariant = (
             class="space-y-3 rounded-lg border bg-card p-5"
             data-testid="brand-generations"
         >
-            <h3 class="font-medium">Recent drafts</h3>
+            <h3 class="font-medium">
+                {{ $t('brand_brain.changes.recent_drafts') }}
+            </h3>
             <p v-if="!hasGenerations" class="text-sm text-muted-foreground">
-                No drafts generated from this brand yet.
+                {{ $t('brand_brain.changes.no_drafts') }}
             </p>
             <ol v-else class="space-y-3 text-sm">
                 <li
@@ -138,14 +156,14 @@ const statusVariant = (
                 >
                     <div class="flex items-center gap-2">
                         <Badge :variant="statusVariant(generation)">{{
-                            generation.status
+                            $t(`brand_brain.statuses.${generation.status}`)
                         }}</Badge>
                         <span class="line-clamp-1">{{
-                            generationTitle(generation)
+                            generationTitle(generation, $t)
                         }}</span>
                     </div>
                     <p class="text-xs text-muted-foreground">
-                        {{ generationLine(generation) }} ·
+                        {{ generationLine(generation, $t) }} ·
                         {{ when(generation.created_at) }}
                     </p>
                 </li>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\Analytics\ExportFormat;
 use App\Http\Controllers\AgentPageController;
+use App\Http\Controllers\App\AiKeyController;
 use App\Http\Controllers\App\ApiKeyController;
 use App\Http\Controllers\App\BillingController;
 use App\Http\Controllers\App\BrandBrainController;
@@ -483,6 +484,13 @@ Route::middleware(['auth', EnsureAccountReady::class, EnsureHasWorkspace::class]
     Route::post('settings/workspace/api-keys', [ApiKeyController::class, 'store'])->name('app.api-keys.store');
     Route::post('settings/workspace/api-keys/{tokenId}/regenerate', [ApiKeyController::class, 'regenerate'])->name('app.api-keys.regenerate');
     Route::delete('settings/workspace/api-keys/{tokenId}', [ApiKeyController::class, 'destroy'])->name('app.api-keys.destroy');
+
+    Route::get('settings/workspace/ai', [AiKeyController::class, 'index'])->name('app.ai-keys.index');
+    Route::post('settings/workspace/ai', [AiKeyController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('app.ai-keys.store');
+    Route::patch('settings/workspace/ai/{aiKey}', [AiKeyController::class, 'update'])->whereUuid('aiKey')->name('app.ai-keys.update');
+    Route::delete('settings/workspace/ai/{aiKey}', [AiKeyController::class, 'destroy'])->whereUuid('aiKey')->name('app.ai-keys.destroy');
 
     Route::get('settings/workspace/mcp', [McpSettingsController::class, 'index'])->name('app.mcp.index');
     Route::delete('settings/workspace/mcp/{client}', [McpSettingsController::class, 'disconnect'])->name('app.mcp.disconnect');

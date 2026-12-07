@@ -19,14 +19,14 @@ class CarouselTemplateController extends Controller
             'user_id' => $request->user()->id,
         ]);
 
-        return back()->with('flash.success', 'Template saved.');
+        return back()->with('flash.success', __('carousels.flash.template_saved'));
     }
 
     public function update(UpdateCarouselTemplateRequest $request, CarouselTemplate $carouselTemplate): RedirectResponse
     {
         $carouselTemplate->update($request->validated());
 
-        return back()->with('flash.success', 'Template saved.');
+        return back()->with('flash.success', __('carousels.flash.template_saved'));
     }
 
     public function destroy(Request $request, CarouselTemplate $carouselTemplate): RedirectResponse
@@ -35,6 +35,6 @@ class CarouselTemplateController extends Controller
 
         $carouselTemplate->delete();
 
-        return back()->with('flash.success', 'Template deleted.');
+        return back()->with('flash.success', __('carousels.flash.template_deleted'));
     }
 }

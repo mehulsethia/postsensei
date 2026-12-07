@@ -1060,6 +1060,8 @@ test('the thumbnail tab picks the frame by dragging along a strip under the vide
     waitForState($page, '@media-editor-cover-timeline canvas:last-of-type', 'element.width > 0');
 
     $page->assertMissing('@media-editor-play');
+    // The slider's range comes from the video's length, which the browser reads after the strip paints.
+    waitForState($page, '@media-editor-cover', 'Number(element.max) >= 3');
 
     $page->script(<<<'JS'
         (() => {

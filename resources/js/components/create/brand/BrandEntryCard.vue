@@ -44,10 +44,10 @@ const versionLabel = computed((): string => `v${props.entry.version}`);
 
 const archiveLabel = computed((): string => {
     if (isArchived.value) {
-        return 'Restore';
+        return 'brand_brain.entry.restore';
     }
 
-    return 'Archive';
+    return 'brand_brain.entry.archive';
 });
 
 const cardClass = computed((): string => {
@@ -82,12 +82,18 @@ const toggleArchive = (): void => {
             <span class="text-xs text-muted-foreground">{{
                 versionLabel
             }}</span>
-            <Badge v-if="isUnverified" variant="destructive-subtle"
-                >Unconfirmed</Badge
-            >
-            <Badge v-if="isPrivate" variant="info">Private</Badge>
-            <Badge v-if="isCorrected" variant="info">Corrected</Badge>
-            <Badge v-if="isArchived" variant="secondary">Archived</Badge>
+            <Badge v-if="isUnverified" variant="destructive-subtle">{{
+                $t('brand_brain.entry.unconfirmed')
+            }}</Badge>
+            <Badge v-if="isPrivate" variant="info">{{
+                $t('brand_brain.entry.private')
+            }}</Badge>
+            <Badge v-if="isCorrected" variant="info">{{
+                $t('brand_brain.entry.corrected')
+            }}</Badge>
+            <Badge v-if="isArchived" variant="secondary">{{
+                $t('brand_brain.page.archived')
+            }}</Badge>
         </div>
 
         <h4 class="font-medium">{{ entry.title }}</h4>
@@ -113,7 +119,7 @@ const toggleArchive = (): void => {
                 @click="showHistory"
             >
                 <IconHistory class="size-4" />
-                History
+                {{ $t('brand_brain.entry.history') }}
             </Button>
             <template v-if="canManage">
                 <Button
@@ -124,7 +130,7 @@ const toggleArchive = (): void => {
                     @click="edit"
                 >
                     <IconPencil class="size-4" />
-                    Edit
+                    {{ $t('brand_brain.entry.edit') }}
                 </Button>
                 <Button
                     variant="ghost"
@@ -134,7 +140,7 @@ const toggleArchive = (): void => {
                 >
                     <IconArchiveOff v-if="isArchived" class="size-4" />
                     <IconArchive v-else class="size-4" />
-                    {{ archiveLabel }}
+                    {{ $t(archiveLabel) }}
                 </Button>
             </template>
         </div>

@@ -43,6 +43,55 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Workspace AI Keys
+    |--------------------------------------------------------------------------
+    |
+    | Every in-app AI feature runs on the API key the workspace added in
+    | Settings > AI (App\Models\WorkspaceAiKey). When `required` is true a
+    | workspace without a key gets no in-app AI, and the app's own keys above
+    | are never used for it: PostSensei Cloud sets this (founder decision
+    | December 6, 2026). A self-hosted install defaults to false, so its own
+    | keys keep serving workspaces that did not add one.
+    |
+    | Each provider lists the URL laravel/ai calls, the OpenAI-compatible URL
+    | the Intelligence service calls with the same key, the models picked by
+    | default (the first one the key can use wins) and where keys are made.
+    |
+    */
+
+    'workspace_keys' => [
+        'required' => (bool) env('AI_WORKSPACE_KEYS_REQUIRED', ! env('SELF_HOSTED', true)),
+
+        'providers' => [
+            'openai' => [
+                'api_url' => env('AI_KEYS_OPENAI_URL', 'https://api.openai.com/v1'),
+                'compatible_url' => env('AI_KEYS_OPENAI_URL', 'https://api.openai.com/v1'),
+                'preferred_models' => ['gpt-6-luna', 'gpt-5-mini', 'gpt-4.1-mini'],
+                'keys_url' => 'https://platform.openai.com/api-keys',
+            ],
+            'anthropic' => [
+                'api_url' => env('AI_KEYS_ANTHROPIC_URL', 'https://api.anthropic.com/v1'),
+                'compatible_url' => env('AI_KEYS_ANTHROPIC_URL', 'https://api.anthropic.com/v1'),
+                'preferred_models' => ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5'],
+                'keys_url' => 'https://console.anthropic.com/settings/keys',
+            ],
+            'gemini' => [
+                'api_url' => env('AI_KEYS_GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+                'compatible_url' => env('AI_KEYS_GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta').'/openai',
+                'preferred_models' => ['gemini-3-flash', 'gemini-2.5-flash', 'gemini-2.5-pro'],
+                'keys_url' => 'https://aistudio.google.com/apikey',
+            ],
+            'openrouter' => [
+                'api_url' => env('AI_KEYS_OPENROUTER_URL', 'https://openrouter.ai/api/v1'),
+                'compatible_url' => env('AI_KEYS_OPENROUTER_URL', 'https://openrouter.ai/api/v1'),
+                'preferred_models' => ['anthropic/claude-sonnet-5-5', 'openai/gpt-6-luna', 'google/gemini-2.5-flash'],
+                'keys_url' => 'https://openrouter.ai/settings/keys',
+            ],
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Caching
     |--------------------------------------------------------------------------
     |
