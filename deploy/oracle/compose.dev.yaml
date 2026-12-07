@@ -1,0 +1,117 @@
+# dev.postsensei.app: the `dev` branch, on the same server as production but sharing
+# nothing with it: its own database, Redis, storage, images and settings. See README.md.
+#
+# Lives at /opt/postsensei-dev/compose.yaml next to its own .env, intelligence.env and src/.
+# Production's tunnel reaches it as http://dev-app:80 over the shared `postsensei-edge`
+# network (created by production's compose.yaml); on the server it answers on 127.0.0.1:8001.
+
+name: postsensei-dev
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  app:
+    build:
+      context: ./src
+      dockerfile: docker/Dockerfile
+      target: production
+      args:
+        PHP_VERSION: "8.4"
+        VITE_APP_NAME: PostSensei Dev
+        VITE_DOCS_URL: ${DOCS_URL}
+        VITE_REVERB_APP_KEY: ${REVERB_APP_KEY}
+        VITE_REVERB_HOST: ${VITE_REVERB_HOST}
+        VITE_REVERB_PORT: ${VITE_REVERB_PORT}
+        VITE_REVERB_SCHEME: ${VITE_REVERB_SCHEME}
+        VITE_POSTHOG_ENABLED: "false"
+        VITE_POSTHOG_API_KEY: ""
+        VITE_POSTHOG_HOST: https://us.i.posthog.com
+    image: postsensei-dev-app:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TRYPOST_TARGET: production
+    ports:
+      - "127.0.0.1:8001:80"
+    volumes:
+      - storage:/var/www/html/storage/app
+    depends_on:
+      pgsql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 3g
+    logging: *logging
+    networks:
+      internal: {}
+      edge:
+        aliases: [dev-app]
+
+  intelligence:
+    build:
+      context: ./src/services/intelligence
+    image: postsensei-dev-intelligence:latest
+    restart: unless-stopped
+    env_file: intelligence.env
+    depends_on:
+      pgsql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4100/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    mem_limit: 512m
+    logging: *logging
+    networks: [internal]
+
+  pgsql:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    mem_limit: 1g
+    logging: *logging
+    networks: [internal]
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    mem_limit: 256m
+    logging: *logging
+    networks: [internal]
+
+networks:
+  internal:
+    ipam:
+      config:
+        - subnet: 172.31.0.0/24
+  edge:
+    name: postsensei-edge
+    external: true
+
+volumes:
+  pgdata:
+  redisdata:
+  storage:

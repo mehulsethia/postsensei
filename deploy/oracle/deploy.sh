@@ -1,11 +1,15 @@
 #!/bin/sh
-# Deploys the working tree of this checkout to the PostSensei server: copies the source,
-# rebuilds the images and restarts the containers. Migrations run when the app starts.
-# Old images and build cache past 10 GB are deleted after each build, so the disk does not fill.
+# Deploys a branch from GitHub to the PostSensei server: ships the branch's committed tree
+# (never this checkout's working copy), rebuilds the images and restarts the containers.
+# Migrations run when the app starts. Old images and build cache past 10 GB are deleted
+# after each build, so the disk does not fill.
 #
-#   POSTSENSEI_HOST=<server ip> deploy/oracle/deploy.sh
+#   POSTSENSEI_HOST=<server ip> deploy/oracle/deploy.sh production   # main -> postsensei.app
+#   POSTSENSEI_HOST=<server ip> deploy/oracle/deploy.sh dev          # dev  -> dev.postsensei.app
 #
-# Settings and secrets stay on the server (/opt/postsensei/.env, intelligence.env).
+# Push the branch first: what is deployed is origin/<branch>, so the live site always
+# matches a commit on GitHub. Settings and secrets stay on the server (.env, intelligence.env
+# in /opt/postsensei and /opt/postsensei-dev).
 
 set -eu
 
@@ -13,27 +17,45 @@ host="${POSTSENSEI_HOST:?Set POSTSENSEI_HOST to the server IP}"
 key="${POSTSENSEI_SSH_KEY:-$HOME/.ssh/postsensei_deploy}"
 ssh_cmd="ssh -i $key -o BatchMode=yes"
 
+case "${1:-}" in
+    production)
+        branch=main
+        dir=/opt/postsensei
+        compose_file=compose.yaml
+        ;;
+    dev)
+        branch=dev
+        dir=/opt/postsensei-dev
+        compose_file=compose.dev.yaml
+        ;;
+    *)
+        echo "Usage: deploy/oracle/deploy.sh production|dev" >&2
+        exit 64
+        ;;
+esac
+
 cd "$(dirname "$0")/../.."
 
-revision="$(git rev-parse HEAD)"
-if [ -n "$(git status --porcelain)" ]; then
-    revision="$revision (+ uncommitted changes)"
+git fetch --quiet origin "$branch"
+revision="$(git rev-parse "origin/$branch")"
+echo "Deploying $branch ($revision) to $dir"
+
+git archive --format=tar "origin/$branch" | $ssh_cmd "ubuntu@$host" \
+    "rm -rf $dir/src.new && mkdir -p $dir/src.new && tar -x -C $dir/src.new && rm -rf $dir/src && mv $dir/src.new $dir/src"
+
+tunnel_step=true
+if [ "$branch" = main ]; then
+    tunnel_step="(grep -q '^CLOUDFLARE_TUNNEL_TOKEN=\"..*\"' .env && docker compose --profile tunnel up -d cloudflared || true)"
 fi
 
-rsync -az --delete -e "$ssh_cmd" \
-    --exclude='.git/' --exclude='node_modules/' --exclude='/vendor/' --exclude='.env' --exclude='.env.*' \
-    --exclude='/public/build/' --exclude='/public/hot' --exclude='/public/storage' \
-    --exclude='/storage/logs/*' --exclude='/storage/framework/*/*' --exclude='/storage/app/*' --exclude='/storage/*.key' \
-    --exclude='/bootstrap/cache/*.php' --exclude='/extensions/chrome/dist/' --exclude='/.phpunit.cache/' --exclude='.DS_Store' \
-    ./ "ubuntu@$host:/opt/postsensei/src/"
-
-scp -q -i "$key" -o BatchMode=yes deploy/oracle/compose.yaml deploy/oracle/backup.sh deploy/oracle/provision-intelligence.sh "ubuntu@$host:/opt/postsensei/"
-
-$ssh_cmd "ubuntu@$host" "cd /opt/postsensei && echo '$revision $(date -u +%FT%TZ)' > REVISION \
+$ssh_cmd "ubuntu@$host" "cd $dir \
+    && cp src/deploy/oracle/$compose_file compose.yaml \
+    && cp src/deploy/oracle/backup.sh src/deploy/oracle/provision-intelligence.sh . \
     && chmod +x backup.sh provision-intelligence.sh \
+    && echo '$branch $revision $(date -u +%FT%TZ)' > REVISION \
     && docker compose build app intelligence \
     && docker compose up -d --remove-orphans \
-    && (grep -q '^CLOUDFLARE_TUNNEL_TOKEN=\"..*\"' .env && docker compose --profile tunnel up -d cloudflared || true) \
+    && $tunnel_step \
     && docker image prune -f >/dev/null \
     && docker builder prune -f --max-used-space 10GB >/dev/null \
     && docker compose ps"

@@ -6,7 +6,8 @@
 #   src/               the source tree the images are built from
 #
 # Nothing listens on a public port: Cloudflare Tunnel (cloudflared) carries the traffic in,
-# and the app is reachable on the server itself at 127.0.0.1:8000 for checks.
+# and the app is reachable on the server itself at 127.0.0.1:8000 for checks. This stack is
+# postsensei.app, built from the `main` branch; dev.postsensei.app is compose.dev.yaml.
 
 name: postsensei
 
@@ -115,13 +116,17 @@ services:
       - app
     mem_limit: 256m
     logging: *logging
-    networks: [internal]
+    networks: [internal, edge]
 
 networks:
   internal:
     ipam:
       config:
         - subnet: 172.30.0.0/24
+  # Shared with the dev stack (compose.dev.yaml): the tunnel reaches dev.postsensei.app
+  # through it as http://dev-app:80, and nothing else of production is on it.
+  edge:
+    name: postsensei-edge
 
 volumes:
   pgdata:
