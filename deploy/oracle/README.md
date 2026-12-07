@@ -54,7 +54,7 @@ The app trusts the tunnel's forwarded client IP through `TRUSTED_PROXIES=172.30.
 ## Backups
 
 - **On the server:** `backup.sh` from cron at 02:30 UTC (`crontab -l`), custom-format `pg_dump`, 14 days.
-- **Off the server (to do):** create a private R2 bucket and an API token limited to it, then set `BACKUP_ENABLED=true`, `BACKUP_BUCKET`, `BACKUP_DIRECTORY=postsensei`, `BACKUP_ENDPOINT`, `BACKUP_ACCESS_KEY_ID` and `BACKUP_SECRET_ACCESS_KEY` in `.env` and restart `app`.
+- **Off the server (on since December 7, 2026):** the private R2 bucket `postsensei-backups`, reached by an API token limited to it. The app sends a database dump every 6 hours (`BACKUP_*` in `.env`, `backup:database`, kept 30 days under `postsensei/`), and `backup.sh` copies the uploaded media nightly to `postsensei/media` with rclone. The bucket has a 14-day lock rule (nothing can be deleted or overwritten for 14 days, not even with the token) and a 30-day lifecycle rule; media removed by it is uploaded again the next night.
 - **Restore:** `docker compose exec -T pgsql pg_restore -U postsensei -d postsensei --clean --if-exists < backups/<file>.dump`.
 
 Media uploads live in the `storage` Docker volume (`FILESYSTEM_DISK=public`). Moving them to R2 is a follow-up.
