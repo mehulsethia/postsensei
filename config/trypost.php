@@ -660,7 +660,7 @@ return [
         ],
         'youtube' => [
             'enabled' => env('YOUTUBE_ENABLED', true),
-            'scopes' => ConfigEnvironment::oauthScopes('YOUTUBE_SCOPES', 'https://www.googleapis.com/auth/youtube.upload,https://www.googleapis.com/auth/youtube.readonly,https://www.googleapis.com/auth/youtube.force-ssl,https://www.googleapis.com/auth/yt-analytics.readonly'),
+            'scopes' => ConfigEnvironment::oauthScopes('YOUTUBE_SCOPES', 'https://www.googleapis.com/auth/youtube.upload,https://www.googleapis.com/auth/youtube.readonly,https://www.googleapis.com/auth/yt-analytics.readonly'),
             'required_scopes' => [YouTubeScopes::READ],
             'permissions' => [
                 'publish' => ['scopes' => [YouTubeScopes::UPLOAD]],
