@@ -251,7 +251,7 @@ try {
             );
 
             const logo = element('img', `position:absolute;left:64px;top:52px;height:${layout.logo}px;z-index:5`);
-            logo.setAttribute('src', '/images/trypost/logo-light.png');
+            logo.setAttribute('src', '/images/logo-mark.png');
             logo.id = 'banner-logo';
 
             const pill = element(

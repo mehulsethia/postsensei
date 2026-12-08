@@ -12,7 +12,7 @@ it('exposes the PostSensei mark as the mcp server icon', function () {
 
     $icon = $icons[0]->newInstance();
 
-    expect($icon->src)->toBe('images/postsensei/icon.png')
+    expect($icon->src)->toBe('images/logo-mark.png')
         ->and($icon->mimeType)->toBe('image/png')
         ->and($icon->theme)->toBeNull();
 });

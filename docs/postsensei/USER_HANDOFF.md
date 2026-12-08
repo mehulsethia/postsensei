@@ -12,7 +12,7 @@ The fixture command takes a workspace ID instead of asking for a social account.
 | When | Founder action |
 | --- | --- |
 | Going public | Make `mehulsethia/postsensei` public on GitHub (Settings > General > Danger Zone > Change visibility) after reviewing the landing page. The history is scanned and clean (decision 028). Set `SOURCE_CODE_URL` if the repository moves. |
-| TryPost content cleanup | Once the replacements are checked, approve deleting `public/images/trypost`, `public/images/github`, the unused images (`icon.png`, `logo-*.png`, `emails/`, `branding/image-styles`, `integrations`, `competitors`, `browsers`, `os`), `resources/changelog`, `releases/` and `.claude/release-assets/changelog-covers`. |
+| TryPost content cleanup | Once the replacements are checked, approve deleting `public/images/github`, the unused images (`branding/image-styles`, `integrations`, `competitors`, `browsers`, `os`), `resources/changelog`, `releases/` and `.claude/release-assets/changelog-covers`. |
 | Phase 1 review | Review the verification report, including real worker results and any remaining limitations. Approve the next scope explicitly. |
 | PHP upgrade | If desired, approve installing a Herd PHP 8.5 build. Confirm Imagick/HEIC under CLI and FPM and repeat the focused checks before switching the reference runtime. |
 | Phase 2 review | Review [Phase 2 validation](PHASE_2_VALIDATION.md) and try the workflow (below). Enter your real brand facts, stories, samples, pillars and exclusions in Create > Brand Brain; mark anything you never want sent to an AI model as Private. |

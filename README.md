@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/images/postsensei/icon.png" alt="PostSensei" width="72">
+  <img src="public/images/logo-mark.png" alt="PostSensei" width="72">
 </p>
 
 <h1 align="center">PostSensei</h1>

@@ -15,7 +15,7 @@ withDefaults(
         aria-label="PostSensei"
         data-testid="app-logo"
     >
-        <!-- The "P" with a paper plane on lime, cropped from public/postsensei-logo.png. -->
+        <!-- The "P" with a paper plane on lime, cropped from the source art in design/brand/postsensei-logo-v2.png. -->
         <img
             src="/images/logo-mark.png"
             alt=""
