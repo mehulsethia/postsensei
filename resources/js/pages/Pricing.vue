@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { IconArrowRight, IconCheck } from '@tabler/icons-vue';
-import { ref } from 'vue';
+import { IconArrowUpRight, IconCheck } from '@tabler/icons-vue';
+import { computed, ref } from 'vue';
 
+import LandingEyebrow from '@/components/landing/LandingEyebrow.vue';
 import LandingFaq from '@/components/landing/LandingFaq.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 import LandingHeader from '@/components/landing/LandingHeader.vue';
+import LandingPageHero from '@/components/landing/LandingPageHero.vue';
 import { Button } from '@/components/ui/button';
 import { signupHref } from '@/lib/landing';
 import {
@@ -40,11 +42,20 @@ const isChosen = (value: PricingInterval): boolean => interval.value === value;
 
 const intervalClass = (value: PricingInterval): string => {
     if (isChosen(value)) {
-        return 'bg-foreground text-background';
+        return 'text-primary-strong-foreground';
     }
 
     return 'text-muted-foreground hover:text-foreground';
 };
+
+/** The ink pill behind the chosen billing period slides to it. */
+const thumbStyle = computed((): Record<string, string> => {
+    if (interval.value === 'yearly') {
+        return { transform: 'translateX(100%)' };
+    }
+
+    return { transform: 'translateX(0)' };
+});
 
 const price = (plan: PricingPlan): string => {
     if (interval.value === 'yearly') {
@@ -64,7 +75,7 @@ const billingNote = (plan: PricingPlan): string => {
 
 const planCardClass = (plan: PricingPlan): string => {
     if (plan.slug === 'workspaces') {
-        return 'bg-foreground text-background';
+        return 'bg-primary-strong text-white';
     }
 
     return 'bg-card';
@@ -72,19 +83,39 @@ const planCardClass = (plan: PricingPlan): string => {
 
 const planMutedClass = (plan: PricingPlan): string => {
     if (plan.slug === 'workspaces') {
-        return 'text-background/70';
+        return 'text-white/65';
     }
 
     return 'text-muted-foreground';
 };
 
-const planButtonVariant = (plan: PricingPlan): 'default' | 'outline' => {
+const planButtonClass = (plan: PricingPlan): string => {
     if (plan.slug === 'workspaces') {
-        return 'default';
+        return 'bg-primary text-primary-foreground hover:bg-primary/85';
     }
 
-    return 'outline';
+    return 'bg-primary-strong text-primary-strong-foreground hover:bg-primary hover:text-primary-foreground';
 };
+
+const planBadgeClass = (plan: PricingPlan): string => {
+    if (plan.slug === 'workspaces') {
+        return 'border-primary/50 text-primary';
+    }
+
+    return 'border-border-strong text-primary-text';
+};
+
+const planRuleClass = (plan: PricingPlan): string => {
+    if (plan.slug === 'workspaces') {
+        return 'border-white/15';
+    }
+
+    return 'border-border';
+};
+
+/** "01", "02": the mono counter on each plan and feature group. */
+const planNumber = (index: number): string =>
+    String(index + 1).padStart(2, '0');
 
 const planTestId = (plan: PricingPlan): string => `pricing-plan-${plan.slug}`;
 
@@ -109,32 +140,30 @@ const intervalTestId = (value: PricingInterval): string =>
         <LandingHeader />
 
         <main>
-            <section class="px-3 pt-3 sm:px-4 sm:pt-4">
-                <div
-                    class="rounded-[2rem] bg-gradient-to-b from-landing-lime via-landing-lime/50 to-background px-5 pt-32 pb-16 text-center sm:rounded-[2.5rem] sm:pt-40"
-                >
-                    <h1
-                        class="mx-auto max-w-3xl text-[clamp(2.4rem,6vw,4.6rem)] leading-[0.98] font-bold tracking-[-0.045em] text-balance"
-                    >
-                        Two plans. Every feature in both.
-                    </h1>
-                    <p
-                        class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground"
-                    >
-                        Unlimited social accounts, posts and team members on
-                        either plan. Pick by how many brands you run.
-                    </p>
+            <LandingPageHero
+                title="Two plans. Every feature in both."
+                description="Unlimited social accounts, posts and team members on either plan. Pick by how many brands you run."
+            >
+                <template #eyebrow>
+                    <LandingEyebrow label="Pricing" />
+                </template>
 
+                <div class="mt-10 flex flex-wrap items-center gap-4">
                     <div
-                        class="mt-9 inline-flex items-center gap-1 rounded-full border border-border bg-card p-1"
+                        class="relative inline-grid grid-cols-2 rounded-full border border-border-strong bg-card p-1"
                         role="group"
                         aria-label="Billing period"
                     >
+                        <span
+                            class="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-primary-strong transition-transform duration-300 ease-out"
+                            :style="thumbStyle"
+                            aria-hidden="true"
+                        />
                         <button
                             v-for="option in INTERVALS"
                             :key="option.value"
                             type="button"
-                            class="rounded-full px-5 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            class="relative rounded-full px-6 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                             :class="intervalClass(option.value)"
                             :aria-pressed="isChosen(option.value)"
                             :data-testid="intervalTestId(option.value)"
@@ -143,122 +172,163 @@ const intervalTestId = (value: PricingInterval): string =>
                             {{ option.label }}
                         </button>
                     </div>
-                    <p class="mt-3 text-sm text-primary-text">
+                    <p
+                        class="inline-flex items-center gap-2 font-mono text-xs tracking-[0.12em] text-primary-text uppercase"
+                    >
+                        <span
+                            class="size-1.5 rounded-full bg-primary"
+                            aria-hidden="true"
+                        />
                         Yearly: 2 months free
                     </p>
+                </div>
+            </LandingPageHero>
 
-                    <div
-                        class="mx-auto mt-12 grid max-w-4xl gap-5 text-left md:grid-cols-2"
+            <section
+                class="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-24"
+                aria-label="Plans"
+            >
+                <div
+                    class="grid overflow-hidden rounded-[1.75rem] border border-border-strong md:grid-cols-2"
+                >
+                    <article
+                        v-for="(plan, index) in PRICING_PLANS"
+                        :key="plan.slug"
+                        class="group relative flex flex-col p-8 sm:p-10 lg:p-12"
+                        :class="planCardClass(plan)"
+                        :data-testid="planTestId(plan)"
                     >
-                        <article
-                            v-for="plan in PRICING_PLANS"
-                            :key="plan.slug"
-                            class="flex flex-col rounded-3xl border border-border p-8 shadow-[0_20px_50px_-30px_rgb(22_22_22/0.45)]"
-                            :class="planCardClass(plan)"
-                            :data-testid="planTestId(plan)"
+                        <div class="flex items-center justify-between gap-4">
+                            <span
+                                class="font-mono text-xs tracking-[0.14em] uppercase"
+                                :class="planMutedClass(plan)"
+                                >{{ planNumber(index) }}</span
+                            >
+                            <span
+                                class="rounded-full border px-3 py-1 font-mono text-[11px] tracking-[0.12em] uppercase"
+                                :class="planBadgeClass(plan)"
+                                >{{ plan.workspaces }}</span
+                            >
+                        </div>
+
+                        <h2
+                            class="mt-10 text-[clamp(2rem,3.2vw,2.8rem)] leading-none font-semibold tracking-[-0.035em]"
                         >
-                            <h2 class="text-2xl font-bold tracking-[-0.03em]">
-                                {{ plan.name }}
-                            </h2>
-                            <p
-                                class="mt-2 text-sm"
-                                :class="planMutedClass(plan)"
-                            >
-                                {{ plan.tagline }}
-                            </p>
+                            {{ plan.name }}
+                        </h2>
+                        <p
+                            class="mt-3 max-w-sm text-sm leading-relaxed"
+                            :class="planMutedClass(plan)"
+                        >
+                            {{ plan.tagline }}
+                        </p>
 
-                            <p class="mt-8 flex items-baseline gap-1.5">
+                        <p class="mt-10 flex items-baseline gap-2">
+                            <span
+                                class="text-[clamp(3.2rem,5vw,4.4rem)] leading-none font-semibold tracking-[-0.05em] tabular-nums"
+                                :data-testid="priceTestId(plan)"
+                                >{{ price(plan) }}</span
+                            >
+                            <span :class="planMutedClass(plan)">/month</span>
+                        </p>
+                        <p class="mt-2 text-sm" :class="planMutedClass(plan)">
+                            {{ billingNote(plan) }}
+                        </p>
+
+                        <Button
+                            as-child
+                            size="lg"
+                            class="group/cta mt-10 w-full"
+                            :class="planButtonClass(plan)"
+                        >
+                            <a :href="signupHref()">
+                                Start for $0
+                                <IconArrowUpRight
+                                    class="size-4 transition-transform group-hover/cta:rotate-45"
+                                    aria-hidden="true"
+                                />
+                            </a>
+                        </Button>
+
+                        <ul
+                            class="mt-10 space-y-3 border-t pt-8 text-sm"
+                            :class="planRuleClass(plan)"
+                        >
+                            <li
+                                v-for="highlight in PLAN_HIGHLIGHTS"
+                                :key="highlight"
+                                class="flex items-start gap-3"
+                            >
                                 <span
-                                    class="text-5xl font-bold tracking-[-0.04em]"
-                                    :data-testid="priceTestId(plan)"
-                                    >{{ price(plan) }}</span
-                                >
-                                <span :class="planMutedClass(plan)"
-                                    >/month</span
-                                >
-                            </p>
-                            <p
-                                class="mt-1 text-sm"
-                                :class="planMutedClass(plan)"
-                            >
-                                {{ billingNote(plan) }}
-                            </p>
-
-                            <Button
-                                as-child
-                                size="lg"
-                                class="mt-8 w-full"
-                                :variant="planButtonVariant(plan)"
-                            >
-                                <a :href="signupHref()">
-                                    Start for $0
-                                    <IconArrowRight class="size-4" />
-                                </a>
-                            </Button>
-
-                            <ul class="mt-8 space-y-3 text-sm">
-                                <li
-                                    class="flex items-start gap-2.5 font-semibold"
-                                >
-                                    <IconCheck
-                                        class="mt-0.5 size-4 shrink-0 text-primary"
-                                        aria-hidden="true"
-                                    />
-                                    {{ plan.workspaces }}
-                                </li>
-                                <li
-                                    v-for="highlight in PLAN_HIGHLIGHTS"
-                                    :key="highlight"
-                                    class="flex items-start gap-2.5"
-                                >
-                                    <IconCheck
-                                        class="mt-0.5 size-4 shrink-0 text-primary"
-                                        aria-hidden="true"
-                                    />
-                                    {{ highlight }}
-                                </li>
-                            </ul>
-                        </article>
-                    </div>
+                                    class="mt-[0.45rem] size-1.5 shrink-0 rounded-[1px] bg-primary"
+                                    aria-hidden="true"
+                                />
+                                {{ highlight }}
+                            </li>
+                        </ul>
+                    </article>
                 </div>
             </section>
 
             <section
-                class="mx-auto max-w-6xl px-6 py-24"
+                class="border-t border-border"
                 aria-labelledby="pricing-included-title"
             >
-                <h2
-                    id="pricing-included-title"
-                    class="max-w-2xl text-[clamp(2rem,4vw,3rem)] leading-[1] font-bold tracking-[-0.04em]"
-                >
-                    Everything included, in every plan.
-                </h2>
-                <p class="mt-4 max-w-2xl text-muted-foreground">
-                    No feature tiers and no add-ons. Every workspace starts with
-                    all of it.
-                </p>
-
-                <div class="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-28">
                     <div
-                        v-for="group in PRICING_FEATURE_GROUPS"
-                        :key="group.title"
+                        class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end"
                     >
-                        <h3 class="font-semibold">{{ group.title }}</h3>
-                        <ul
-                            class="mt-4 space-y-2.5 text-sm text-muted-foreground"
-                        >
-                            <li
-                                v-for="feature in group.features"
-                                :key="feature"
-                                class="flex items-start gap-2"
+                        <div>
+                            <LandingEyebrow label="Everything included" />
+                            <h2
+                                id="pricing-included-title"
+                                class="mt-5 max-w-xl text-[clamp(2rem,3.6vw,3rem)] leading-[1.02] font-semibold tracking-[-0.035em]"
                             >
-                                <IconCheck
-                                    class="mt-0.5 size-4 shrink-0 text-primary-text"
-                                    aria-hidden="true"
-                                />
-                                {{ feature }}
-                            </li>
-                        </ul>
+                                Everything included, in every plan.
+                            </h2>
+                        </div>
+                        <p
+                            class="max-w-md text-lg text-muted-foreground lg:justify-self-end"
+                        >
+                            No feature tiers and no add-ons. Every workspace
+                            starts with all of it.
+                        </p>
+                    </div>
+
+                    <div
+                        class="mt-14 grid border-t border-l border-border sm:grid-cols-2 lg:grid-cols-4"
+                    >
+                        <div
+                            v-for="(group, index) in PRICING_FEATURE_GROUPS"
+                            :key="group.title"
+                            class="border-r border-b border-border p-6 sm:p-8"
+                        >
+                            <p
+                                class="font-mono text-xs tracking-[0.14em] text-muted-foreground"
+                            >
+                                {{ planNumber(index) }}
+                            </p>
+                            <h3
+                                class="mt-3 text-lg font-semibold tracking-[-0.02em]"
+                            >
+                                {{ group.title }}
+                            </h3>
+                            <ul
+                                class="mt-5 space-y-2.5 text-sm text-muted-foreground"
+                            >
+                                <li
+                                    v-for="feature in group.features"
+                                    :key="feature"
+                                    class="flex items-start gap-2"
+                                >
+                                    <IconCheck
+                                        class="mt-0.5 size-4 shrink-0 text-primary-text"
+                                        aria-hidden="true"
+                                    />
+                                    {{ feature }}
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </section>

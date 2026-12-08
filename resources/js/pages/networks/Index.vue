@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { IconArrowRight } from '@tabler/icons-vue';
+import { IconArrowUpRight } from '@tabler/icons-vue';
 import Google from '@thesvg/vue/google';
 import { computed } from 'vue';
 
 import ComingSoonPill from '@/components/landing/ComingSoonPill.vue';
+import LandingEyebrow from '@/components/landing/LandingEyebrow.vue';
 import LandingFaq from '@/components/landing/LandingFaq.vue';
 import LandingFeature from '@/components/landing/LandingFeature.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 import LandingHeader from '@/components/landing/LandingHeader.vue';
+import LandingNetworks from '@/components/landing/LandingNetworks.vue';
+import LandingPageHero from '@/components/landing/LandingPageHero.vue';
 import NetworkPoints from '@/components/landing/networks/NetworkPoints.vue';
 import NetworkTile from '@/components/landing/networks/NetworkTile.vue';
 import PlatformBrandIcon from '@/components/PlatformBrandIcon.vue';
@@ -84,86 +87,104 @@ const formatsLine = (network: MarketingNetwork): string =>
         <LandingHeader />
 
         <main>
-            <section class="px-3 pt-3 sm:px-4 sm:pt-4">
-                <div
-                    class="rounded-[2rem] bg-gradient-to-b from-landing-lime via-landing-lime/60 to-background px-5 pt-32 pb-16 text-center sm:rounded-[2.5rem] sm:pt-40"
-                >
-                    <h1
-                        class="mx-auto max-w-4xl text-[clamp(2.6rem,6.4vw,5rem)] leading-[0.98] font-bold tracking-[-0.045em] text-balance"
+            <LandingPageHero
+                title="Your social networks in one scheduler"
+                description="Plan, write and schedule posts to LinkedIn, Threads, Instagram, Facebook and more from one calendar, with the AI you already use. New networks arrive one by one."
+            >
+                <template #eyebrow>
+                    <LandingEyebrow label="Networks" />
+                </template>
+
+                <div class="mt-9 flex flex-wrap items-center gap-3">
+                    <Button
+                        as-child
+                        size="lg"
+                        class="group bg-primary-strong text-primary-strong-foreground hover:bg-primary hover:text-primary-foreground"
                     >
-                        Your social networks in one scheduler
-                    </h1>
-                    <p
-                        class="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl"
-                    >
-                        Plan, write and schedule posts to LinkedIn, Threads,
-                        Instagram, Facebook and more from one calendar, with the
-                        AI you already use. New networks arrive one by one.
-                    </p>
-                    <div
-                        class="mt-9 flex flex-wrap items-center justify-center gap-3"
-                    >
-                        <Button
-                            v-if="googleEnabled"
-                            as-child
-                            size="lg"
-                            variant="outline"
-                            class="bg-card"
+                        <a
+                            :href="signupHref()"
+                            data-testid="networks-get-started-hero"
                         >
-                            <a :href="googleUrl" data-testid="networks-google">
-                                <Google class="size-4" aria-hidden="true" />
-                                Join with Google
-                            </a>
-                        </Button>
-                        <Button as-child size="lg">
-                            <a
-                                :href="signupHref()"
-                                data-testid="networks-get-started-hero"
-                            >
-                                Start for $0
-                                <IconArrowRight class="size-4" />
-                            </a>
-                        </Button>
-                    </div>
+                            Start for $0
+                            <IconArrowUpRight
+                                class="size-4 transition-transform group-hover:rotate-45"
+                                aria-hidden="true"
+                            />
+                        </a>
+                    </Button>
+                    <Button
+                        v-if="googleEnabled"
+                        as-child
+                        size="lg"
+                        variant="outline"
+                        class="bg-card"
+                    >
+                        <a :href="googleUrl" data-testid="networks-google">
+                            <Google class="size-4" aria-hidden="true" />
+                            Join with Google
+                        </a>
+                    </Button>
                 </div>
-            </section>
+
+                <template #aside>
+                    <LandingNetworks />
+                </template>
+            </LandingPageHero>
 
             <section
-                class="mx-auto max-w-6xl px-6 py-12"
+                class="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-24"
                 aria-labelledby="networks-list-title"
             >
-                <h2
-                    id="networks-list-title"
-                    class="text-[clamp(1.9rem,3.6vw,2.8rem)] leading-[1.02] font-bold tracking-[-0.04em]"
+                <div
+                    class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end"
                 >
-                    Social networks you can schedule with PostSensei
-                </h2>
-                <p class="mt-4 text-lg text-muted-foreground">
-                    Open a network to see its formats, options and what your AI
-                    can do there.
-                </p>
+                    <div>
+                        <LandingEyebrow number="01" label="Every network" />
+                        <h2
+                            id="networks-list-title"
+                            class="mt-5 max-w-2xl text-[clamp(1.9rem,3.4vw,2.8rem)] leading-[1.04] font-semibold tracking-[-0.035em]"
+                        >
+                            Social networks you can schedule with PostSensei
+                        </h2>
+                    </div>
+                    <p
+                        class="max-w-md text-lg text-muted-foreground lg:justify-self-end"
+                    >
+                        Open a network to see its formats, options and what your
+                        AI can do there.
+                    </p>
+                </div>
 
                 <div
                     v-for="group in NETWORK_GROUPS"
                     :key="group.key"
-                    class="mt-10"
+                    class="mt-14"
                 >
-                    <h3 class="text-sm font-semibold text-muted-foreground">
+                    <h3
+                        class="font-mono text-xs tracking-[0.14em] text-muted-foreground uppercase"
+                    >
                         {{ group.title }}
                     </h3>
-                    <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <ul
+                        class="mt-4 grid border-t border-l border-border sm:grid-cols-2 lg:grid-cols-3"
+                    >
                         <li
                             v-for="network in networksInGroup(group.key)"
                             :key="network.slug"
+                            class="border-r border-b border-border"
                         >
                             <Link
                                 :href="networkHref(network)"
-                                class="group flex h-full items-center gap-4 rounded-[1.25rem] border border-border bg-card p-4 transition-colors hover:border-border-strong"
+                                class="group relative flex h-full items-center gap-4 overflow-hidden p-5 transition-colors hover:bg-card focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                                 :data-testid="networkTestId(network)"
                             >
+                                <span
+                                    class="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
+                                    aria-hidden="true"
+                                />
                                 <NetworkTile
                                     :platform="network.platform"
-                                    class="size-12"
+                                    class="size-12 transition-transform duration-300 group-hover:-rotate-6"
                                 />
                                 <span class="min-w-0 flex-1">
                                     <span
@@ -177,8 +198,9 @@ const formatsLine = (network: MarketingNetwork): string =>
                                         >{{ formatsLine(network) }}</span
                                     >
                                 </span>
-                                <IconArrowRight
-                                    class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                                <IconArrowUpRight
+                                    class="size-4 shrink-0 text-muted-foreground transition-transform group-hover:rotate-45 group-hover:text-foreground"
+                                    aria-hidden="true"
                                 />
                             </Link>
                         </li>
@@ -222,7 +244,7 @@ const formatsLine = (network: MarketingNetwork): string =>
                 />
             </LandingFeature>
 
-            <LandingFeature tint="bg-landing-sky" reverse>
+            <LandingFeature tint="bg-landing-sky">
                 <template #visual>
                     <ul
                         class="grid w-full max-w-md grid-cols-3 gap-2.5"

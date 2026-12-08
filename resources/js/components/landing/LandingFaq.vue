@@ -2,6 +2,7 @@
 import { IconPlus } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
+import LandingEyebrow from '@/components/landing/LandingEyebrow.vue';
 import { useComingSoon } from '@/composables/useComingSoon';
 import { FAQ, faqAnswer, type FaqEntry } from '@/lib/landing';
 
@@ -27,6 +28,9 @@ const shownEntries = computed((): FaqEntry[] =>
 
 const entryTestId = (index: number): string => `landing-faq-entry-${index}`;
 
+const entryNumber = (index: number): string =>
+    String(index + 1).padStart(2, '0');
+
 const questionTestId = (index: number): string =>
     `landing-faq-question-${index}`;
 </script>
@@ -34,15 +38,18 @@ const questionTestId = (index: number): string =>
 <template>
     <section
         id="faq"
-        class="mx-auto grid max-w-6xl scroll-mt-16 gap-10 px-6 pb-24 lg:grid-cols-[1fr_1.6fr]"
+        class="mx-auto grid max-w-7xl scroll-mt-16 gap-10 px-5 py-24 sm:px-8 lg:grid-cols-[1fr_1.6fr] lg:gap-16 lg:py-32"
         aria-labelledby="landing-faq-title"
     >
-        <h2
-            id="landing-faq-title"
-            class="text-[clamp(2rem,4vw,3rem)] leading-[1] font-bold tracking-[-0.04em]"
-        >
-            Questions, answered.
-        </h2>
+        <div class="lg:sticky lg:top-28 lg:self-start">
+            <LandingEyebrow label="Questions" />
+            <h2
+                id="landing-faq-title"
+                class="mt-5 text-[clamp(2.2rem,4.2vw,3.4rem)] leading-[1.02] font-semibold tracking-[-0.035em]"
+            >
+                Questions, answered.
+            </h2>
+        </div>
 
         <div class="border-t border-foreground">
             <details
@@ -53,16 +60,21 @@ const questionTestId = (index: number): string =>
             >
                 <summary
                     :data-testid="questionTestId(index)"
-                    class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
+                    class="flex cursor-pointer list-none items-center gap-5 py-6 text-lg font-semibold tracking-tight transition-colors hover:text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
                 >
-                    {{ entry.question }}
-                    <IconPlus
-                        class="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-45"
-                        aria-hidden="true"
-                    />
+                    <span
+                        class="w-6 shrink-0 font-mono text-xs font-medium text-muted-foreground"
+                        >{{ entryNumber(index) }}</span
+                    >
+                    <span class="flex-1">{{ entry.question }}</span>
+                    <span
+                        class="flex size-8 shrink-0 items-center justify-center rounded-full border border-border transition-[transform,background-color,border-color] duration-300 group-open:rotate-45 group-open:border-primary group-open:bg-primary"
+                    >
+                        <IconPlus class="size-4" aria-hidden="true" />
+                    </span>
                 </summary>
                 <p
-                    class="max-w-[42rem] pb-6 leading-relaxed text-muted-foreground"
+                    class="max-w-[42rem] pb-7 pl-11 leading-relaxed text-muted-foreground"
                 >
                     {{ entry.answer }}
                 </p>

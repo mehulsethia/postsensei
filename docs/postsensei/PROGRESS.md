@@ -12,9 +12,24 @@ Last updated December 2, 2026. The founder accepted Phases 0 and 1 and authorize
 
 Recent changes are documentation, shared agent entry points and a scoped ignore exception for the documentation directory. Phase 1 carries forward those records. [Founder handoff](USER_HANDOFF.md)
 
+## Landing page makeover (December 8, 2026)
+
+The founder asked for the landing page to stop looking like TryPost's while keeping the colours and the Helvetica font. The plan is `landing-redesign/PLAN.md` (and its PDF); the founder approved the structure and deferred the font change. Copy is unchanged except the new section headings.
+
+- **Header** (`LandingHeader`, shared by every marketing page): full-width bar, see-through at the top, solid with a hairline once scrolled; lime underline on hover; ink "Start for $0".
+- **Hero**: left-aligned with a lime highlighter under "on autopilot", the rotating agent name kept; the floating network tiles and the tinted rounded panel are gone. The demo sits below, tilted back and flattening as it scrolls in (`composables/landing/useScrollProgress.ts`).
+- **Orbit** (`LandingNetworks`, replaces the marquee): PostSensei at the centre, agents on an inner ring, networks on an outer ring turning the other way, a lime spoke to a live network every few seconds; still under reduced motion.
+- **How it works** (`LandingStory`, replaces `LandingBrandBrain`, `LandingCreate` and `LandingPublish`, removed): six steps on a rail with a pinned stage that swaps mocks with parallax; stacked on phones. `LandingAccordion` became a rail list (same test ids).
+- **New `LandingDetails`** grid (threads and polls, LinkedIn comment, approvals, inbox, queue, media library, workspaces, channel time zones, own AI key), **audiences** as an editorial list, **Your AI** full-bleed with a terminal, **FAQ** with a pinned heading, **closing band** full-width lime, outlined wordmark. Section labels via `LandingEyebrow`.
+- Pricing, networks (index and each network) and AI agents (index and each agent) follow the same look: a shared left-aligned hero on a dot field (`LandingPageHero`), hairline grids instead of rounded cards, `LandingFeature` as text beside a framed stage that rises in on scroll (no more alternating sides), full-bleed ink bands for "Your AI" and "Connect", and the agent demo in a tilt frame (`LandingTiltFrame`). Every test id is kept.
+- The MCP page (`McpServer.vue`) follows too: the URL in an ink terminal card, the connecting apps as a tile grid beside it, the demo in the tilt frame, and hairline grids below. `McpPageTest` passes.
+- Verified: LandingPageTest, NetworkPagesTest, AgentPagesTest, CookieConsentTest (browser) and the pricing, network and agent feature tests, 59 passed (443 assertions); vue-tsc, ESLint, Prettier and the build clean; no horizontal overflow at 390 px.
+- Validation (guarded test environment): Landing, Network, Agent and Cookie consent browser tests 25 passed, after `LandingPageTest`'s feature-point test moved from `#publish` to `@landing-story-stage`. `vue-tsc`, ESLint and Prettier clean; build passes. Checked by hand at 1440px and 390px.
+
 ## New logo (December 7, 2026)
 
 - The founder's logo (a "P" with a paper plane on lime) replaces the drawn mark everywhere: `AppLogo.vue` shows `public/images/logo-mark.png`, a 256px crop (51 KB) of the source art; the docs and legal pages use the same image; `favicon.png` (192px), `favicon.ico` (16/32/48) and `apple-touch-icon.png` are cut from it; `favicon.svg` is gone; the email header `images/emails/logo-header.png` was rebuilt at the same size. The source art lives in `design/brand/` (gitignored and dockerignored, 50 MB). `ConnectConfirmationTest` now looks for the logo's `img`.
+- December 8, 2026: the founder's new art (the same "P" and plane, smooth instead of textured) replaces it. `logo-mark.png`, `favicon.png`, `favicon.ico`, `apple-touch-icon.png` and the email header's mark are cut from `design/brand/postsensei-logo-v2.png`. The MCP server icon and the README use `images/logo-mark.png`; the old `images/postsensei`, `images/trypost`, `icon.png` and `logo-dark/light.png` are deleted.
 
 ## Extension subscription message, store notes, Nightwatch (December 7, 2026)
 
@@ -27,7 +42,6 @@ Recent changes are documentation, shared agent entry points and a scoped ignore 
 - **Cookie consent banner** (`CookieConsentBanner.vue`, `lib/cookieConsent.ts`, `lib/tagManager.ts`): PostHog starts and Google Tag Manager loads only once their category is granted; Accept all, Reject all, or per category; kept in the `postsensei_consent` cookie for 180 days; Cookie settings in the landing footer and the account menu. The GTM snippet and its noscript iframe left the Blade layout (`partials/consent.blade.php` now only names the container and the cookie policy URL). Copy in `lang/*/cookie_consent.php` (17 locales), button budgets in the single-line fixture, cookie policy updated. Decision 035.
 - **Notes caret**: not a user-facing bug. With real keystrokes typed the instant the panel opens, 8 of 8 runs kept the text in order; only Playwright's `fill` (select-all plus insert in one step) raced ProseMirror while the notes loaded, which the test already waits out.
 - `brandBrainBrowserUser()` and `fakeBrandBrainForBrowser()` moved to `tests/Pest.php`, so `CreateRemixTest` also passes when run alone.
-- December 8, 2026: the founder's new art (the same "P" and plane, smooth instead of textured) replaces it. `logo-mark.png`, `favicon.png`, `favicon.ico`, `apple-touch-icon.png` and the email header's mark are cut from `design/brand/postsensei-logo-v2.png`. The MCP server icon and the README use `images/logo-mark.png`; the old `images/postsensei`, `images/trypost`, `icon.png` and `logo-dark/light.png` are deleted.
 
 Validation: `tests/Browser/CookieConsentTest.php` 5 passed; cookie consent, single-line copy, legal pages, help menu and localization parity feature tests 129 passed; `vue-tsc` and ESLint clean.
 

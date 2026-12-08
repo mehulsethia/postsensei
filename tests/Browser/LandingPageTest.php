@@ -46,7 +46,7 @@ test('the hero demo plays: your AI schedules the week on the calendar', function
     $page->assertNoJavaScriptErrors();
 });
 
-test('a feature point opens when picked, and its mock follows', function () {
+test('a feature point opens when picked, and the story stage shows its mock', function () {
     config(['trypost.landing.enabled' => true]);
 
     $page = visit(route('app.home'));
@@ -54,7 +54,8 @@ test('a feature point opens when picked, and its mock follows', function () {
 
     $page->click('@landing-calendar-point-2-toggle');
     waitForState($page, '@landing-calendar-point-2-toggle', "element.getAttribute('aria-expanded') === 'true'");
-    waitForText($page, '#publish', 'Inbox');
+    waitForText($page, '@landing-story-stage', 'Publish');
+    waitForText($page, '@landing-story-stage', 'Inbox');
     $page->assertNoJavaScriptErrors();
 });
 

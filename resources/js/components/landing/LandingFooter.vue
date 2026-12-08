@@ -23,7 +23,10 @@ import { home } from '@/routes/app';
 import { show as legal } from '@/routes/legal';
 import { show as networkShow, index as networksIndex } from '@/routes/networks';
 
-/** The closing call to action, the footer columns and the wordmark the page ends on. */
+/**
+ * The closing call to action on a full-width lime band, the footer columns and the outlined
+ * wordmark the page ends on, which fills with lime under the pointer.
+ */
 const props = defineProps<{
     sourceCodeUrl: string;
     docsUrl: string;
@@ -33,8 +36,8 @@ const props = defineProps<{
 
 const { availableOf, isComingSoon } = useComingSoon();
 
-/** Six networks PostSensei publishes to today, for the closing call to action. */
-const ctaNetworks = computed(() => availableOf(NETWORKS).slice(0, 6));
+/** Four networks PostSensei publishes to today, for the closing call to action. */
+const ctaNetworks = computed(() => availableOf(NETWORKS).slice(0, 4));
 
 /** A channel link to a network PostSensei does not publish to yet. */
 const linkIsComingSoon = (link: FooterLink): boolean => {
@@ -170,57 +173,74 @@ const openCookieSettings = (): void => {
 </script>
 
 <template>
-    <footer class="px-3 pb-3 sm:px-4 sm:pb-4">
+    <footer>
         <div
-            class="relative overflow-hidden rounded-[2rem] bg-primary px-6 py-20 text-center text-primary-strong sm:rounded-[2.5rem] lg:py-28"
+            class="relative isolate overflow-hidden bg-primary text-primary-strong"
         >
-            <div class="flex justify-center -space-x-2.5" aria-hidden="true">
-                <span
-                    v-for="agent in LANDING_AGENTS"
-                    :key="agent.name"
-                    class="flex size-14 items-center justify-center rounded-2xl border-2 border-primary bg-card shadow-md"
-                >
-                    <component :is="agent.logo" class="size-7" />
-                </span>
-                <span
-                    v-for="network in ctaNetworks"
-                    :key="network"
-                    class="flex size-14 items-center justify-center rounded-2xl border-2 border-primary bg-card shadow-md"
-                >
-                    <PlatformBrandIcon
-                        :platform="network"
-                        colored
-                        class="size-7"
-                    />
-                </span>
-            </div>
-            <h2
-                class="mx-auto mt-10 max-w-3xl text-[clamp(2.6rem,6vw,5rem)] leading-[0.98] font-bold tracking-[-0.045em]"
+            <span
+                class="absolute top-1/2 -right-40 -z-10 size-[44rem] -translate-y-1/2 rounded-full border border-primary-strong/15"
+                aria-hidden="true"
+            />
+            <span
+                class="absolute top-1/2 -right-16 -z-10 size-[28rem] -translate-y-1/2 rounded-full border border-dashed border-primary-strong/20"
+                aria-hidden="true"
+            />
+            <div
+                class="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1.3fr_1fr] lg:items-end lg:py-28"
             >
-                Stop posting to six apps by hand
-            </h2>
-            <p class="mx-auto mt-6 max-w-xl text-lg leading-relaxed">
-                Fill your Brand Brain once, connect your AI, and plan your next
-                month of posts in one conversation, in your voice.
-            </p>
-            <div class="mt-10 flex flex-wrap justify-center gap-3">
-                <Button
-                    as-child
-                    size="lg"
-                    class="bg-primary-strong text-primary-strong-foreground hover:bg-primary-strong/90"
+                <h2
+                    class="text-[clamp(2.6rem,6vw,5.2rem)] leading-[0.98] font-semibold tracking-[-0.04em]"
                 >
-                    <a
-                        :href="signupHref()"
-                        data-testid="landing-get-started-footer"
-                    >
-                        Start for $0
-                        <IconArrowRight class="size-4" />
-                    </a>
-                </Button>
+                    Stop posting to six apps by hand
+                </h2>
+                <div>
+                    <p class="max-w-md text-lg leading-relaxed">
+                        Fill your Brand Brain once, connect your AI, and plan
+                        your next month of posts in one conversation, in your
+                        voice.
+                    </p>
+                    <div class="mt-8 flex flex-wrap items-center gap-5">
+                        <Button
+                            as-child
+                            size="lg"
+                            class="group bg-primary-strong text-primary-strong-foreground hover:bg-primary-strong/90"
+                        >
+                            <a
+                                :href="signupHref()"
+                                data-testid="landing-get-started-footer"
+                            >
+                                Start for $0
+                                <IconArrowRight
+                                    class="size-4 transition-transform group-hover:translate-x-1"
+                                />
+                            </a>
+                        </Button>
+                        <span class="flex -space-x-2" aria-hidden="true">
+                            <span
+                                v-for="agent in LANDING_AGENTS"
+                                :key="agent.name"
+                                class="flex size-10 items-center justify-center rounded-full border-2 border-primary bg-card"
+                            >
+                                <component :is="agent.logo" class="size-5" />
+                            </span>
+                            <span
+                                v-for="network in ctaNetworks"
+                                :key="network"
+                                class="flex size-10 items-center justify-center rounded-full border-2 border-primary bg-card"
+                            >
+                                <PlatformBrandIcon
+                                    :platform="network"
+                                    colored
+                                    class="size-5"
+                                />
+                            </span>
+                        </span>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="mx-auto max-w-7xl px-3 pt-16">
+        <div class="mx-auto max-w-7xl px-5 pt-16 sm:px-8">
             <div
                 class="grid gap-10 text-sm sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(6,1fr)]"
             >
@@ -312,10 +332,25 @@ const openCookieSettings = (): void => {
         </div>
 
         <p
-            class="pointer-events-none mt-6 overflow-hidden text-center text-[clamp(4rem,19vw,17rem)] leading-[0.78] font-bold tracking-[-0.06em] text-landing-lime select-none"
+            class="landing-wordmark mt-6 overflow-hidden text-center text-[clamp(4rem,19vw,17rem)] leading-[0.78] font-bold tracking-[-0.06em] select-none"
             aria-hidden="true"
         >
             postsensei
         </p>
     </footer>
 </template>
+
+<style scoped>
+.landing-wordmark {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--border-strong);
+    transition:
+        color 500ms ease,
+        -webkit-text-stroke-color 500ms ease;
+}
+
+.landing-wordmark:hover {
+    color: var(--landing-lime);
+    -webkit-text-stroke-color: var(--primary);
+}
+</style>

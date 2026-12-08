@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { IconArrowDown, IconArrowRight, IconRepeat } from '@tabler/icons-vue';
+import { IconArrowDown, IconArrowUpRight, IconRepeat } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
 import ComingSoonPill from '@/components/landing/ComingSoonPill.vue';
+import LandingEyebrow from '@/components/landing/LandingEyebrow.vue';
 import LandingFaq from '@/components/landing/LandingFaq.vue';
 import LandingFeature from '@/components/landing/LandingFeature.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
@@ -147,8 +148,6 @@ const REPURPOSE_POINTS = [
 const featureTint = (index: number): string =>
     FEATURE_TINTS[index % FEATURE_TINTS.length];
 
-const isReversed = (index: number): boolean => index % 2 === 1;
-
 const metricValue = (index: number): string =>
     SAMPLE_METRIC_VALUES[index % SAMPLE_METRIC_VALUES.length];
 
@@ -183,7 +182,6 @@ const networkTestId = (network: MarketingNetwork): string =>
                     v-for="(feature, index) in current.features"
                     :key="feature.heading"
                     :tint="featureTint(index)"
-                    :reverse="isReversed(index)"
                 >
                     <template #visual>
                         <NetworkPanel
@@ -247,7 +245,7 @@ const networkTestId = (network: MarketingNetwork): string =>
                     />
                 </LandingFeature>
 
-                <LandingFeature tint="bg-landing-lime" reverse>
+                <LandingFeature tint="bg-landing-lime">
                     <template #visual>
                         <div
                             class="w-full max-w-md rounded-[1.25rem] border border-border bg-card p-5 shadow-lg"
@@ -370,51 +368,69 @@ const networkTestId = (network: MarketingNetwork): string =>
             <LandingFaq :entries="current.faq" />
 
             <section
-                class="mx-auto max-w-6xl px-6 pb-24"
+                class="border-t border-border"
                 aria-labelledby="network-others-title"
             >
-                <div class="flex flex-wrap items-end justify-between gap-4">
-                    <h2
-                        id="network-others-title"
-                        class="text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1] font-bold tracking-[-0.04em]"
-                    >
-                        Every other network, on the same calendar
-                    </h2>
-                    <Link
-                        :href="networksIndex()"
-                        class="flex items-center gap-1.5 text-sm font-medium text-primary-text hover:underline"
-                        data-testid="network-all-networks"
-                    >
-                        See every network
-                        <IconArrowRight class="size-4" />
-                    </Link>
-                </div>
-                <ul class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <li v-for="network in others" :key="network.slug">
+                <div class="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-24">
+                    <div class="flex flex-wrap items-end justify-between gap-6">
+                        <div>
+                            <LandingEyebrow label="More networks" />
+                            <h2
+                                id="network-others-title"
+                                class="mt-5 max-w-2xl text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[1.04] font-semibold tracking-[-0.035em]"
+                            >
+                                Every other network, on the same calendar
+                            </h2>
+                        </div>
                         <Link
-                            :href="networkHref(network)"
-                            class="flex h-full items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-border-strong"
-                            :data-testid="networkTestId(network)"
+                            :href="networksIndex()"
+                            class="group inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            data-testid="network-all-networks"
                         >
-                            <NetworkTile
-                                :platform="network.platform"
-                                class="size-10"
+                            See every network
+                            <IconArrowUpRight
+                                class="size-4 transition-transform group-hover:rotate-45"
+                                aria-hidden="true"
                             />
-                            <span class="min-w-0">
-                                <span
-                                    class="flex items-center gap-2 font-semibold"
-                                    >{{ network.name }}
-                                    <ComingSoonPill
-                                        v-if="networkIsComingSoon(network)"
-                                /></span>
-                                <span
-                                    class="block text-sm text-muted-foreground"
-                                    >{{ network.tagline }}</span
-                                >
-                            </span>
                         </Link>
-                    </li>
-                </ul>
+                    </div>
+                    <ul
+                        class="mt-10 grid border-t border-l border-border sm:grid-cols-2 lg:grid-cols-4"
+                    >
+                        <li
+                            v-for="network in others"
+                            :key="network.slug"
+                            class="border-r border-b border-border"
+                        >
+                            <Link
+                                :href="networkHref(network)"
+                                class="group relative flex h-full items-center gap-3 p-5 transition-colors hover:bg-card focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                                :data-testid="networkTestId(network)"
+                            >
+                                <span
+                                    class="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
+                                    aria-hidden="true"
+                                />
+                                <NetworkTile
+                                    :platform="network.platform"
+                                    class="size-10 transition-transform duration-300 group-hover:-rotate-6"
+                                />
+                                <span class="min-w-0">
+                                    <span
+                                        class="flex items-center gap-2 font-semibold"
+                                        >{{ network.name }}
+                                        <ComingSoonPill
+                                            v-if="networkIsComingSoon(network)"
+                                    /></span>
+                                    <span
+                                        class="block text-sm text-muted-foreground"
+                                        >{{ network.tagline }}</span
+                                    >
+                                </span>
+                            </Link>
+                        </li>
+                    </ul>
+                </div>
             </section>
         </main>
 

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { IconArrowRight } from '@tabler/icons-vue';
+import { IconArrowUpRight } from '@tabler/icons-vue';
 import { computed } from 'vue';
 
 import AgentHero from '@/components/landing/agents/AgentHero.vue';
 import AgentLogoTile from '@/components/landing/agents/AgentLogoTile.vue';
 import AgentSections from '@/components/landing/agents/AgentSections.vue';
 import AgentSetup from '@/components/landing/agents/AgentSetup.vue';
+import LandingEyebrow from '@/components/landing/LandingEyebrow.vue';
 import LandingFaq from '@/components/landing/LandingFaq.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 import LandingHeader from '@/components/landing/LandingHeader.vue';
@@ -74,26 +75,37 @@ const agentTestId = (agent: MarketingAgent): string =>
             <AgentSetup :agent="current" :mcp-url="mcpUrl" />
 
             <section
-                class="mx-auto max-w-6xl px-6 py-20"
+                class="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-28"
                 aria-labelledby="agent-asks-title"
             >
-                <h2
-                    id="agent-asks-title"
-                    class="text-[clamp(2rem,4vw,3rem)] leading-[1] font-bold tracking-[-0.04em]"
+                <div
+                    class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end"
                 >
-                    {{ asksHeading }}
-                </h2>
-                <p class="mt-4 text-lg text-muted-foreground">
-                    Ask once, and PostSensei keeps doing it for you.
-                </p>
-                <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div>
+                        <LandingEyebrow label="What to ask" />
+                        <h2
+                            id="agent-asks-title"
+                            class="mt-5 max-w-2xl text-[clamp(2rem,3.6vw,3rem)] leading-[1.02] font-semibold tracking-[-0.035em]"
+                        >
+                            {{ asksHeading }}
+                        </h2>
+                    </div>
+                    <p
+                        class="max-w-md text-lg text-muted-foreground lg:justify-self-end"
+                    >
+                        Ask once, and PostSensei keeps doing it for you.
+                    </p>
+                </div>
+                <ul
+                    class="mt-14 grid border-t border-l border-border sm:grid-cols-2 lg:grid-cols-4"
+                >
                     <li
                         v-for="ask in AGENT_ASKS"
                         :key="ask.title"
-                        class="rounded-[1.5rem] border border-border bg-card p-6"
+                        class="group border-r border-b border-border p-6 transition-colors hover:bg-card sm:p-8"
                     >
                         <span
-                            class="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-strong"
+                            class="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-strong transition-transform duration-300 group-hover:-rotate-6"
                         >
                             <component
                                 :is="ask.icon"
@@ -101,7 +113,11 @@ const agentTestId = (agent: MarketingAgent): string =>
                                 aria-hidden="true"
                             />
                         </span>
-                        <h3 class="mt-5 font-semibold">{{ ask.title }}</h3>
+                        <h3
+                            class="mt-8 text-lg font-semibold tracking-[-0.02em]"
+                        >
+                            {{ ask.title }}
+                        </h3>
                         <p class="mt-2 leading-relaxed text-muted-foreground">
                             {{ askBody(ask) }}
                         </p>
@@ -112,45 +128,66 @@ const agentTestId = (agent: MarketingAgent): string =>
             <LandingFaq :entries="faq" />
 
             <section
-                class="mx-auto max-w-6xl px-6 pb-24"
+                class="border-t border-border"
                 aria-labelledby="agent-others-title"
             >
-                <div class="flex flex-wrap items-end justify-between gap-4">
-                    <h2
-                        id="agent-others-title"
-                        class="text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1] font-bold tracking-[-0.04em]"
-                    >
-                        More AI agents that run PostSensei
-                    </h2>
-                    <Link
-                        :href="agentsIndex()"
-                        class="flex items-center gap-1.5 text-sm font-medium text-primary-text hover:underline"
-                        data-testid="agent-all-agents"
-                    >
-                        See every AI agent
-                        <IconArrowRight class="size-4" />
-                    </Link>
-                </div>
-                <ul class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <li v-for="agent in others" :key="agent.slug">
+                <div class="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:py-24">
+                    <div class="flex flex-wrap items-end justify-between gap-6">
+                        <div>
+                            <LandingEyebrow label="More agents" />
+                            <h2
+                                id="agent-others-title"
+                                class="mt-5 max-w-2xl text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[1.04] font-semibold tracking-[-0.035em]"
+                            >
+                                More AI agents that run PostSensei
+                            </h2>
+                        </div>
                         <Link
-                            :href="agentHref(agent)"
-                            class="flex h-full items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-border-strong"
-                            :data-testid="agentTestId(agent)"
+                            :href="agentsIndex()"
+                            class="group inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            data-testid="agent-all-agents"
                         >
-                            <AgentLogoTile :agent="agent" class="size-10" />
-                            <span class="min-w-0">
-                                <span class="block font-semibold">{{
-                                    agent.name
-                                }}</span>
-                                <span
-                                    class="block text-sm text-muted-foreground"
-                                    >{{ agent.tagline }}</span
-                                >
-                            </span>
+                            See every AI agent
+                            <IconArrowUpRight
+                                class="size-4 transition-transform group-hover:rotate-45"
+                                aria-hidden="true"
+                            />
                         </Link>
-                    </li>
-                </ul>
+                    </div>
+                    <ul
+                        class="mt-10 grid border-t border-l border-border sm:grid-cols-2 lg:grid-cols-4"
+                    >
+                        <li
+                            v-for="agent in others"
+                            :key="agent.slug"
+                            class="border-r border-b border-border"
+                        >
+                            <Link
+                                :href="agentHref(agent)"
+                                class="group relative flex h-full items-center gap-3 p-5 transition-colors hover:bg-card focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                                :data-testid="agentTestId(agent)"
+                            >
+                                <span
+                                    class="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
+                                    aria-hidden="true"
+                                />
+                                <AgentLogoTile
+                                    :agent="agent"
+                                    class="size-10 transition-transform duration-300 group-hover:-rotate-6"
+                                />
+                                <span class="min-w-0">
+                                    <span class="block font-semibold">{{
+                                        agent.name
+                                    }}</span>
+                                    <span
+                                        class="block text-sm text-muted-foreground"
+                                        >{{ agent.tagline }}</span
+                                    >
+                                </span>
+                            </Link>
+                        </li>
+                    </ul>
+                </div>
             </section>
         </main>
 

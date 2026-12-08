@@ -77,42 +77,6 @@ export const HERO_AGENTS: LandingAgent[] = [
 /** How long each name stays in the hero headline. */
 export const HERO_AGENT_INTERVAL_MS = 2200;
 
-/** Network tiles floating around the hero, placed by `position`. */
-export interface FloatingNetwork {
-    platform: PlatformValue;
-    position: string;
-    delay: string;
-}
-
-export const FLOATING_NETWORKS: FloatingNetwork[] = [
-    {
-        platform: Platform.LinkedIn,
-        position: 'left-[5%] top-[16%]',
-        delay: '0s',
-    },
-    {
-        platform: Platform.Instagram,
-        position: 'left-[10%] top-[48%]',
-        delay: '-2s',
-    },
-    {
-        platform: Platform.YouTube,
-        position: 'left-[4%] top-[76%]',
-        delay: '-4s',
-    },
-    { platform: Platform.X, position: 'right-[6%] top-[14%]', delay: '-1s' },
-    {
-        platform: Platform.Threads,
-        position: 'right-[11%] top-[46%]',
-        delay: '-3s',
-    },
-    {
-        platform: Platform.Bluesky,
-        position: 'right-[5%] top-[74%]',
-        delay: '-5s',
-    },
-];
-
 export interface DemoPost {
     platform: PlatformValue;
     /** Column in the demo calendar, Monday first. */

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconChevronDown } from '@tabler/icons-vue';
+import { IconArrowRight } from '@tabler/icons-vue';
 import {
     useIntersectionObserver,
     useIntervalFn,
@@ -11,8 +11,8 @@ import { useComingSoon } from '@/composables/useComingSoon';
 import { accordionBody, type AccordionItem } from '@/lib/landing';
 
 /**
- * A feature's points, one open at a time. While on screen it moves to the next point on its
- * own, with a bar filling above the open one; hovering pauses it, and picking a point takes over.
+ * A feature's points, one open at a time, on a thin rail. While on screen it moves to the next
+ * point on its own, with the rail filling down beside the open one; hovering pauses it, and picking a point takes over.
  * The open index is a model, so the section's mock can follow it.
  */
 const props = withDefaults(
@@ -82,10 +82,10 @@ const isOpen = (index: number): boolean => index === active.value;
 
 const progressStyle = (index: number): Record<string, string> => {
     if (!isOpen(index)) {
-        return { width: '0%' };
+        return { height: '0%' };
     }
 
-    return { width: `${(elapsed.value / props.durationMs) * 100}%` };
+    return { height: `${(elapsed.value / props.durationMs) * 100}%` };
 };
 
 const titleClass = (index: number): string => {
@@ -96,12 +96,12 @@ const titleClass = (index: number): string => {
     return 'text-muted-foreground hover:text-foreground';
 };
 
-const chevronClass = (index: number): string => {
+const arrowClass = (index: number): string => {
     if (isOpen(index)) {
-        return 'rotate-180 bg-primary text-primary-strong';
+        return 'translate-x-0 text-primary-text opacity-100';
     }
 
-    return 'bg-muted text-muted-foreground';
+    return '-translate-x-2 opacity-0';
 };
 
 const panelClass = (index: number): string => {
@@ -134,7 +134,7 @@ const resume = (): void => {
 <template>
     <div
         ref="root"
-        class="mt-10"
+        class="mt-8 space-y-1"
         @mouseenter="pause"
         @mouseleave="resume"
         @focusin="pause"
@@ -143,39 +143,41 @@ const resume = (): void => {
         <div
             v-for="(item, index) in shownItems"
             :key="item.title"
-            class="relative border-b border-border"
+            class="relative pl-5"
             :data-testid="itemTestId(index)"
         >
-            <span class="absolute inset-x-0 top-0 h-0.5 bg-border/60">
+            <span
+                class="absolute inset-y-1 left-0 w-0.5 overflow-hidden rounded-full bg-border"
+                aria-hidden="true"
+            >
                 <span
-                    class="block h-full bg-primary-strong transition-[width] duration-100 ease-linear"
+                    class="block w-full bg-primary-strong transition-[height] duration-100 ease-linear"
                     :style="progressStyle(index)"
                 />
             </span>
             <button
                 type="button"
-                class="flex w-full items-center justify-between gap-6 py-5 text-left text-xl font-semibold tracking-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                class="flex w-full items-center justify-between gap-6 py-2.5 text-left text-lg font-semibold tracking-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 :class="titleClass(index)"
                 :aria-expanded="isOpen(index)"
                 :data-testid="toggleTestId(index)"
                 @click="select(index)"
             >
                 {{ item.title }}
-                <span
-                    class="flex size-8 shrink-0 items-center justify-center rounded-full transition-[transform,background-color]"
-                    :class="chevronClass(index)"
-                >
-                    <IconChevronDown class="size-4" />
-                </span>
+                <IconArrowRight
+                    class="size-4 shrink-0 transition-[transform,opacity]"
+                    :class="arrowClass(index)"
+                    aria-hidden="true"
+                />
             </button>
             <div
                 class="grid transition-[grid-template-rows,opacity] duration-300"
                 :class="panelClass(index)"
             >
                 <p
-                    class="overflow-hidden pr-12 leading-relaxed text-muted-foreground"
+                    class="overflow-hidden pr-8 leading-relaxed text-muted-foreground"
                 >
-                    <span class="block pb-5">{{ item.body }}</span>
+                    <span class="block pb-3">{{ item.body }}</span>
                 </p>
             </div>
         </div>

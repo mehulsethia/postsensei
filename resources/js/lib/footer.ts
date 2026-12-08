@@ -108,7 +108,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
             { label: 'Legal', page: 'legal' },
             { label: 'Privacy', page: 'privacy' },
             { label: 'Terms', page: 'terms' },
-            { label: 'Source code', page: 'source' },
+            { label: 'GitHub', page: 'source' },
         ],
     },
 ];

@@ -98,7 +98,7 @@ const notesLabel = (count: number): string => `${count} notes`;
             />
         </LandingFeature>
 
-        <LandingFeature tint="bg-landing-lime" reverse>
+        <LandingFeature tint="bg-landing-lime">
             <template #visual>
                 <div
                     class="w-full max-w-md rounded-[1.25rem] border border-border bg-card p-5 shadow-lg"
@@ -168,7 +168,7 @@ const notesLabel = (count: number): string => `${count} notes`;
             <AgentPromptCopy :agent="agent" :section="AGENT_SECTIONS.voice" />
         </LandingFeature>
 
-        <LandingFeature tint="bg-landing-sage" reverse>
+        <LandingFeature tint="bg-landing-sage">
             <template #visual>
                 <div class="w-full max-w-md space-y-3" aria-hidden="true">
                     <p class="flex items-center gap-2 text-sm font-semibold">

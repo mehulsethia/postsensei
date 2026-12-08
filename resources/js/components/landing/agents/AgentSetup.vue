@@ -5,6 +5,7 @@ import { computed } from 'vue';
 
 import AppLogo from '@/components/AppLogo.vue';
 import AgentLogoTile from '@/components/landing/agents/AgentLogoTile.vue';
+import LandingEyebrow from '@/components/landing/LandingEyebrow.vue';
 import { connectMessage, type MarketingAgent } from '@/lib/agents';
 
 /**
@@ -57,26 +58,27 @@ const copyPasteText = (): void => {
     void copy(pasteText.value);
 };
 
-const stepNumber = (index: number): number => index + 1;
+/** "01", "02", "03": the mono counter on each step. */
+const stepNumber = (index: number): string =>
+    String(index + 1).padStart(2, '0');
 </script>
 
 <template>
     <section
         id="connect"
-        class="scroll-mt-24 px-3 py-10 sm:px-4"
+        class="landing-band-dots relative scroll-mt-16 overflow-hidden bg-primary-strong text-white"
         aria-labelledby="agent-setup-title"
         data-testid="agent-setup"
     >
-        <div
-            class="overflow-hidden rounded-[2rem] bg-primary-strong text-white sm:rounded-[2.5rem]"
-        >
+        <div>
             <div
-                class="mx-auto grid max-w-6xl gap-14 px-6 py-20 lg:grid-cols-2 lg:items-center lg:py-28"
+                class="relative mx-auto grid max-w-7xl gap-14 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:items-center lg:py-28"
             >
                 <div>
+                    <LandingEyebrow label="Connect" tone="dark" />
                     <h2
                         id="agent-setup-title"
-                        class="text-[clamp(2.1rem,4vw,3.2rem)] leading-[1] font-bold tracking-[-0.04em]"
+                        class="mt-5 text-[clamp(2.1rem,3.6vw,3.1rem)] leading-[1.02] font-semibold tracking-[-0.035em]"
                     >
                         {{ heading }}
                     </h2>
@@ -84,14 +86,14 @@ const stepNumber = (index: number): number => index + 1;
                         One URL and you are done. No code, no API keys.
                     </p>
 
-                    <ol class="mt-10 space-y-6">
+                    <ol class="mt-10 border-t border-white/10">
                         <li
                             v-for="(step, index) in agent.setup"
                             :key="step.title"
-                            class="flex gap-4"
+                            class="flex gap-5 border-b border-white/10 py-5"
                         >
                             <span
-                                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-strong"
+                                class="pt-0.5 font-mono text-sm text-primary"
                                 >{{ stepNumber(index) }}</span
                             >
                             <div>
@@ -134,7 +136,7 @@ const stepNumber = (index: number): number => index + 1;
                 </div>
 
                 <div
-                    class="mx-auto w-full max-w-sm rounded-[1.5rem] bg-card p-6 text-foreground shadow-2xl"
+                    class="mx-auto w-full max-w-sm rotate-[1.5deg] rounded-[1.5rem] bg-card p-6 text-foreground shadow-2xl ring-8 ring-white/5 transition-transform duration-500 hover:rotate-0"
                     aria-hidden="true"
                 >
                     <div class="flex items-center justify-center gap-3">
@@ -187,3 +189,19 @@ const stepNumber = (index: number): number => index + 1;
         </div>
     </section>
 </template>
+
+<style scoped>
+/* A faint dot field over the ink band, fading out toward the bottom. */
+.landing-band-dots::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+        rgb(255 255 255 / 0.12) 1px,
+        transparent 1.2px
+    );
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+    pointer-events: none;
+}
+</style>

@@ -3,14 +3,12 @@ import { Head } from '@inertiajs/vue3';
 
 import LandingAssistant from '@/components/landing/LandingAssistant.vue';
 import LandingAudiences from '@/components/landing/LandingAudiences.vue';
-import LandingBrandBrain from '@/components/landing/LandingBrandBrain.vue';
-import LandingCreate from '@/components/landing/LandingCreate.vue';
+import LandingDetails from '@/components/landing/LandingDetails.vue';
 import LandingFaq from '@/components/landing/LandingFaq.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 import LandingHeader from '@/components/landing/LandingHeader.vue';
 import LandingHero from '@/components/landing/LandingHero.vue';
-import LandingNetworks from '@/components/landing/LandingNetworks.vue';
-import LandingPublish from '@/components/landing/LandingPublish.vue';
+import LandingStory from '@/components/landing/LandingStory.vue';
 
 /** The public landing page at `/`, for guests (English only, DECISIONS.md 017). */
 defineProps<{
@@ -37,11 +35,9 @@ defineProps<{
 
         <main>
             <LandingHero />
-            <LandingNetworks />
+            <LandingStory />
+            <LandingDetails />
             <LandingAudiences />
-            <LandingBrandBrain />
-            <LandingCreate />
-            <LandingPublish />
             <LandingAssistant />
             <LandingFaq />
         </main>
