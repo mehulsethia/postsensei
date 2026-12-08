@@ -101,7 +101,7 @@ test('media keeps https links only, at most four images and one video', function
         'https://pbs.twimg.com/media/3.jpg',
         'https://pbs.twimg.com/media/4.jpg',
         'https://video.twimg.com/a.mp4',
-    ])->and($media[0])->toBe(['type' => 'image', 'url' => 'https://pbs.twimg.com/media/1.jpg', 'poster_url' => null, 'alt' => 'photo 1', 'stored_path' => null]);
+    ])->and($media[0])->toEqual(['type' => 'image', 'url' => 'https://pbs.twimg.com/media/1.jpg', 'poster_url' => null, 'alt' => 'photo 1', 'stored_path' => null]);
 });
 
 test('long text and names are cut to their limits', function () {

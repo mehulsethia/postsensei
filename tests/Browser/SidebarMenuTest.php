@@ -272,17 +272,15 @@ test('the main sidebar navigation is ordered and the logo is the vector mark wit
             const logo = document.querySelector('[data-testid="sidebar-logo"]');
             const visible = Array.from(logo.querySelectorAll('[data-testid="app-logo"]')).filter((element) => element.getBoundingClientRect().width > 0);
             return {
-                images: logo.querySelectorAll('img').length,
                 visible: visible.length,
                 text: visible[0]?.textContent.trim(),
-                mark: visible[0]?.querySelector('svg') !== null,
+                mark: new URL(visible[0]?.querySelector('img')?.src ?? '', location.href).pathname,
             };
         })()
     JS))->toMatchArray([
-        'images' => 0,
         'visible' => 1,
         'text' => 'PostSensei',
-        'mark' => true,
+        'mark' => '/images/logo-mark.png',
     ])
         ->and($page->script("getComputedStyle(document.querySelector('[data-testid=\"sidebar-logo\"] [data-testid=\"app-logo\"]')).fontFamily"))->toContain('Helvetica Neue');
 
