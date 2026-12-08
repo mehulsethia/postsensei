@@ -1,16 +1,8 @@
 # Getting started
 
-## Run the app
+## Sign in
 
-PostSensei runs on your Mac with Laravel Herd. From the project folder:
-
-```sh
-./dev start
-```
-
-This starts the background workers (publishing, analytics), the scheduler, live updates and the Brand Brain service. `./dev status` tells you whether each one is running. Leave it running while you use the app: without the workers, scheduled posts wait.
-
-Open [postsensei.test](http://postsensei.test) and sign in.
+Open [PostSensei]([[app-url]]) and sign up, or sign in to your account. The first steps ask a few questions about you and set up your workspace.
 
 ## Connect a channel
 

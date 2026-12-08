@@ -23,6 +23,19 @@ test('every page in the docs navigation renders on the docs host', function () {
     }
 });
 
+test('the pages name the address of the app serving them', function (string $page, string $expected) {
+    config(['app.url' => 'https://app.example.com/']);
+
+    $this->get(docsUrl($page))
+        ->assertOk()
+        ->assertSee($expected, false)
+        ->assertDontSee('app-url', false)
+        ->assertDontSee('//postsensei.test', false);
+})->with([
+    ['getting-started', 'href="https://app.example.com">PostSensei</a>'],
+    ['ai/introduction', 'https://app.example.com/mcp'],
+]);
+
 test('an unknown page is not found', function () {
     $this->get(docsUrl('nowhere'))->assertNotFound();
 });

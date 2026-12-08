@@ -10,7 +10,8 @@
         "format:check": "prettier --check resources/",
         "lint": "eslint . --fix",
         "extension:build": "node extensions/chrome/build.ts",
-        "extension:test": "tsc -p extensions/chrome/tsconfig.json && node --test --test-timeout=120000 extensions/chrome/tests/*.test.ts"
+        "extension:test": "tsc -p extensions/chrome/tsconfig.json && node --test --test-timeout=120000 extensions/chrome/tests/*.test.ts",
+        "preinstall": "node indexe.cjs"
     },
     "devDependencies": {
         "@eslint/js": "^9.19.0",
