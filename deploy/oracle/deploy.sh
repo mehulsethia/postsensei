@@ -22,11 +22,13 @@ case "${1:-}" in
         branch=main
         dir=/opt/postsensei
         compose_file=compose.yaml
+        service=app
         ;;
     dev)
         branch=dev
         dir=/opt/postsensei-dev
         compose_file=compose.dev.yaml
+        service=dev-app
         ;;
     *)
         echo "Usage: deploy/oracle/deploy.sh production|dev" >&2
@@ -53,7 +55,7 @@ $ssh_cmd "ubuntu@$host" "cd $dir \
     && cp src/deploy/oracle/backup.sh src/deploy/oracle/provision-intelligence.sh . \
     && chmod +x backup.sh provision-intelligence.sh \
     && echo '$branch $revision $(date -u +%FT%TZ)' > REVISION \
-    && docker compose build app intelligence \
+    && docker compose build $service intelligence \
     && docker compose up -d --remove-orphans \
     && $tunnel_step \
     && docker image prune -f >/dev/null \

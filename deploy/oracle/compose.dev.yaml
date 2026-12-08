@@ -4,6 +4,11 @@
 # Lives at /opt/postsensei-dev/compose.yaml next to its own .env, intelligence.env and src/.
 # Production's tunnel reaches it as http://dev-app:80 over the shared `postsensei-edge`
 # network (created by production's compose.yaml); on the server it answers on 127.0.0.1:8001.
+#
+# The app service is named `dev-app`, never `app`: Compose registers a service's name on
+# every network it joins, so an `app` here would answer to production's `http://app:80` on
+# the shared network and take production's traffic. Its TRUSTED_PROXIES must cover the
+# shared network's subnet, or its redirects come back as http://.
 
 name: postsensei-dev
 
@@ -14,7 +19,7 @@ x-logging: &logging
     max-file: "3"
 
 services:
-  app:
+  dev-app:
     build:
       context: ./src
       dockerfile: docker/Dockerfile
@@ -46,10 +51,7 @@ services:
         condition: service_healthy
     mem_limit: 3g
     logging: *logging
-    networks:
-      internal: {}
-      edge:
-        aliases: [dev-app]
+    networks: [internal, edge]
 
   intelligence:
     build:

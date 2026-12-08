@@ -132,11 +132,14 @@ jobs:
           if [ "$TARGET" = production ]; then
             dir=/opt/postsensei
             compose=deploy/oracle/compose.yaml
+            service=app
           else
             dir=/opt/postsensei-dev
             compose=deploy/oracle/compose.dev.yaml
+            service=dev-app
           fi
           echo "DIR=$dir" >> "$GITHUB_ENV"
+          echo "SERVICE=$service" >> "$GITHUB_ENV"
           scp -i ~/.ssh/deploy -o BatchMode=yes "$compose" "ubuntu@$DEPLOY_HOST:$dir/compose.yaml"
           scp -i ~/.ssh/deploy -o BatchMode=yes deploy/oracle/backup.sh deploy/oracle/provision-intelligence.sh "ubuntu@$DEPLOY_HOST:$dir/"
 
@@ -155,14 +158,14 @@ jobs:
           TAG: ${{ needs.build.outputs.tag }}
         run: |
           ssh -i ~/.ssh/deploy -o BatchMode=yes "ubuntu@$DEPLOY_HOST" \
-            "DIR='$DIR' TARGET='$TARGET' APP='$APP_IMAGE:$TAG' INTELLIGENCE='$INTELLIGENCE_IMAGE:$TAG' REVISION='$GITHUB_REF_NAME $GITHUB_SHA' sh -s" <<'REMOTE'
+            "DIR='$DIR' SERVICE='$SERVICE' TARGET='$TARGET' APP='$APP_IMAGE:$TAG' INTELLIGENCE='$INTELLIGENCE_IMAGE:$TAG' REVISION='$GITHUB_REF_NAME $GITHUB_SHA' sh -s" <<'REMOTE'
           set -eu
           trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
           cd "$DIR"
           sed -i '/^APP_IMAGE=/d;/^INTELLIGENCE_IMAGE=/d' .env
           printf 'APP_IMAGE=%s\nINTELLIGENCE_IMAGE=%s\n' "$APP" "$INTELLIGENCE" >> .env
           chmod +x backup.sh provision-intelligence.sh
-          docker compose pull app intelligence
+          docker compose pull "$SERVICE" intelligence
           docker compose up -d --no-build --remove-orphans
           if [ "$TARGET" = production ] && grep -q '^CLOUDFLARE_TUNNEL_TOKEN="..*"' .env; then
             docker compose --profile tunnel up -d --no-build cloudflared
@@ -177,10 +180,10 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
           ssh -i ~/.ssh/deploy -o BatchMode=yes "ubuntu@$DEPLOY_HOST" "cd '$DIR' && for i in \$(seq 1 60); do
-              status=\$(docker compose ps app --format '{{.Status}}')
+              status=\$(docker compose ps '$SERVICE' --format '{{.Status}}')
               case \"\$status\" in
                 *'(healthy)'*) echo \"\$status\"; exit 0 ;;
-                *unhealthy*) echo \"\$status\"; docker compose logs --tail 80 app; exit 1 ;;
+                *unhealthy*) echo \"\$status\"; docker compose logs --tail 80 '$SERVICE'; exit 1 ;;
               esac
               sleep 5
-            done; echo 'Timed out waiting for the app'; docker compose logs --tail 80 app; exit 1"
+            done; echo 'Timed out waiting for the app'; docker compose logs --tail 80 '$SERVICE'; exit 1"
