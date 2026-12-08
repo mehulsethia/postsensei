@@ -7,33 +7,22 @@ PostSensei works with your own Claude subscription. Claude does the writing; the
 The app's MCP server is at:
 
 ```
-http://postsensei.test/mcp
+[[app-url]]/mcp
 ```
+
+**Claude on the web and Claude Desktop**
+
+Open Settings > Connectors, choose **Add custom connector**, name it PostSensei and paste the address above. Press **Connect**: your browser opens the app, where you sign in, pick your workspace and approve.
 
 **Claude Code**
 
 ```sh
-claude mcp add --transport http postsensei http://postsensei.test/mcp
+claude mcp add --transport http postsensei [[app-url]]/mcp
 ```
 
 Then run `/mcp` in Claude Code, pick `postsensei` and authenticate. Your browser opens the app: sign in, pick your workspace and approve.
 
-**Claude Desktop**
-
-Open Settings > Developer > Edit Config, add the server below, and restart Claude Desktop. It uses `mcp-remote`, a small bridge downloaded on first use, because Claude Desktop's own connectors cannot reach an address on your Mac.
-
-```json
-{
-  "mcpServers": {
-    "postsensei": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "http://postsensei.test/mcp", "--allow-http"]
-    }
-  }
-}
-```
-
-Claude on the web and ChatGPT need a public address, so they cannot connect while the app runs only on your Mac.
+Other apps that support MCP connect to the same address and sign in the same way.
 
 ## What Claude can do
 

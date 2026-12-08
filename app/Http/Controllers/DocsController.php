@@ -17,6 +17,9 @@ class DocsController extends Controller
 {
     private const string MEDIA_LIMITS = '[[media-limits]]';
 
+    /** Stands for the app's own address in a page, so each environment's docs name its own host. */
+    private const string APP_URL = '[[app-url]]';
+
     public function __invoke(?string $page = null): View
     {
         $slug = $page ?? 'index';
@@ -24,7 +27,8 @@ class DocsController extends Controller
 
         abort_unless(File::exists($path), 404);
 
-        $html = Str::markdown(File::get($path), ['html_input' => 'allow', 'allow_unsafe_links' => false]);
+        $markdown = str_replace(self::APP_URL, Str::rtrim((string) config('app.url'), '/'), File::get($path));
+        $html = Str::markdown($markdown, ['html_input' => 'allow', 'allow_unsafe_links' => false]);
 
         if (str_contains($html, self::MEDIA_LIMITS)) {
             $table = view('docs.media-limits', ['sections' => MediaLimits::tables()])->render();
